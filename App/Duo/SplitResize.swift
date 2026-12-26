@@ -115,7 +115,7 @@ final class SplitResize {
       // Drawn in, and let out again.
       stop = near
       if near != nil { Haptics.select() }
-      UIView.animateCompat(springDuration: 0.2, bounce: 0.2, options: [.allowUserInteraction, .beginFromCurrentState]) { place(veil, stage) }
+      UIView.animateCompat(springDuration: 0.2, bounce: 0.2, options: [.allowUserInteraction, .beginFromCurrentState]) { [self] in place(veil, stage) }
     } else {
       place(veil, stage)
     }
@@ -195,7 +195,7 @@ final class SplitResize {
     }
     let rest = line
     if let leaves {
-      UIView.animateCompat(springDuration: 0.32, bounce: 0.1, options: [.allowUserInteraction, .beginFromCurrentState]) {
+      UIView.animateCompat(springDuration: 0.32, bounce: 0.1, options: [.allowUserInteraction, .beginFromCurrentState]) { [self] in
         place(veil, stage)
       }
       // Out of sight by then, though the spring has yet to come to rest.
@@ -211,7 +211,7 @@ final class SplitResize {
     self.veil = nil
     UIView.performWithoutAnimation { onDrop?(.at(rest)) }
     laid = rest
-    UIView.animateCompat(springDuration: 0.25, bounce: 0.1, options: [.allowUserInteraction, .beginFromCurrentState]) {
+    UIView.animateCompat(springDuration: 0.25, bounce: 0.1, options: [.allowUserInteraction, .beginFromCurrentState]) { [self] in
       place(veil, stage)
     }
     veil.clear()
@@ -411,7 +411,7 @@ final class SplitDivider: UIView {
 
   private func hold(_ held: Bool) {
     isHeld = held
-    UIView.animateCompat(springDuration: 0.25, bounce: 0.3) {
+    UIView.animateCompat(springDuration: 0.25, bounce: 0.3) { [self] in
       grip.backgroundColor = held ? Palette.textPrimary : Palette.textMuted.withAlphaComponent(0.55)
       setNeedsLayout()
       layoutIfNeeded()

@@ -242,7 +242,7 @@ final class PullRequestChecksViewController: UIViewController {
       toggle(check)
     }
     row.accessibilityTraits = .button
-    row.accessibilityExpandedStatus = isOpen ? .expanded : .collapsed
+    if #available(iOS 18, *) { row.accessibilityExpandedStatus = isOpen ? .expanded : .collapsed }
     var configuration = UIButton.Configuration.plain()
     configuration.image = Lucide.ellipsis.image(size: 18)
     configuration.baseForegroundColor = Palette.textSecondary

@@ -467,7 +467,7 @@ final class BotItemsViewController: TrackedTableController {
   override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
     guard sections[section].section == .suggestions, let error = route.activity?.upNext?.error, !error.isEmpty else { return nil }
     let footer = UITableViewHeaderFooterView(reuseIdentifier: nil)
-    var content = UIListContentConfiguration.footer()
+    var content = UIListContentConfiguration.groupedFooter()
     content.text = error
     content.textProperties.color = Palette.statusRed
     footer.contentConfiguration = content

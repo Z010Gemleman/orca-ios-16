@@ -1051,7 +1051,7 @@ extension BotItemViewController: UITableViewDelegate {
     default: return nil
     }
     let header = UITableViewHeaderFooterView()
-    var content = UIListContentConfiguration.header()
+    var content = UIListContentConfiguration.groupedHeader()
     content.text = title
     header.contentConfiguration = content
     return header

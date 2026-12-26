@@ -117,7 +117,19 @@ struct NamePrompt {
       if let field = alert?.textFields?.first { shown(field) }
     }
     watch = Task { [weak alert] in
-      for await online in Observations({ session.connectionState == .connected }) {
+      let changes = AsyncStream<Bool>(bufferingPolicy: .bufferingNewest(1)) { continuation in
+        @MainActor func observe() {
+          guard alert != nil else { continuation.finish(); return }
+          let online = withPerceptionTracking {
+            session.connectionState == .connected
+          } onChange: {
+            Task { @MainActor in observe() }
+          }
+          continuation.yield(online)
+        }
+        observe()
+      }
+      for await online in changes {
         guard !Task.isCancelled, alert != nil else { return }
         if online, case .unconfirmed(let name) = state {
           // The list that says whether it took arrives a moment after the connection.

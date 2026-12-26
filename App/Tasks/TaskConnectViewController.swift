@@ -147,7 +147,7 @@ final class TaskConnectViewController: UITableViewController, UITextFieldDelegat
       : String(
         localized: "tasks.tasksCreateDrawers.keySecurityHint",
         defaultValue: "Your key is encrypted via the host OS keychain and stored locally.")
-    var content = UIListContentConfiguration.footer()
+    var content = UIListContentConfiguration.groupedFooter()
     content.text = failure ?? hint
     content.textProperties.color = failure == nil ? Palette.textSecondary : Palette.statusRed
     let view = UITableViewHeaderFooterView()

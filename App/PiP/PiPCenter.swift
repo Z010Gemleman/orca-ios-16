@@ -385,7 +385,7 @@ final class PiPCenter: NSObject {
     let timer = Timer(timeInterval: 1.0 / 20, repeats: true) { [weak self] _ in
       MainActor.assumeIsolated {
         guard let self, self.transition == nil, let frame = self.last,
-          self.layer.sampleBufferRenderer.isReadyForMoreMediaData
+          self.layer.isReadyForMoreMediaData
         else { return }
         self.enqueue(frame, layout: .compact)
       }

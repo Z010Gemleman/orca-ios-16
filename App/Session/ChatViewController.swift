@@ -948,7 +948,7 @@ final class ChatViewController: TrackedController {
     return refusal
   }
 
-  private func setOption(_ key: String, _ value: String) {
+  func setOption(_ key: String, _ value: String) {
     UISelectionFeedbackGenerator().selectionChanged()
     Task { if let refusal = await pick(key, value) { say(refusal) } }
   }

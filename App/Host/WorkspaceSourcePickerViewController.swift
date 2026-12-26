@@ -419,6 +419,11 @@ final class WorkspaceSourcePickerViewController: UIViewController {
     return session.repos.filter { !$0.isFolder && seen.insert($0.id).inserted }
   }
 
+  private static func attempt<T>(_ operation: () async throws -> T) async -> Result<T, Error> {
+    do { return .success(try await operation()) }
+    catch { return .failure(error) }
+  }
+
   private func run(
     api: HostAPI, mode: Mode, query: String, repo: Repo, availability: WorkspaceSourceAvailability, repoReady: Bool,
     mrState: String, dismissed: String, repos: [Repo]
@@ -443,22 +448,22 @@ final class WorkspaceSourcePickerViewController: UIViewController {
     }
     async let github: Result<[GitHubWorkItem], Error>? =
       availability.github && (mode == .smart || mode == .github) && canReadRepo
-      ? await Result { try await api.searchWorkItems(repoId: repo.id, repoName: repo.displayName, query: query) } : nil
+      ? await Self.attempt { try await api.searchWorkItems(repoId: repo.id, repoName: repo.displayName, query: query) } : nil
     async let gitlab: Result<[GitHubWorkItem], Error>? =
       availability.gitlab && (mode == .smart || mode == .gitlab) && canReadRepo
-      ? await Result {
+      ? await Self.attempt {
         try await api.searchGitLabItems(repoId: repo.id, repoName: repo.displayName, query: query, state: mrState)
       } : nil
     async let linear: Result<[TrackerIssue], Error>? =
       availability.linear && (mode == .smart || mode == .linear)
-      ? await Result { try await api.searchLinearSource(query: query, workspaceId: availability.linearWorkspaceId) }
+      ? await Self.attempt { try await api.searchLinearSource(query: query, workspaceId: availability.linearWorkspaceId) }
       : nil
     async let jira: Result<[TrackerIssue], Error>? =
       availability.jira && mode == .jira && !query.isEmpty
-      ? await Result { try await api.searchJira(query, siteId: availability.jiraSiteId).issues } : nil
+      ? await Self.attempt { try await api.searchJira(query, siteId: availability.jiraSiteId).issues } : nil
     async let branches: Result<[BranchRef], Error>? =
       (mode == .branches || (mode == .smart && !query.isEmpty)) && canReadRepo
-      ? await Result { try await api.searchBranches(repoId: repo.id, query: query) } : nil
+      ? await Self.attempt { try await api.searchBranches(repoId: repo.id, query: query) } : nil
     async let pasted = mode == .branches || dismissed == query || !canReadRepo
       ? Found() : await lookUpPaste(api: api, query: query, repo: repo, repos: repos)
     let (githubReply, gitlabReply, linearReply, jiraReply, branchReply, paste) = await (

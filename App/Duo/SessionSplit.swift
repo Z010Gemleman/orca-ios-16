@@ -352,7 +352,7 @@ final class SessionSplit: NSObject {
       slot.frame = CGRect(x: side == .leading ? frame.minX : frame.maxX - 56, y: frame.minY, width: 56, height: frame.height)
       slot.layoutIfNeeded()
     }
-    UIView.animateCompat(springDuration: 0.38, bounce: 0.24) {
+    UIView.animateCompat(springDuration: 0.38, bounce: 0.24) { [self] in
       slot.alpha = 1
       slot.frame = frame
       slot.layoutIfNeeded()

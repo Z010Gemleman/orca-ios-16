@@ -121,7 +121,7 @@ final class SharedAgentViewController: TrackedTableController, DetailPage {
   private var awayLine: UIView? {
     guard !row.isLive else { return nil }
     let view = UITableViewHeaderFooterView()
-    var content = UIListContentConfiguration.footer()
+    var content = UIListContentConfiguration.groupedFooter()
     content.image = Lucide.cloudOff.image(size: 15, strokeWidth: 2)
     content.imageProperties.tintColor = Palette.textMuted
     content.text = SharedAgentText.reconnecting(row.listing.ownerName)

@@ -234,7 +234,7 @@ final class FilePreviewViewController: TrackedController, QLPreviewControllerDat
   private func setPopGesture(_ enabled: Bool) {
     guard !isEmbedded else { return }
     navigationController?.interactivePopGestureRecognizer?.isEnabled = enabled
-    navigationController?.interactiveContentPopGestureRecognizer?.isEnabled = enabled
+    if #available(iOS 26, *) { navigationController?.interactiveContentPopGestureRecognizer?.isEnabled = enabled }
   }
 
   private struct Command {

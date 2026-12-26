@@ -386,7 +386,7 @@ final class WorkspaceSectionHeader: UICollectionReusableView {
     let label = bots.loading
       ? "\(bots.title), \(String(localized: "bots.section.loadingShort", defaultValue: "Loading…"))" : bots.accessibilityLabel
     title.accessibilityLabel = label
-    title.accessibilityExpandedStatus = bots.foldable ? (bots.folded ? .collapsed : .expanded) : .unsupported
+    if #available(iOS 18, *) { title.accessibilityExpandedStatus = bots.foldable ? (bots.folded ? .collapsed : .expanded) : .unsupported }
   }
 
   /// `depth`: how many project groups it sits in.

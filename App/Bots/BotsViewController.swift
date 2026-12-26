@@ -242,7 +242,7 @@ final class BotsViewController: TrackedController, UICollectionViewDelegate, UIS
       elementKind: UICollectionView.elementKindSectionHeader
     ) { [weak self] cell, _, indexPath in
       guard let self else { return }
-      var content = UIListContentConfiguration.header()
+      var content = UIListContentConfiguration.groupedHeader()
       content.textProperties.font = .systemFont(ofSize: 13, weight: .medium)
       content.textProperties.color = Palette.textSecondary
       content.textProperties.transform = .none

@@ -943,7 +943,7 @@ final class GitDiffViewController: TrackedController, UITableViewDataSource, UIT
     case .line(let line):
       let cell =
         tableView.dequeueReusableCell(withIdentifier: DiffLineCell.reuseIdentifier, for: indexPath) as! DiffLineCell
-      let notes = line.newNumber.map { number in notes(on: item).filter { $0.line == number } } ?? []
+      let notes = line.newNumber.map { number in self.notes(on: item).filter { $0.line == number } } ?? []
       cell.configure(
         line, code: colours?.text(of: line), numberWidth: numberWidth, note: notes.isEmpty ? nil : notes.contains(where: stale) ? .stale : .current,
         selected: line.newNumber.map { selection?.contains($0) == true } ?? false

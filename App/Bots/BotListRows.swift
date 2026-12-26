@@ -167,7 +167,7 @@ private final class BotListRowView: RowContentView, UIContentView {
       chevron.image = (folder.folded ? Lucide.chevronRight : Lucide.chevronDown).image(size: 14)
       accessibilityLabel = [folder.title, line.text].compactMap { $0 }.joined(separator: ", ")
       accessibilityTraits = .button
-      accessibilityExpandedStatus = folder.folded ? .collapsed : .expanded
+      if #available(iOS 18, *) { accessibilityExpandedStatus = folder.folded ? .collapsed : .expanded }
     }
   }
 }

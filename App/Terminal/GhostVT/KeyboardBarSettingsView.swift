@@ -480,7 +480,6 @@ import UIKit
                 }
                 .navigationTitle(isEditing
                     ? String(localized: "Edit Key") : String(localized: "components.customKeyModal.title", defaultValue: "Add a key"))
-                .navigationSubtitle(kind == .combo ? combo?.label ?? "" : shownName)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -578,7 +577,7 @@ import UIKit
                         accessibilityLabel: String(
                             localized: "components.customKeyModal.letterOrSymbol", defaultValue: "Letter, number or symbol"),
                     )
-                    .onChange(of: typed) { _, next in
+                    .onChange(of: typed) { next in
                         guard let character = next.last.map({ String($0).lowercased() }), TerminalKeyBytes(.character(character)) != nil else {
                             typed = ""
                             return

@@ -531,7 +531,7 @@ private final class AgentSectionHeader: UICollectionReusableView {
     chevron.icon = open == true ? .chevronDown : .chevronRight
     accessibilityLabel = (runs.map { $0.0.trimmingCharacters(in: .whitespaces) } + [words].compactMap { $0 }).joined(separator: ", ")
     accessibilityTraits = open == nil ? .header : [.header, .button]
-    accessibilityExpandedStatus = open.map { $0 ? .expanded : .collapsed } ?? .unsupported
+    if #available(iOS 18, *) { accessibilityExpandedStatus = open.map { $0 ? .expanded : .collapsed } ?? .unsupported }
   }
 
   @objc private func tap() { onTap?() }

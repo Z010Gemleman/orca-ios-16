@@ -162,7 +162,7 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
   private func resetList() {
     listShare = Self.flatListFraction
     UserDefaults.standard.removeObject(forKey: Self.widthKey)
-    UIView.animateCompat(springDuration: 0.42, bounce: 0.16) {
+    UIView.animateCompat(springDuration: 0.42, bounce: 0.16) { [self] in
       setList(fitting(listShare * view.bounds.width))
       view.layoutIfNeeded()
     }

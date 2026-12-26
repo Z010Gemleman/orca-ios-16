@@ -103,7 +103,7 @@ final class HomeMoreViewController: UIViewController {
     let header = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
       elementKind: UICollectionView.elementKindSectionHeader
     ) { [weak self] header, _, path in
-      var content = UIListContentConfiguration.header()
+      var content = UIListContentConfiguration.groupedHeader()
       if self?.dataSource.sectionIdentifier(for: path.section) == .more {
         content.text = String(localized: "home.more.inMore", defaultValue: "In More")
       }
@@ -112,7 +112,7 @@ final class HomeMoreViewController: UIViewController {
     let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
       elementKind: UICollectionView.elementKindSectionFooter
     ) { [weak self] footer, _, path in
-      var content = UIListContentConfiguration.footer()
+      var content = UIListContentConfiguration.groupedFooter()
       if self?.dataSource.sectionIdentifier(for: path.section) == .bar {
         content.text = String(
           localized: "home.more.reorderExplainer", defaultValue: "Drag to reorder. The top 3 show in your tab bar.")

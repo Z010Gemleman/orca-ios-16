@@ -148,7 +148,7 @@ extension ChatViewController {
     }
     let opensTerminal = model.isTerminalChat && TerminalAgentCommand.opensInTerminal(text, agent: model.agent)
     // At once, so the emptied field and the message's new place are one change on screen.
-    Task.immediate {
+    Task { [self] in
       if let refusal = await model.submit(text: text, attachments: attachments, skills: skills, alternate: alternate) { say(refusal) }
       if opensTerminal, model.terminalFailure == nil { onShowTerminal?() }
     }

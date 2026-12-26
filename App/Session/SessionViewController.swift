@@ -1562,7 +1562,7 @@ final class SessionViewController: TrackedController, DetailPage {
   /// A swipe back would leave without asking.
   private func setBackSwipe(_ enabled: Bool) {
     navigationController?.interactivePopGestureRecognizer?.isEnabled = enabled
-    navigationController?.interactiveContentPopGestureRecognizer?.isEnabled = enabled
+    if #available(iOS 26, *) { navigationController?.interactiveContentPopGestureRecognizer?.isEnabled = enabled }
   }
 
   /// Leaves only once every note is saved (MobileSessionLeaveDraftsSheet.tsx).

@@ -173,7 +173,7 @@ final class HandToBotViewController: TrackedTableController {
   override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
     guard section == 0, let text = failure ?? moveNote else { return nil }
     let footer = UITableViewHeaderFooterView()
-    var content = UIListContentConfiguration.footer()
+    var content = UIListContentConfiguration.groupedFooter()
     content.text = text
     if failure != nil { content.textProperties.color = Palette.statusRed }
     footer.contentConfiguration = content

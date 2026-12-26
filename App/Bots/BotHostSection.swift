@@ -465,6 +465,6 @@ private final class BotPausedRowView: RowContentView, UIContentView {
     accessibilityTraits = .button
     accessibilityLabel = String(
       localized: "bots.list.pausedSummary", defaultValue: "\(row.title), \(row.bots.count) bots, \(String(row.needsYou)) need you")
-    accessibilityExpandedStatus = row.open ? .expanded : .collapsed
+    if #available(iOS 18, *) { accessibilityExpandedStatus = row.open ? .expanded : .collapsed }
   }
 }

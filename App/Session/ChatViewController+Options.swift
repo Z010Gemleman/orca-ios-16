@@ -343,7 +343,19 @@ extension ChatViewController {
     }
     switch command {
     case .goalMode: setGoalMode(true)
-    case .picker: composer.modelChip.performPrimaryAction()
+    case .picker:
+      if #available(iOS 17.4, *) {
+        composer.modelChip.performPrimaryAction()
+      } else if model.pendingSwitch == nil, let options = model.shownOptions, !options.models.isEmpty {
+        let selected = options.currentModel?.id
+        let groups = ChatModelGroups(options.models, agent: model.agent, selected: selected)
+        let sheet = ChatModelSearchController.sheet(groups: groups, current: selected) { [weak self] id in
+          self?.setOption("model", id)
+        }
+        present(sheet, animated: true)
+      } else {
+        giveBack(String(localized: "legacy.tapModel", defaultValue: "Tap the model name in the composer to choose a model."))
+      }
     case .usage: openAccountUsage()
     case .mcp: openMCP()
     case .desktopOnly: giveBack(String(localized: "session.orcaCommands.desktopOnly", defaultValue: "Available in the desktop app"))

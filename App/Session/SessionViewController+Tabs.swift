@@ -590,6 +590,7 @@ extension SessionViewController: UIGestureRecognizerDelegate {
 
   /// A swipe along the bar changes tabs, so going back by dragging the content waits for it there.
   func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
-    titleSwipes.contains { $0 === gestureRecognizer } && other === navigationController?.interactiveContentPopGestureRecognizer
+    guard #available(iOS 26, *) else { return false }
+    return titleSwipes.contains { $0 === gestureRecognizer } && other === navigationController?.interactiveContentPopGestureRecognizer
   }
 }
