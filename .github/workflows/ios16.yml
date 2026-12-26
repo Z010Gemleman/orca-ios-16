@@ -36,7 +36,7 @@ jobs:
         run: |
           set -eo pipefail
           xcodebuild -project Orca.xcodeproj -scheme Orca -configuration Release -destination 'generic/platform=iOS' \
-            -derivedDataPath .build/DerivedData -skipMacroValidation -continueBuildingAfterErrors \
+            -derivedDataPath .build/DerivedData -skipMacroValidation -PBXBuildsContinueAfterErrors=YES \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ORCA_COMMIT="${GITHUB_SHA:0:8}" \
             SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee device.log | grep -E 'error:|BUILD (SUCCEEDED|FAILED)|Resolve Package Graph|^  .+ @ ' || { tail -30 device.log; exit 1; }
       - name: Validate and package unsigned IPA
