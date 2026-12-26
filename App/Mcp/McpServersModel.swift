@@ -1,13 +1,13 @@
 import Foundation
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// What a host's MCP pages read and change (mcp-servers/use-mcp-servers-data.ts, use-mcp-server-actions.ts).
 @MainActor
-@Observable
+@Perceptible
 final class McpServersModel {
-  @ObservationIgnored let session: HostSession
+  @PerceptionIgnored let session: HostSession
   private(set) var list: McpServerList?
   private(set) var error: String?
   /// Servers set up inside its agents; nil when the host can't look yet.
@@ -19,14 +19,14 @@ final class McpServersModel {
   private(set) var problems: [String: ToolProblem] = [:]
   private(set) var agentsBusy = false
   private(set) var sharedBusy = false
-  @ObservationIgnored private var events: Task<Void, Never>?
-  @ObservationIgnored private var reading: Task<Void, Never>?
-  @ObservationIgnored private var readsAgain = false
+  @PerceptionIgnored private var events: Task<Void, Never>?
+  @PerceptionIgnored private var reading: Task<Void, Never>?
+  @PerceptionIgnored private var readsAgain = false
   /// What the last check covered; a change of address or a new server asks for another.
-  @ObservationIgnored private var checked: String?
-  @ObservationIgnored private var check = 0
-  @ObservationIgnored private var checking = false
-  @ObservationIgnored private var writes: Task<Bool, Never>?
+  @PerceptionIgnored private var checked: String?
+  @PerceptionIgnored private var check = 0
+  @PerceptionIgnored private var checking = false
+  @PerceptionIgnored private var writes: Task<Bool, Never>?
 
   init(session: HostSession) { self.session = session }
 

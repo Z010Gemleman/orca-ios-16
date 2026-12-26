@@ -1,3 +1,4 @@
+import Perception
 import OrcaCore
 import SwiftUI
 import UIKit
@@ -102,9 +103,9 @@ enum QuickCommands {
   }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class QuickCommandsModel {
-  @ObservationIgnored let store: QuickCommandStore
+  @PerceptionIgnored let store: QuickCommandStore
   private(set) var list: QuickCommandList?
   private(set) var isLoading = false
   private(set) var error: String?

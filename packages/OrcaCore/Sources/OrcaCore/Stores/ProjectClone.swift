@@ -1,8 +1,8 @@
 import Foundation
-import Observation
+import Perception
 
 /// One host's clone (use-project-clone.ts). It outlives the page that started it: leaving only stops watching.
-@MainActor @Observable
+@MainActor @Perceptible
 public final class ProjectClone {
   public enum State: Equatable {
     case idle
@@ -17,13 +17,13 @@ public final class ProjectClone {
   public private(set) var isCancelling = false
   public private(set) var cancelUnconfirmed = false
   /// The project, when a clone lands.
-  @ObservationIgnored public var onLanded: ((Repo) -> Void)?
+  @PerceptionIgnored public var onLanded: ((Repo) -> Void)?
 
-  @ObservationIgnored private var operationId: String?
+  @PerceptionIgnored private var operationId: String?
   /// Which start's answer still counts.
-  @ObservationIgnored private var running: UUID?
+  @PerceptionIgnored private var running: UUID?
   /// The host said it had already ended, before its answer arrived.
-  @ObservationIgnored private var sawFinish = false
+  @PerceptionIgnored private var sawFinish = false
 
   public init() {}
 

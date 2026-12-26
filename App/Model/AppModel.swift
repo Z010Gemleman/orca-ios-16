@@ -1,12 +1,12 @@
 import Foundation
-import Observation
+import Perception
 import Network
 import OrcaCore
 import UIKit
 
 /// The paired desktops and a live session for each. Screens read it; UIKit's observation tracking redraws them.
 @MainActor
-@Observable
+@Perceptible
 final class AppModel {
   static let shared = AppModel()
 
@@ -16,17 +16,17 @@ final class AppModel {
   private(set) var loaded = false
   /// Set when the Keychain could not be read (a locked phone right after a restart).
   private(set) var credentialsUnavailable = false
-  @ObservationIgnored private var foreground = true
+  @PerceptionIgnored private var foreground = true
   /// Set while the app is in the background, to tell a return from a glance at Control Center.
-  @ObservationIgnored private var leftForeground = false
-  @ObservationIgnored private let network = NetworkWatcher()
+  @PerceptionIgnored private var leftForeground = false
+  @PerceptionIgnored private let network = NetworkWatcher()
 
-  @ObservationIgnored private var loadingHosts = false
-  @ObservationIgnored private let store = PairedHostStore()
+  @PerceptionIgnored private var loadingHosts = false
+  @PerceptionIgnored private let store = PairedHostStore()
   /// Last connections as saved at launch, so rows don't trade places while each computer answers.
-  @ObservationIgnored private var seenBeforeLaunch: [PairedHost.ID: Date] = [:]
+  @PerceptionIgnored private var seenBeforeLaunch: [PairedHost.ID: Date] = [:]
   /// One identity for this install, as the official app's device id.
-  @ObservationIgnored let clientId: String = {
+  @PerceptionIgnored let clientId: String = {
     let key = "orca.clientId"
     if let existing = UserDefaults.standard.string(forKey: key) { return existing }
     let id = UUID().uuidString.lowercased()
@@ -35,7 +35,7 @@ final class AppModel {
   }()
 
   /// The agents teammates shared with the paired desktops' accounts.
-  @ObservationIgnored private(set) lazy var sharedAgents = SharedAgents(clientId: clientId)
+  @PerceptionIgnored private(set) lazy var sharedAgents = SharedAgents(clientId: clientId)
 
   private init() {}
 
@@ -114,8 +114,8 @@ final class AppModel {
     return host
   }
 
-  @ObservationIgnored private let journals = PairingJournalStore()
-  @ObservationIgnored private var recovery: Task<Void, Never>?
+  @PerceptionIgnored private let journals = PairingJournalStore()
+  @PerceptionIgnored private var recovery: Task<Void, Never>?
 
   /// Finishes a pairing cut off midway: by a kill, or by a connection that dropped once the desktop had agreed.
   private func recoverPairing() {
@@ -222,8 +222,8 @@ final class AppModel {
 
   // MARK: Whose turn it is to be dialed
 
-  @ObservationIgnored private var autoConnect = AutoConnect()
-  @ObservationIgnored private var turnsQueued = false
+  @PerceptionIgnored private var autoConnect = AutoConnect()
+  @PerceptionIgnored private var turnsQueued = false
 
   private func admitted() -> [PairedHost.ID] {
     autoConnect.admit(sessions.values.compactMap(\.turn), online: network.online)

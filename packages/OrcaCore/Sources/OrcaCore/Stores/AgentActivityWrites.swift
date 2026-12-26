@@ -1,8 +1,9 @@
 import Foundation
+import Perception
 
 /// Read and clear marks sent to each row's desktop, shown until its next list carries them
 /// (mobile/src/agents/use-agent-activity-writes.ts).
-@MainActor @Observable
+@MainActor @Perceptible
 public final class AgentActivityWrites {
   public struct Failure: Sendable, Equatable {
     public var hostName: String
@@ -13,8 +14,8 @@ public final class AgentActivityWrites {
   /// By row id.
   public var pending: [String: AgentActivityChange] { marks.mapValues(\.change) }
   private var marks: [String: (change: AgentActivityChange, token: Int)] = [:]
-  @ObservationIgnored private var token = 0
-  @ObservationIgnored private var queues: [UUID: Task<Failure?, Never>] = [:]
+  @PerceptionIgnored private var token = 0
+  @PerceptionIgnored private var queues: [UUID: Task<Failure?, Never>] = [:]
 
   public init() {}
 

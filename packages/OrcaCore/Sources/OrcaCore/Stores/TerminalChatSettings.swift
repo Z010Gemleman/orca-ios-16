@@ -1,20 +1,20 @@
 import Foundation
-import Observation
+import Perception
 
 /// The model and options of one terminal's agent. It outlives the chat showing them, so a pick still on its way lands
 /// where the chat finds it again (use-mobile-native-chat-session-options.ts).
-@MainActor @Observable public final class TerminalChatSettings {
+@MainActor @Perceptible public final class TerminalChatSettings {
   private static var kept: [(handle: String, settings: TerminalChatSettings)] = []
 
   public private(set) var state: TerminalChatOptions
   /// The option being changed.
   public private(set) var pending: String?
   /// The launch options already taken in; read again they would bring back what has changed since.
-  @ObservationIgnored private var launchedWith: [String: String] = [:]
-  @ObservationIgnored private var status: Worktree.Agent?
-  @ObservationIgnored private var listedAt: Date?
-  @ObservationIgnored private var failedAt: Date?
-  @ObservationIgnored private var listing: Task<Void, Never>?
+  @PerceptionIgnored private var launchedWith: [String: String] = [:]
+  @PerceptionIgnored private var status: Worktree.Agent?
+  @PerceptionIgnored private var listedAt: Date?
+  @PerceptionIgnored private var failedAt: Date?
+  @PerceptionIgnored private var listing: Task<Void, Never>?
 
   private init(_ state: TerminalChatOptions) { self.state = state }
 

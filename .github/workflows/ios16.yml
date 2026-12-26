@@ -1,0 +1,62 @@
+name: iOS 16.5 device
+on:
+  push:
+    branches: [compat/ios16-5]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios16-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  device:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate project
+        run: |
+          xcodebuild -version
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .build/DerivedData/SourcePackages
+            .build/DerivedData/Build
+            .build/DerivedData/ModuleCache.noindex
+          key: ios16-v1-${{ runner.arch }}-${{ hashFiles('project.yml','packages/OrcaCore/Package.swift') }}-${{ github.sha }}
+          restore-keys: ios16-v1-${{ runner.arch }}-
+      - name: Compile arm64 iPhone
+        run: |
+          set -eo pipefail
+          xcodebuild -project Orca.xcodeproj -scheme Orca -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath .build/DerivedData -skipMacroValidation -continueBuildingAfterErrors \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ORCA_COMMIT="${GITHUB_SHA:0:8}" \
+            SWIFT_COMPILATION_MODE=incremental SWIFT_OPTIMIZATION_LEVEL=-Onone COMPILER_INDEX_STORE_ENABLE=NO build 2>&1 | tee device.log | grep -E 'error:|BUILD (SUCCEEDED|FAILED)|Resolve Package Graph|^  .+ @ ' || { tail -30 device.log; exit 1; }
+      - name: Validate and package unsigned IPA
+        run: |
+          mkdir Payload
+          ditto .build/DerivedData/Build/Products/Release-iphoneos/Orca.app Payload/Orca.app
+          for bundle in Payload/Orca.app Payload/Orca.app/PlugIns/*.appex; do
+            test "$(plutil -extract MinimumOSVersion raw "$bundle/Info.plist")" = '16.5'
+            exe="$bundle/$(plutil -extract CFBundleExecutable raw "$bundle/Info.plist")"
+            xcrun vtool -show-build "$exe" | tee /tmp/platform.txt
+            grep -Eq 'minos 16\.5(\.0)?$' /tmp/platform.txt
+            xcrun lipo "$exe" -verify_arch arm64
+          done
+          zip -qry Orca-16.5-unsigned.ipa Payload
+          shasum -a 256 Orca-16.5-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Orca-16.5-${{ github.run_number }}
+          path: |
+            device.log
+            Orca-16.5-unsigned.ipa
+          retention-days: 7

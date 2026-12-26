@@ -1,4 +1,5 @@
 import Foundation
+import Perception
 
 /// The worktrees attached to a folder workspace (mobile/src/source-control/folder).
 extension Worktree {
@@ -37,7 +38,7 @@ public enum FolderWorktreeOutcome: Sendable, Equatable {
 
 /// Makes worktrees named after the folder, one at a time per repository. An unconfirmed one is asked for again under
 /// the same name, so it can't be made twice.
-@MainActor @Observable
+@MainActor @Perceptible
 public final class FolderWorktreeCreator {
   private struct Pending {
     var name: String

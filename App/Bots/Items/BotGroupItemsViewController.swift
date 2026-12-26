@@ -1,23 +1,23 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// The items of a room's bots (bots/use-mobile-bot-group-items.tsx): what its rooms took on, or everything its members
 /// have, read bot by bot and merged into one set of groups.
 @MainActor
-@Observable
+@Perceptible
 final class BotGroupItemsModel {
-  @ObservationIgnored let session: HostSession
-  @ObservationIgnored let groupId: String
+  @PerceptionIgnored let session: HostSession
+  @PerceptionIgnored let groupId: String
   /// Everything the members have, not only what came from this group.
   var everywhere = false { didSet { if everywhere != oldValue { rebuild() } } }
   /// The members picked; nil for all of them.
   var picked: Set<String>?
   var needsYouOnly = false
   private(set) var models: [BotItemsModel] = []
-  @ObservationIgnored private var routes: [String: BotRoute] = [:]
-  @ObservationIgnored private var chats: [String] = []
-  @ObservationIgnored private var running = false
+  @PerceptionIgnored private var routes: [String: BotRoute] = [:]
+  @PerceptionIgnored private var chats: [String] = []
+  @PerceptionIgnored private var running = false
 
   init(session: HostSession, group: BotGroup) {
     self.session = session

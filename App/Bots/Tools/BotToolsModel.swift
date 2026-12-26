@@ -1,15 +1,15 @@
 import Foundation
-import Observation
+import Perception
 import OrcaCore
 
 /// A bot's tools and what its desktop's check says of them. The check starts every server, so it runs only while a
 /// page that shows them is open (tools/use-bot-tools-page.ts).
 @MainActor
-@Observable
+@Perceptible
 final class BotToolsModel {
   enum Scope { case all, apps }
 
-  @ObservationIgnored private unowned let route: BotRoute
+  @PerceptionIgnored private unowned let route: BotRoute
   private(set) var tools: BotTools?
   private(set) var error: String?
   private(set) var failed = false
@@ -18,10 +18,10 @@ final class BotToolsModel {
   private(set) var checking = false
   /// A check answered since the tools were read.
   private(set) var checked = false
-  @ObservationIgnored private var used = false
-  @ObservationIgnored private var reading = 0
-  @ObservationIgnored private var check = 0
-  @ObservationIgnored private var openPages: [ObjectIdentifier: Scope] = [:]
+  @PerceptionIgnored private var used = false
+  @PerceptionIgnored private var reading = 0
+  @PerceptionIgnored private var check = 0
+  @PerceptionIgnored private var openPages: [ObjectIdentifier: Scope] = [:]
 
   init(route: BotRoute) { self.route = route }
 

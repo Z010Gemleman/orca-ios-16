@@ -14,7 +14,6 @@ final class SessionSplit: NSObject {
   private var secondInFront = false
   private var secondLeading: NSLayoutConstraint?
   private var secondTrailing: NSLayoutConstraint?
-  private let edge = UIScrollEdgeElementContainerInteraction()
   private let divider = SplitDivider()
   private lazy var resize = SplitResize(divider)
   private let slot = SplitSlot()
@@ -26,13 +25,10 @@ final class SessionSplit: NSObject {
 
   /// The leading pane's share of the width, as last dragged; the same for every workspace.
   private var share = UserDefaults.standard.object(forKey: "orca.split.share") as? CGFloat ?? 0.5
-  /// The divider was moved off a crease that is still there.
-  private var leftCrease = false
 
   init(page: SessionViewController) {
     self.page = page
     super.init()
-    edge.edge = .top
   }
 
   /// The pane last touched.
@@ -48,14 +44,13 @@ final class SessionSplit: NSObject {
   }
 
   func install() {
-    page.strip.addInteraction(edge)
     page.view.addInteraction(UIDropInteraction(delegate: self))
     let touches = TouchWatcher { [weak self] point in self?.touched(at: point) }
     page.view.addGestureRecognizer(touches)
     divider.isHidden = true
     resize.stage = { [weak self] in self?.stage }
     resize.onDrop = { [weak self] in self?.dropDivider($0) }
-    divider.onReset = { [weak self] in self?.change { $0.share = 0.5; $0.leftCrease = false } }
+    divider.onReset = { [weak self] in self?.change { $0.share = 0.5 } }
     slot.alpha = 0
     [divider, slot].forEach(page.view.addSubview)
   }
@@ -241,10 +236,6 @@ final class SessionSplit: NSObject {
   /// Where the two meet, from the area's leading edge: the end of one and the start of the other.
   private var seam: (end: CGFloat, start: CGFloat) {
     let width = area.width
-    if let crease = page.columns?.bookCrease.map({ page.view.convert($0, from: page.columns?.view) }), !leftCrease {
-      let end = crease.minX - area.minX
-      if end > Self.narrowest, width - end - crease.width > Self.narrowest { return (end, end + crease.width) }
-    }
     let free = width - Self.gap
     let end = min(max(free * share, Self.narrowest), free - Self.narrowest).rounded()
     return (end, end + Self.gap)
@@ -254,7 +245,6 @@ final class SessionSplit: NSObject {
   func arrange() {
     // The drag lays the panes out itself.
     guard let first = page.contentSides, !resize.isDragging else { return }
-    if page.columns?.bookCrease == nil { leftCrease = false }
     let split = second != nil && isWide
     let area = area
     let seam = seam
@@ -281,10 +271,8 @@ final class SessionSplit: NSObject {
       let hidesSecond = !split && !secondInFront
       if page.content.isHidden != hidesFirst { page.content.isHidden = hidesFirst }
       if second.view.isHidden != hidesSecond { second.view.isHidden = hidesSecond }
-      edge.scrollView = hidesSecond ? nil : (second.current as? ChatViewController)?.edgeScrollView
     } else {
       if page.content.isHidden { page.content.isHidden = false }
-      edge.scrollView = nil
     }
   }
 
@@ -324,7 +312,6 @@ final class SessionSplit: NSObject {
   private func dropDivider(_ drop: SplitResize.Drop) {
     switch drop {
     case .at(let x):
-      leftCrease = page.columns?.bookCrease != nil
       share = (x - Self.gap / 2) / (area.width - Self.gap)
       UIView.performWithoutAnimation {
         changed()

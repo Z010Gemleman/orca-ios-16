@@ -1,9 +1,10 @@
+import Perception
 import OrcaCore
 import UIKit
 
 /// Whether a newer build of this app is out (app-update/app-update-checker.ts): once a day in front, an hour after a
 /// failure, and whenever asked. This app is given out through its own GitHub releases, so that is what it reads.
-@MainActor @Observable
+@MainActor @Perceptible
 final class AppUpdateChecker {
   static let shared = AppUpdateChecker()
 
@@ -25,9 +26,9 @@ final class AppUpdateChecker {
   private(set) var checking = false
   private var latest: Release?
   private var dismissedVersion: String?
-  @ObservationIgnored private var nextDue = Date.distantPast
-  @ObservationIgnored private var inFlight: Task<Outcome, Never>?
-  @ObservationIgnored private let defaults = UserDefaults.standard
+  @PerceptionIgnored private var nextDue = Date.distantPast
+  @PerceptionIgnored private var inFlight: Task<Outcome, Never>?
+  @PerceptionIgnored private let defaults = UserDefaults.standard
 
   /// Newer than what is installed; installing it clears this.
   var available: Release? {

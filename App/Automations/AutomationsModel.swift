@@ -1,9 +1,9 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// A computer's automations, read once for every page over them (use-automation-catalog.ts).
-@Observable @MainActor
+@Perceptible @MainActor
 final class AutomationsModel {
   let session: HostSession
   private(set) var rows: [Automation] = []
@@ -17,11 +17,11 @@ final class AutomationsModel {
   private(set) var failure: Error?
   /// Where projects are set up, for an automation's Project line.
   private(set) var targets: AutomationTargets?
-  @ObservationIgnored private var readFailed = false
-  @ObservationIgnored private var reading: Task<Void, Never>?
-  @ObservationIgnored private var readAgain = false
-  @ObservationIgnored private var changes: Task<Void, Never>?
-  @ObservationIgnored private var wasConnected = false
+  @PerceptionIgnored private var readFailed = false
+  @PerceptionIgnored private var reading: Task<Void, Never>?
+  @PerceptionIgnored private var readAgain = false
+  @PerceptionIgnored private var changes: Task<Void, Never>?
+  @PerceptionIgnored private var wasConnected = false
 
   private static let page = "automations"
 
@@ -151,7 +151,7 @@ final class AutomationsModel {
 }
 
 /// A scope's runs, newest first, a page at a time (use-automation-runs.ts).
-@Observable @MainActor
+@Perceptible @MainActor
 final class AutomationRunHistory {
   let model: AutomationsModel
   /// The automation they belong to; nil for every automation's.
@@ -161,8 +161,8 @@ final class AutomationRunHistory {
   private(set) var loading = false
   private(set) var loaded = false
   private(set) var error: String?
-  @ObservationIgnored private var unreadable = false
-  @ObservationIgnored private var revision = -1
+  @PerceptionIgnored private var unreadable = false
+  @PerceptionIgnored private var revision = -1
 
   init(model: AutomationsModel, automationId: String?) {
     self.model = model

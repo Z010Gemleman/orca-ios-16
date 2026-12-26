@@ -1,11 +1,11 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// A bot's live link as its desktop's Orca account has it (use-phone-bot-share-link.ts); with `shareId`, that one link
 /// of the bot's, an older build's included.
 @MainActor
-@Observable
+@Perceptible
 final class BotShareLinkModel {
   enum Read: Equatable {
     case loading
@@ -16,11 +16,11 @@ final class BotShareLinkModel {
   }
 
   private(set) var read = Read.loading
-  @ObservationIgnored private let api: HostAPI
-  @ObservationIgnored private let botId: String
-  @ObservationIgnored private let shareId: String?
-  @ObservationIgnored private var generation = 0
-  @ObservationIgnored private var online = false
+  @PerceptionIgnored private let api: HostAPI
+  @PerceptionIgnored private let botId: String
+  @PerceptionIgnored private let shareId: String?
+  @PerceptionIgnored private var generation = 0
+  @PerceptionIgnored private var online = false
 
   init(api: HostAPI, botId: String, shareId: String? = nil) {
     self.api = api
@@ -75,7 +75,7 @@ final class BotShareLinkModel {
 /// What a Publish or Update link would send, built on the bot's desktop from the picks on screen
 /// (use-phone-bot-share-candidate.ts).
 @MainActor
-@Observable
+@Perceptible
 final class BotShareBuilder {
   /// `last`: a bot with a live link starts from what it was last published with; `defaults`: one without starts with
   /// memory off; `local`: the link isn't read yet.
@@ -87,14 +87,14 @@ final class BotShareBuilder {
   private(set) var building = false
   private(set) var error: String?
   private var builtFrom: BotShareSelection?
-  @ObservationIgnored private let api: HostAPI
-  @ObservationIgnored private let botId: String
-  @ObservationIgnored private var begin: Start?
-  @ObservationIgnored private var current = Start.local
-  @ObservationIgnored private var noteEdited = false
-  @ObservationIgnored private var generation = 0
+  @PerceptionIgnored private let api: HostAPI
+  @PerceptionIgnored private let botId: String
+  @PerceptionIgnored private var begin: Start?
+  @PerceptionIgnored private var current = Start.local
+  @PerceptionIgnored private var noteEdited = false
+  @PerceptionIgnored private var generation = 0
   /// This sheet's skill listing on the bot's desktop, kept for its picks and never shared with another.
-  @ObservationIgnored private let skillsSession = UUID()
+  @PerceptionIgnored private let skillsSession = UUID()
 
   init(api: HostAPI, botId: String) {
     self.api = api
@@ -175,18 +175,18 @@ final class BotShareBuilder {
 
 /// "Sign in to publish": the desktop's own Orca sign-in, approved in this phone's browser (use-host-orca-sign-in.ts).
 @MainActor
-@Observable
+@Perceptible
 final class HostOrcaSignIn {
   enum State: Equatable { case idle, waiting, failed(String) }
 
   private(set) var state = State.idle
-  @ObservationIgnored private let api: HostAPI
-  @ObservationIgnored private let onSignedIn: () -> Void
-  @ObservationIgnored private var flowId: String?
+  @PerceptionIgnored private let api: HostAPI
+  @PerceptionIgnored private let onSignedIn: () -> Void
+  @PerceptionIgnored private var flowId: String?
   /// The flow whose page was opened here, so it opens once.
-  @ObservationIgnored private var opened: String?
+  @PerceptionIgnored private var opened: String?
   /// Bumped by every start and cancel, so a start answered after a cancel is cancelled, not followed.
-  @ObservationIgnored private var attempt = 0
+  @PerceptionIgnored private var attempt = 0
 
   init(api: HostAPI, onSignedIn: @escaping () -> Void) {
     self.api = api

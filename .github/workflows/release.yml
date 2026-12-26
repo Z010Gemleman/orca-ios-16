@@ -4,7 +4,7 @@ name: Release
 # tag is v<MARKETING_VERSION> from project.yml, on a pushed v* tag it is that tag.
 on:
   push:
-    branches: ['**']
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 

@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 /// A message this phone has sent that the journal does not show yet.
 public struct PendingSend: Sendable, Equatable, Identifiable {
@@ -71,7 +71,7 @@ public enum ChatRow: Sendable, Equatable, Identifiable {
 
 /// One open chat: its live transcript, the sends in flight, and the writes a screen can make.
 @MainActor
-@Observable
+@Perceptible
 public final class ChatSessionModel {
   public enum Phase: Sendable, Equatable {
     case loading
@@ -89,9 +89,9 @@ public final class ChatSessionModel {
   /// Messages sent while the agent works wait for the turn's end, as the desktop is set (`nativeChatQueueFollowUps`).
   public internal(set) var queuesFollowUps = true
   /// This phone's own choice over the desktop's.
-  @ObservationIgnored public var followUpOverride: Bool?
+  @PerceptionIgnored public var followUpOverride: Bool?
   /// A bot's chat has a follow-up setting of its own.
-  @ObservationIgnored public var isBotChat = false
+  @PerceptionIgnored public var isBotChat = false
   /// A question asked in passing that was skipped here.
   var skippedQuestion: String?
   /// The queued message being changed in the composer.
@@ -111,7 +111,7 @@ public final class ChatSessionModel {
   /// The session said what it offers; before that, its folders say.
   private(set) var reportsCommands = false
   var scannedSkills: [ChatSkill] = []
-  @ObservationIgnored var skillScan: (agent: String, at: Date, snapshot: String?)?
+  @PerceptionIgnored var skillScan: (agent: String, at: Date, snapshot: String?)?
   public private(set) var workers: [ChatWorker] = []
   /// Reading this chat's history can't work however often it is tried: it is damaged, or a newer Orca wrote it.
   public private(set) var readFailure: ChatReadFailure?
@@ -137,46 +137,46 @@ public final class ChatSessionModel {
   public private(set) var olderFailure: OlderFailure?
   public enum OlderFailure: Sendable { case retryable, permanent }
 
-  @ObservationIgnored public let api: HostAPI
-  @ObservationIgnored var flushingOffline = false
-  @ObservationIgnored lazy var store = ComposerStore(sessionId: sessionId)
-  @ObservationIgnored var preferencesTask: Task<Void, Never>?
-  @ObservationIgnored var editLease: Task<Void, Never>?
+  @PerceptionIgnored public let api: HostAPI
+  @PerceptionIgnored var flushingOffline = false
+  @PerceptionIgnored lazy var store = ComposerStore(sessionId: sessionId)
+  @PerceptionIgnored var preferencesTask: Task<Void, Never>?
+  @PerceptionIgnored var editLease: Task<Void, Never>?
   /// What each send wrote, kept while it is unsettled so it can be written again.
-  @ObservationIgnored private var writes: [String: SendWrite] = [:]
-  @ObservationIgnored private var writing: Set<String> = []
-  @ObservationIgnored private var resent: Set<String> = []
+  @PerceptionIgnored private var writes: [String: SendWrite] = [:]
+  @PerceptionIgnored private var writing: Set<String> = []
+  @PerceptionIgnored private var resent: Set<String> = []
   /// An image this phone sent, with the host path its message will name: the chat keeps it as the
   /// message's preview (imagePreviewsByMessageId), since the host may refuse to send a large one back.
-  @ObservationIgnored public var onImageUploaded: ((String, Data) -> Void)?
+  @PerceptionIgnored public var onImageUploaded: ((String, Data) -> Void)?
   /// The host's now: an Orca updated while the chat is open can do more than the one it was opened on.
   public var capabilities: Set<String> { host?.status?.capabilities ?? openedCapabilities }
-  @ObservationIgnored private let openedCapabilities: Set<String>
+  @PerceptionIgnored private let openedCapabilities: Set<String>
   /// The SSH connection of the workspace's project, which image uploads name.
-  @ObservationIgnored private let connectionId: String?
-  @ObservationIgnored let terminalSource: TerminalChatSource?
+  @PerceptionIgnored private let connectionId: String?
+  @PerceptionIgnored let terminalSource: TerminalChatSource?
   /// What a terminal chat's agent runs with, where that can be changed from here.
-  @ObservationIgnored public let terminalSettings: TerminalChatSettings?
+  @PerceptionIgnored public let terminalSettings: TerminalChatSettings?
   /// A terminal chat's agent, as its tab reports it.
   var terminalStatus: Worktree.Agent?
   var hasTerminalInput = false
-  @ObservationIgnored private var inputTask: Task<Void, Never>?
-  @ObservationIgnored private var terminalRowsBefore: [String: Set<String>] = [:]
+  @PerceptionIgnored private var inputTask: Task<Void, Never>?
+  @PerceptionIgnored private var terminalRowsBefore: [String: Set<String>] = [:]
   var answeredTerminalPrompt: (key: String, startedAt: Double?)?
   /// Why the last message didn't go to the terminal.
   public var terminalFailure: TerminalWriteFailure?
-  @ObservationIgnored private var terminalTranscript = TerminalChatTranscript()
-  @ObservationIgnored private var streamTask: Task<Void, Never>?
+  @PerceptionIgnored private var terminalTranscript = TerminalChatTranscript()
+  @PerceptionIgnored private var streamTask: Task<Void, Never>?
   /// What the chat waits on, whole, as last read for the version the host named.
   var requests: [TranscriptItem] = []
-  @ObservationIgnored var requestsRead: (version: String, task: Task<Void, Never>)?
-  @ObservationIgnored var asksTasks: [Task<Void, Never>] = []
-  @ObservationIgnored var lapseTask: Task<Void, Never>?
-  @ObservationIgnored private var workersTask: Task<Void, Never>?
+  @PerceptionIgnored var requestsRead: (version: String, task: Task<Void, Never>)?
+  @PerceptionIgnored var asksTasks: [Task<Void, Never>] = []
+  @PerceptionIgnored var lapseTask: Task<Void, Never>?
+  @PerceptionIgnored private var workersTask: Task<Void, Never>?
 
   /// Where the host's own word on this chat is read: its agent, and the one picked for the next message.
-  @ObservationIgnored public private(set) weak var host: HostSession?
-  @ObservationIgnored private let openedWith: String?
+  @PerceptionIgnored public private(set) weak var host: HostSession?
+  @PerceptionIgnored private let openedWith: String?
   /// Messages read whole after the stream carried only their head.
   private var wholes: [String: TranscriptItem] = [:]
   private var wholeStates: [String: WholeState] = [:]
@@ -188,7 +188,7 @@ public final class ChatSessionModel {
   /// The journal position a rewind waits for before the chat takes messages again.
   var rewinding: Rewinding?
   /// The host went back to a message, yet the chat never showed it.
-  @ObservationIgnored public var onRewindStalled: (() -> Void)?
+  @PerceptionIgnored public var onRewindStalled: (() -> Void)?
   /// A pick made here that the host's status doesn't show yet, or never will on hosts that don't hold one.
   private var localPick: LocalPick?
 
@@ -381,9 +381,9 @@ public final class ChatSessionModel {
   // MARK: Stream
 
   /// The last frames this session showed, kept across launches (`FrameCache`).
-  @ObservationIgnored private lazy var cache = api.answers?.cache("chat-" + sessionId) ?? FrameCache(name: "chat-" + sessionId)
+  @PerceptionIgnored private lazy var cache = api.answers?.cache("chat-" + sessionId) ?? FrameCache(name: "chat-" + sessionId)
 
-  @ObservationIgnored private lazy var reader = ChatStreamReader(api: api, sessionId: sessionId)
+  @PerceptionIgnored private lazy var reader = ChatStreamReader(api: api, sessionId: sessionId)
 
   /// Whether the chat is on screen: its replies only stream word by word while it is.
   public func setOnScreen(_ shown: Bool) {

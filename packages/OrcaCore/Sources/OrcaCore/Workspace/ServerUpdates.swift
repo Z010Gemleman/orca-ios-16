@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 extension HostCapability {
   /// The desktop answers for the servers it manages over SSH: their version, and moving them to its own.
@@ -11,7 +11,7 @@ extension HostCapability {
 /// One server a desktop manages over SSH, as the phone follows its update (host-managed-server-update.ts). The desktop
 /// does the work, so closing the page never stops it.
 @MainActor
-@Observable
+@Perceptible
 public final class ManagedServerUpdate {
   public struct Status: Sendable, Equatable {
     public var activeVersion: String?
@@ -51,8 +51,8 @@ public final class ManagedServerUpdate {
   public private(set) var status: Status?
   public private(set) var run: Run?
 
-  @ObservationIgnored private let connection: OrcaConnection
-  @ObservationIgnored private let selector: String
+  @PerceptionIgnored private let connection: OrcaConnection
+  @PerceptionIgnored private let selector: String
 
   /// `connection` is the desktop's own.
   init(connection: OrcaConnection, serverId: String) {

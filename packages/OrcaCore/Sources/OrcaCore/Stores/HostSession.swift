@@ -1,10 +1,10 @@
 import Foundation
-import Observation
+import Perception
 
 /// One paired desktop while the app is using it: its connection, status and workspace list.
 /// Screens observe it; nothing here touches UIKit.
 @MainActor
-@Observable
+@Perceptible
 public final class HostSession {
   public private(set) var host: PairedHost
   public let api: HostAPI
@@ -23,7 +23,7 @@ public final class HostSession {
   public private(set) var offlineSince: Date?
   /// Chats by session id, once `watchChatStatuses` has been called.
   public private(set) var chatStatuses: [String: ChatStatus] = [:]
-  @ObservationIgnored private var statusFeedTask: Task<Void, Never>?
+  @PerceptionIgnored private var statusFeedTask: Task<Void, Never>?
   /// The host's bots; empty on a host without them.
   public private(set) var bots = BotsListing()
   public private(set) var botsAvailability = BotsAvailability.loading
@@ -38,7 +38,7 @@ public final class HostSession {
   public private(set) var loadError: String?
   /// The newest steps of dialing this desktop, oldest first, for Network diagnostics: kept across launches.
   public private(set) var connectionLog: [ConnectionLogEntry] = []
-  @ObservationIgnored private let logStore: PersistedConnectionLog?
+  @PerceptionIgnored private let logStore: PersistedConnectionLog?
   /// The path in use and, while nothing is connected, the one being tried, as the diagnosis names them.
   public var logPath: ConnectionLogEntry.Path? { connectionState == .connected ? path.map(logName) : nil }
   public var pendingLogPath: ConnectionLogEntry.Path? { connectionState == .connected ? nil : health.pendingPath.map(logName) }
@@ -49,23 +49,23 @@ public final class HostSession {
   /// When the connection last came up, for the diagnostics report.
   public private(set) var lastConnectedAt: Date?
 
-  @ObservationIgnored private var catalog = WorktreeCatalog()
+  @PerceptionIgnored private var catalog = WorktreeCatalog()
   /// Changes shown before the desktop confirms them; each stays on top of every read until its write ends.
-  @ObservationIgnored private var pendingEdits: [(id: UUID, worktreeId: String, change: (inout Worktree) -> Void)] = []
-  @ObservationIgnored private var hiddenWorktrees: Set<String> = []
-  @ObservationIgnored private var tasks: [Task<Void, Never>] = []
-  @ObservationIgnored private var statusTask: Task<Void, Never>?
-  @ObservationIgnored private var eventsTask: Task<Void, Never>?
-  @ObservationIgnored private var eventObservers: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
-  @ObservationIgnored private var refreshTask: Task<Void, Never>?
-  @ObservationIgnored private var refreshQueued = false
-  @ObservationIgnored private var botReadsTask: Task<Void, Never>?
-  @ObservationIgnored private var botReadsQueued = false
-  @ObservationIgnored private var needsYouTimer: Task<Void, Never>?
-  @ObservationIgnored private var groupRefreshTask: Task<Void, Never>?
-  @ObservationIgnored private var groupRefreshQueued = false
-  @ObservationIgnored private var groupObservers: [UUID: (String, AsyncStream<Void>.Continuation)] = [:]
-  @ObservationIgnored private var recentRooms: [(room: BotGroupRoom, history: BotGroupHistory)] = []
+  @PerceptionIgnored private var pendingEdits: [(id: UUID, worktreeId: String, change: (inout Worktree) -> Void)] = []
+  @PerceptionIgnored private var hiddenWorktrees: Set<String> = []
+  @PerceptionIgnored private var tasks: [Task<Void, Never>] = []
+  @PerceptionIgnored private var statusTask: Task<Void, Never>?
+  @PerceptionIgnored private var eventsTask: Task<Void, Never>?
+  @PerceptionIgnored private var eventObservers: [UUID: AsyncStream<JSONValue>.Continuation] = [:]
+  @PerceptionIgnored private var refreshTask: Task<Void, Never>?
+  @PerceptionIgnored private var refreshQueued = false
+  @PerceptionIgnored private var botReadsTask: Task<Void, Never>?
+  @PerceptionIgnored private var botReadsQueued = false
+  @PerceptionIgnored private var needsYouTimer: Task<Void, Never>?
+  @PerceptionIgnored private var groupRefreshTask: Task<Void, Never>?
+  @PerceptionIgnored private var groupRefreshQueued = false
+  @PerceptionIgnored private var groupObservers: [UUID: (String, AsyncStream<Void>.Continuation)] = [:]
+  @PerceptionIgnored private var recentRooms: [(room: BotGroupRoom, history: BotGroupHistory)] = []
 
   /// How often the list is read again even when no event asked for it.
   static let pollInterval: Duration = .seconds(20)
@@ -82,14 +82,14 @@ public final class HostSession {
   /// Down only because others were used more recently (`AutoConnect`).
   public private(set) var isWaiting = false
   /// The state or the count of failed dials changed.
-  @ObservationIgnored public var onConnectionChange: (() -> Void)?
+  @PerceptionIgnored public var onConnectionChange: (() -> Void)?
 
   /// The desktop's own Orca update, and its agent CLIs', as this phone follows them.
-  @ObservationIgnored public private(set) lazy var orcaUpdate = HostOrcaUpdate(connection: api.connection)
-  @ObservationIgnored public private(set) lazy var agentCLIUpdates = HostAgentCLIUpdates(connection: api.connection.base)
+  @PerceptionIgnored public private(set) lazy var orcaUpdate = HostOrcaUpdate(connection: api.connection)
+  @PerceptionIgnored public private(set) lazy var agentCLIUpdates = HostAgentCLIUpdates(connection: api.connection.base)
 
   /// A server its desktop manages over SSH is updated by that desktop; nil for anything else.
-  @ObservationIgnored public private(set) lazy var managedUpdate = server.flatMap { server in
+  @PerceptionIgnored public private(set) lazy var managedUpdate = server.flatMap { server in
     server.isManaged ? ManagedServerUpdate(connection: api.connection.base, serverId: server.id) : nil
   }
 
@@ -97,22 +97,22 @@ public final class HostSession {
   public private(set) var servers: [RelayedServer] = []
   /// Set on the session of such a server, which lives on `computer`'s connection.
   public private(set) var server: RelayedServer?
-  @ObservationIgnored public private(set) weak var computer: HostSession?
+  @PerceptionIgnored public private(set) weak var computer: HostSession?
   /// Why a server's workspaces can't be listed.
   public private(set) var rowsFailure: RelayedRowsFailure?
-  @ObservationIgnored private var serverSessions: [String: HostSession] = [:]
-  @ObservationIgnored private var serversTask: Task<Void, Never>?
-  @ObservationIgnored private var serversQueued = false
+  @PerceptionIgnored private var serverSessions: [String: HostSession] = [:]
+  @PerceptionIgnored private var serversTask: Task<Void, Never>?
+  @PerceptionIgnored private var serversQueued = false
   /// The desktop on this very connection said it passes requests on.
-  @ObservationIgnored private var relays = false
+  @PerceptionIgnored private var relays = false
 
-  @ObservationIgnored private var health = ConnectionHealth()
-  @ObservationIgnored private var calm = CalmConnection()
-  @ObservationIgnored private var calmTimer: Task<Void, Never>?
-  @ObservationIgnored private var keeper: HostPathKeeper?
-  @ObservationIgnored private var keyTask: Task<Void, Never>?
-  @ObservationIgnored private let persist: Persist?
-  @ObservationIgnored private let deviceLabel: String
+  @PerceptionIgnored private var health = ConnectionHealth()
+  @PerceptionIgnored private var calm = CalmConnection()
+  @PerceptionIgnored private var calmTimer: Task<Void, Never>?
+  @PerceptionIgnored private var keeper: HostPathKeeper?
+  @PerceptionIgnored private var keyTask: Task<Void, Never>?
+  @PerceptionIgnored private let persist: Persist?
+  @PerceptionIgnored private let deviceLabel: String
 
   /// Edits this host's saved record; false when it could not be saved or the pairing is gone.
   public typealias Persist = @Sendable (@escaping @Sendable (inout PairedHost) -> Void) async -> Bool
@@ -295,7 +295,7 @@ public final class HostSession {
   // MARK: Cache
 
   /// The lists as last read, kept on disk: a desktop's workspaces and bots show at once, before it answers.
-  @ObservationIgnored private lazy var cache = FrameCache(name: "host-" + host.id.uuidString, maxBytes: 8 * 1024 * 1024)
+  @PerceptionIgnored private lazy var cache = FrameCache(name: "host-" + host.id.uuidString, maxBytes: 8 * 1024 * 1024)
 
   private func restoreFromCache() {
     guard let saved = cache.load().last else { return }
@@ -322,7 +322,7 @@ public final class HostSession {
     if let servers = saved["servers"]?.arrayValue { self.servers = servers.compactMap(RelayedServer.init) }
   }
 
-  @ObservationIgnored private var savedRepos: JSONValue?
+  @PerceptionIgnored private var savedRepos: JSONValue?
   /// The projects issues and pull requests can be read for, as last listed.
   public var taskRepos: [TaskRepo] {
     guard !repos.isEmpty else { return [] }
@@ -333,15 +333,15 @@ public final class HostSession {
     }
   }
   /// Projects' linked pictures by icon id, nil for one the desktop couldn't read; asked for once each.
-  @ObservationIgnored private var repoPictures: [String: String?] = [:]
-  @ObservationIgnored private var savedBots: JSONValue?
-  @ObservationIgnored private var savedView: JSONValue?
-  @ObservationIgnored private var viewTask: Task<Void, Never>?
+  @PerceptionIgnored private var repoPictures: [String: String?] = [:]
+  @PerceptionIgnored private var savedBots: JSONValue?
+  @PerceptionIgnored private var savedView: JSONValue?
+  @PerceptionIgnored private var viewTask: Task<Void, Never>?
   /// Changes still being written. A read that started before one ended would undo it.
   private var viewWrites = 0
   /// A change to the list's options is on its way to the computer.
   public var isSavingView: Bool { viewWrites > 0 }
-  @ObservationIgnored private var collapseSequence = 0
+  @PerceptionIgnored private var collapseSequence = 0
 
   private func saveToCache() {
     var saved: [String: JSONValue] = ["worktrees": .array(catalog.rawRows.filter { $0 != .null })]

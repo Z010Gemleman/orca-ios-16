@@ -61,7 +61,7 @@ private struct Breathing: ViewModifier {
   let active: Bool
 
   func body(content: Content) -> some View {
-    if active {
+    if #available(iOS 17.0, *), active {
       content.phaseAnimator([1.0, 0.35]) { view, opacity in view.opacity(opacity) } animation: { _ in
         .easeInOut(duration: 0.9)
       }

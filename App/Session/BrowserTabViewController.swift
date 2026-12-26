@@ -134,7 +134,6 @@ final class BrowserTabViewController: UIViewController, WorkspaceContent, UIGest
       rest, viewport.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -(BrowserBottomBar.height + Spacing.xs + Spacing.sm)),
     ]
     NSLayoutConstraint.activate(creaseLayout.rest)
-    registerForTraitChanges([CreaseTrait.self]) { (self: Self, _) in self.view.setNeedsLayout() }
     barOverKeyboard = bar.bottomAnchor.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -Spacing.sm)
     // Standing like a laptop, the keys begin lower than the guide says.
     barOverKeyboard?.priority = .init(999)

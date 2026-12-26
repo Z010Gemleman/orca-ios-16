@@ -1,11 +1,11 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// One bot's items and what Orca itself asks for it, read again whenever its desktop says they moved
 /// (items/use-phone-bot-items.ts).
 @MainActor
-@Observable
+@Perceptible
 final class BotItemsModel {
   enum Group: String, CaseIterable {
     case needsYou = "needs_you", working, waiting, planned, snoozed, stale, closed
@@ -25,10 +25,10 @@ final class BotItemsModel {
     var foldedByDefault: Bool { self == .planned || self == .snoozed || self == .stale || self == .closed }
   }
 
-  @ObservationIgnored let route: BotRoute
+  @PerceptionIgnored let route: BotRoute
   /// Only what these chats took on; nil for everything.
-  @ObservationIgnored let chatIds: [String]?
-  @ObservationIgnored var marksSeen = true
+  @PerceptionIgnored let chatIds: [String]?
+  @PerceptionIgnored var marksSeen = true
   private(set) var listing: BotItemsListing?
   private(set) var closedCursor: String?
   /// The last read failed; what it read before stays up.
@@ -42,9 +42,9 @@ final class BotItemsModel {
   private var closedPages: [BotItem] = []
   /// The seen mark as the page opened: rows changed since keep their dot while it stays open.
   private var seenEventId: String?
-  @ObservationIgnored private var updates: Task<Void, Never>?
-  @ObservationIgnored private var reading = false
-  @ObservationIgnored private var queued = false
+  @PerceptionIgnored private var updates: Task<Void, Never>?
+  @PerceptionIgnored private var reading = false
+  @PerceptionIgnored private var queued = false
 
   /// The last read of each bot, so opening its items again shows them at once.
   private static var lastRead: [String: BotItemsListing] = [:]

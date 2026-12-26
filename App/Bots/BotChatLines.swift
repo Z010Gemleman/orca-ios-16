@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
@@ -18,7 +18,7 @@ enum BotChatLine: Hashable {
 
 /// Reads one bot's chat tree and keeps what is folded, stepped and fetched of it.
 @MainActor
-@Observable
+@Perceptible
 final class BotChatsModel {
   let session: HostSession
   let botId: String
@@ -30,9 +30,9 @@ final class BotChatsModel {
   private var finished: [String: Int] = [:]
   private var unfoldedRuns: Set<String> = []
   private var shownChats = BotChatTree.step
-  @ObservationIgnored private var reading = false
-  @ObservationIgnored private var queued = false
-  @ObservationIgnored private var updates: Task<Void, Never>?
+  @PerceptionIgnored private var reading = false
+  @PerceptionIgnored private var queued = false
+  @PerceptionIgnored private var updates: Task<Void, Never>?
 
   init(session: HostSession, botId: String) {
     self.session = session

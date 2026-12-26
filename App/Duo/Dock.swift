@@ -8,6 +8,7 @@ extension ColumnsController {
   /// What the page beside keeps at the least.
   private static let mainWidth: CGFloat = 360
 
+  @available(iOS 26.0, *)
   private var dock: UINavigationController? { viewController(for: .inspector) as? UINavigationController }
 
   private var hasRoomForDock: Bool {
@@ -17,7 +18,7 @@ extension ColumnsController {
 
   /// Shows `page` in the dock, or closes the dock when `name` is what it holds already. False without room.
   func toggleDock(_ page: UIViewController, name: String) -> Bool {
-    guard hasRoomForDock else { return false }
+    guard #available(iOS 26.0, *), hasRoomForDock else { return false }
     if isShowing(.inspector), dock?.restorationIdentifier == name {
       closeDock()
       return true
@@ -35,17 +36,19 @@ extension ColumnsController {
     return true
   }
 
-  func isDocked(_ name: String) -> Bool { hasRoomForDock && isShowing(.inspector) && dock?.restorationIdentifier == name }
+  func isDocked(_ name: String) -> Bool {
+    guard #available(iOS 26.0, *) else { return false }
+    return hasRoomForDock && isShowing(.inspector) && dock?.restorationIdentifier == name }
 
   func closeDock() {
-    guard dock != nil else { return }
+    guard #available(iOS 26.0, *), dock != nil else { return }
     hide(.inspector)
     setViewController(nil, for: .inspector)
   }
 
   /// The dock's pages, to go on top of the page they belong to as the columns become one.
   func takeDockedPages() -> [UIViewController] {
-    guard isShowing(.inspector), let dock else { return [] }
+    guard #available(iOS 26.0, *), isShowing(.inspector), let dock else { return [] }
     let pages = dock.viewControllers
     pages.first?.navigationItem.leftBarButtonItem = nil
     dock.setViewControllers([], animated: false)
@@ -54,13 +57,13 @@ extension ColumnsController {
 
   /// The dock belongs to the page beside it, and to a screen wide enough for both.
   func trimDock() {
-    guard dock != nil else { return }
+    guard #available(iOS 26.0, *), dock != nil else { return }
     if hasRoomForDock { fitDock() } else { closeDock() }
   }
 
-  /// Held partly open like a book, the dock is the half past the crease.
+  @available(iOS 26.0, *)
   private func fitDock() {
-    let width = bookCrease.map { view.safeAreaLayoutGuide.layoutFrame.maxX - $0.maxX } ?? Self.dockWidth
+    let width = Self.dockWidth
     if preferredInspectorColumnWidth != width { preferredInspectorColumnWidth = width }
   }
 }

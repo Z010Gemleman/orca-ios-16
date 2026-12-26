@@ -19,7 +19,7 @@ enum PhoneSpeech {
   static var downloadMegabytes: Int? { locale.language.languageCode == .english ? 450 : nil }
 
   static func status() async -> Status {
-    if let transcriber = await transcriber() {
+    if #available(iOS 26.0, *), let transcriber = await transcriber() {
       switch await AssetInventory.status(forModules: [transcriber]) {
       case .installed: return .ready
       case .downloading: return systemRecognizer == nil ? .checking : .ready
@@ -31,7 +31,7 @@ enum PhoneSpeech {
   }
 
   static func download(progress: @escaping @MainActor (Double) -> Void) async throws {
-    guard let transcriber = await transcriber(),
+    guard #available(iOS 26.0, *), let transcriber = await transcriber(),
       let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber])
     else { return }
     let watch = request.progress.observe(\.fractionCompleted) { value, _ in
@@ -45,13 +45,16 @@ enum PhoneSpeech {
   /// The recognizer to listen with, or nil when none is ready.
   @MainActor
   static func recognizer(spellings: [String]) async throws -> (any PhoneRecognizer)? {
-    if let transcriber = await transcriber(), await AssetInventory.status(forModules: [transcriber]) == .installed {
+    if #available(iOS 26.0, *), let transcriber = await transcriber(),
+      await AssetInventory.status(forModules: [transcriber]) == .installed
+    {
       return try await AnalyzerRecognizer(transcriber: transcriber, spellings: spellings)
     }
     guard let recognizer = systemRecognizer else { return nil }
     return SystemRecognizer(recognizer: recognizer, spellings: spellings)
   }
 
+  @available(iOS 26.0, *)
   private static func transcriber() async -> SpeechTranscriber? {
     guard SpeechTranscriber.isAvailable, let supported = await SpeechTranscriber.supportedLocale(equivalentTo: locale) else {
       return nil
@@ -95,6 +98,7 @@ private func buffer(_ pcm: Data) -> AVAudioPCMBuffer? {
 }
 
 /// `SpeechAnalyzer`, once the language is on the phone.
+@available(iOS 26.0, *)
 @MainActor
 private final class AnalyzerRecognizer: PhoneRecognizer {
   var onText: ((String) -> Void)?

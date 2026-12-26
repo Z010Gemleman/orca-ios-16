@@ -1,7 +1,8 @@
 import Foundation
+import Perception
 
 /// Bots' items and access requests for Activity, and the items cleared from it.
-@MainActor @Observable
+@MainActor @Perceptible
 public final class ActivityStore {
   private struct Reads {
     var items: [BotItem]
@@ -16,8 +17,8 @@ public final class ActivityStore {
   private var clears: [(key: String, event: Int)]
   public private(set) var isLoading = false
   public private(set) var itemsFailed = false
-  @ObservationIgnored private let defaults: UserDefaults
-  @ObservationIgnored private var refreshes = 0
+  @PerceptionIgnored private let defaults: UserDefaults
+  @PerceptionIgnored private var refreshes = 0
   private static let storageKey = "activityItemClears"
 
   public init(defaults: UserDefaults = .standard) {

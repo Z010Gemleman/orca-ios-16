@@ -261,7 +261,6 @@ final class TerminalTabController: UIViewController, WorkspaceContent, TerminalS
     ])
     creaseLayout.rest = [findHost.view.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)]
     NSLayoutConstraint.activate(creaseLayout.rest)
-    registerForTraitChanges([CreaseTrait.self]) { (self: Self, _) in self.view.setNeedsLayout() }
     layoutToolbar()
     toolbarDidLoad()
 

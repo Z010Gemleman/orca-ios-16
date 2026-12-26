@@ -1,11 +1,11 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// Signing in from the phone: the page opens in the phone's browser, which ends on the computer's own return
 /// address, and that address is pasted back (tools/use-bot-tool-phone-sign-in.ts).
 @MainActor
-@Observable
+@Perceptible
 final class ToolSignInFlow {
   enum Way: Equatable {
     /// Orca signs in, on the host.
@@ -25,13 +25,13 @@ final class ToolSignInFlow {
   /// A refused start or paste, in words to show.
   private(set) var error: String?
   private(set) var starting = false
-  @ObservationIgnored var onSignedIn: () -> Void = {}
-  @ObservationIgnored private let session: HostSession
-  @ObservationIgnored private let way: Way
+  @PerceptionIgnored var onSignedIn: () -> Void = {}
+  @PerceptionIgnored private let session: HostSession
+  @PerceptionIgnored private let way: Way
   /// The attempt this phone's page waits on.
-  @ObservationIgnored private var waiting: ToolSignInAttempt?
+  @PerceptionIgnored private var waiting: ToolSignInAttempt?
   /// Each start or cancel bumps it, so an older attempt's answers are dropped.
-  @ObservationIgnored private var generation = 0
+  @PerceptionIgnored private var generation = 0
 
   private static let retry = Duration.seconds(2)
   private static let heldWatch: TimeInterval = 600

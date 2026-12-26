@@ -1,10 +1,10 @@
 import Foundation
-import Observation
+import Perception
 
 /// The agents shared with the accounts of the paired desktops (phone-shared-agents.ts). This phone reaches each agent's
 /// host itself, over the relay with its own key, so they keep working while the desktop is off.
 @MainActor
-@Observable
+@Perceptible
 public final class SharedAgents {
   /// One share as its desktop lists it, with this phone's line to its host once it has a key.
   public struct Row: Identifiable {
@@ -28,16 +28,16 @@ public final class SharedAgents {
   /// Desktops whose account can share with teammates.
   private var offering: Set<UUID> = []
 
-  @ObservationIgnored private let store: SharedAgentStore
-  @ObservationIgnored private let dialer: any WebSocketDialer
-  @ObservationIgnored private let clientId: String
-  @ObservationIgnored private var loaded = false
-  @ObservationIgnored private var foreground = true
-  @ObservationIgnored private var watches: [String: Task<Void, Never>] = [:]
-  @ObservationIgnored private var followed: [UUID: (session: HostSession, task: Task<Void, Never>)] = [:]
-  @ObservationIgnored private var follows: [UUID: (again: Bool, task: Task<Void, Never>)] = [:]
+  @PerceptionIgnored private let store: SharedAgentStore
+  @PerceptionIgnored private let dialer: any WebSocketDialer
+  @PerceptionIgnored private let clientId: String
+  @PerceptionIgnored private var loaded = false
+  @PerceptionIgnored private var foreground = true
+  @PerceptionIgnored private var watches: [String: Task<Void, Never>] = [:]
+  @PerceptionIgnored private var followed: [UUID: (session: HostSession, task: Task<Void, Never>)] = [:]
+  @PerceptionIgnored private var follows: [UUID: (again: Bool, task: Task<Void, Never>)] = [:]
   /// Shares whose key was refused since they last connected: asked for again at once only the first time.
-  @ObservationIgnored private var refused: Set<String> = []
+  @PerceptionIgnored private var refused: Set<String> = []
 
   public init(
     clientId: String, storage: any SecretStorage = KeychainStorage(account: "shared-agents"),

@@ -1,3 +1,4 @@
+import Perception
 import OrcaCore
 import UIKit
 
@@ -100,7 +101,7 @@ enum WorkspaceUploads {
   }
 
   private static func follow(_ session: HostSession, _ queue: FileUploads) {
-    withObservationTracking {
+    withPerceptionTracking {
       queue.setOnline(session.connectionState == .connected)
     } onChange: { [weak session] in
       Task { @MainActor in if let session { follow(session, queue) } }

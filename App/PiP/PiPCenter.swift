@@ -1,6 +1,6 @@
 import AVFoundation
 import AVKit
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
@@ -238,7 +238,7 @@ final class PiPCenter: NSObject {
     if let workStatus {
       status = workStatus
     } else {
-      status = withObservationTracking {
+      status = withPerceptionTracking {
         PiPWorkStatus(model: AppModel.shared)
       } onChange: { [weak self] in
         Task { @MainActor in

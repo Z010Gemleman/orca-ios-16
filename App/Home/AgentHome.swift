@@ -1,17 +1,17 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// What the home lists of agents share: their desktops' rows, the marks on their way out, and bots' asks.
 @MainActor
-@Observable
+@Perceptible
 final class AgentHome {
   static let shared = AgentHome()
 
   let writes = AgentActivityWrites()
   let activity = ActivityStore()
   /// When each desktop's rows were last known to be current.
-  @ObservationIgnored private var seen: [UUID: Date] = [:]
+  @PerceptionIgnored private var seen: [UUID: Date] = [:]
 
   private init() {}
 

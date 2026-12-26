@@ -1,16 +1,16 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// Which desktops can list published artifacts, asked of each once a connection (artifacts/use-artifact-hosts.ts).
 @MainActor
-@Observable
+@Perceptible
 final class ArtifactHosts {
   static let shared = ArtifactHosts()
 
   private var available: Set<UUID> = []
   /// The connection each answer came over.
-  @ObservationIgnored private var checked: [UUID: Date] = [:]
+  @PerceptionIgnored private var checked: [UUID: Date] = [:]
 
   private init() {}
 

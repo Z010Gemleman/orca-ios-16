@@ -1,9 +1,9 @@
 import Foundation
-import Observation
+import Perception
 
 /// Files on their way from the phone into workspace folders (mobile-file-explorer-upload-queue.ts): one at a
 /// time per host, starting a file over when the connection cuts, and asking when a name is taken.
-@MainActor @Observable
+@MainActor @Perceptible
 public final class FileUploads {
   public enum Status: Sendable, Equatable {
     case waiting
@@ -44,14 +44,14 @@ public final class FileUploads {
   public private(set) var rows: [Row] = []
   /// Bumped when a folder may have gained a file.
   public private(set) var landed = 0
-  @ObservationIgnored public var onFinished: ((Finished) -> Void)?
+  @PerceptionIgnored public var onFinished: ((Finished) -> Void)?
 
-  @ObservationIgnored private let api: HostAPI
-  @ObservationIgnored private var uploaded: [Int: Int] = [:]
-  @ObservationIgnored private var choices: [Int: ClashChoice] = [:]
-  @ObservationIgnored private var nextId = 0
-  @ObservationIgnored private var pump: Task<Void, Never>?
-  @ObservationIgnored private var isOnline: Bool
+  @PerceptionIgnored private let api: HostAPI
+  @PerceptionIgnored private var uploaded: [Int: Int] = [:]
+  @PerceptionIgnored private var choices: [Int: ClashChoice] = [:]
+  @PerceptionIgnored private var nextId = 0
+  @PerceptionIgnored private var pump: Task<Void, Never>?
+  @PerceptionIgnored private var isOnline: Bool
 
   public init(api: HostAPI, isOnline: Bool = true) {
     self.api = api

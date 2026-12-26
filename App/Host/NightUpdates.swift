@@ -1,3 +1,4 @@
+import Perception
 import BackgroundTasks
 import OrcaCore
 import UIKit
@@ -5,7 +6,7 @@ import UserNotifications
 
 /// Desktops to bring onto a newer Orca overnight. The desktop has no timer for this, so the system wakes this app in
 /// the small hours; it restarts Orca only when nothing there would stop, and tries again later otherwise.
-@MainActor @Observable
+@MainActor @Perceptible
 final class NightUpdates {
   static let shared = NightUpdates()
 
@@ -18,8 +19,8 @@ final class NightUpdates {
   }
 
   private(set) var plans: [PairedHost.ID: Plan]
-  @ObservationIgnored private static let task = "com.thm.orcaios.night-update"
-  @ObservationIgnored private static let key = "orca.nightUpdates"
+  @PerceptionIgnored private static let task = "com.thm.orcaios.night-update"
+  @PerceptionIgnored private static let key = "orca.nightUpdates"
 
   private init() {
     plans = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode([PairedHost.ID: Plan].self, from: $0) } ?? [:]

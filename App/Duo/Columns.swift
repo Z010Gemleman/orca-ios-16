@@ -18,16 +18,10 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
       if movingColumns { CreaseImmersion.pause() } else { CreaseImmersion.resume() }
     }
   }
-  private var hinge: Any?
   /// The list's stack as it should be once folded, noted just before the system merges the columns.
   fileprivate var foldedStack: [UIViewController]?
   /// The open page's stack, held over the list during a turn.
   private var inFront: UIView?
-  /// The crease's centre in this view while the device is held partly open, else nil.
-  private var crease: CGFloat?
-  private var creaseSeen: ContinuousClock.Instant?
-  /// The band the crease takes then.
-  private(set) var bookCrease: CGRect?
 
   /// The list's width with the device flat, until it is dragged to another.
   private static let flatListFraction: CGFloat = 0.38
@@ -46,7 +40,7 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
     presentsWithGesture = false
     displayModeButtonVisibility = .never
     minimumPrimaryColumnWidth = Self.narrowest
-    minimumSecondaryColumnWidth = Self.narrowest
+    if #available(iOS 26.0, *) { minimumSecondaryColumnWidth = Self.narrowest }
     maximumPrimaryColumnWidth = 2000
     preferredPrimaryColumnWidthFraction = listShare
     grip.isHidden = true
@@ -63,12 +57,6 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = Palette.bgBase
-    if #available(iOS 27.1, *) {
-      // Held partly open like a book, each half of the screen is its own page: the list ends at the crease.
-      let hinge = UIHingeInteraction { [weak self] _, _ in self?.settle() }
-      view.addInteraction(hinge)
-      self.hinge = hinge
-    }
   }
 
   override func viewDidLayoutSubviews() {
@@ -97,10 +85,10 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
 
   private func placeList() {
     let whole = view.bounds.width
-    guard whole != placedWidth, !isCollapsed, crease == nil else { return }
+    guard whole != placedWidth, !isCollapsed else { return }
     placedWidth = whole
     DispatchQueue.main.async { [self] in
-      guard crease == nil, view.bounds.width == whole else { return }
+      guard !isCollapsed, view.bounds.width == whole else { return }
       setList(fitting(listShare * whole))
     }
   }
@@ -112,7 +100,7 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
 
   fileprivate func placeGrip() {
     guard !resize.isDragging else { return }
-    grip.isHidden = isCollapsed || displayMode != .oneBesideSecondary || crease != nil || detailPage == nil
+    grip.isHidden = isCollapsed || displayMode != .oneBesideSecondary || detailPage == nil
     guard !grip.isHidden else { return }
     if grip.superview !== view { view.addSubview(grip) }
     view.bringSubviewToFront(grip)
@@ -188,7 +176,6 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
     settling = true
     DispatchQueue.main.async { [self] in
       settling = false
-      followCrease()
       // The second column's stack can sleep through a change of safe area, its page laid out for the last posture.
       detailNavigation?.view.setNeedsLayout()
       detailPage?.viewIfLoaded?.setNeedsLayout()
@@ -206,19 +193,6 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
     list.updateTabBar(animated: false)
   }
 
-  /// An unfolded iPhone Duo held upright: tall, and too narrow for a list with a page beside it. An iPad upright is wider.
-  private static func isUpright(_ size: CGSize) -> Bool { size.height > size.width && size.width < 740 }
-
-  /// One page on the whole screen, as on a phone, in place of the columns.
-  private func showOnePage(_ single: Bool) {
-    guard single != traitOverrides.contains(UITraitHorizontalSizeClass.self) else { return }
-    if single { traitOverrides.horizontalSizeClass = .compact } else { traitOverrides.remove(UITraitHorizontalSizeClass.self) }
-  }
-
-  override func viewIsAppearing(_ animated: Bool) {
-    super.viewIsAppearing(animated)
-    if Self.isUpright(view.bounds.size) { showOnePage(true) }
-  }
 
   override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
     CreaseImmersion.pause()
@@ -227,9 +201,7 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
       turning -= 1
       CreaseImmersion.resume()
     }
-    // Ahead of the turn, so the page arrives at its new width once. Turning back waits for the crease to be known.
     let open = detailPage == nil ? nil : detailNavigation
-    if Self.isUpright(size) { showOnePage(true) }
     super.viewWillTransition(to: size, with: coordinator)
     if let open, isCollapsed, foldedStack != nil { keepInFront(open) }
   }
@@ -244,42 +216,6 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
     view.addSubview(open.view)
   }
 
-  private func followCrease() {
-    var found: CGFloat?
-    var book: CGRect?
-    var across: CGRect?
-    if #available(iOS 27.1, *), let region = view.reservedRegions(kind: .division).first(where: \.isActive)?.frame {
-      if region.height > region.width {
-        found = isCollapsed ? nil : region.midX
-        book = isCollapsed ? nil : region
-      } else if view.bounds.contains(region) {
-        // Stood up like a laptop, a page has the whole width: what is read above the crease, what is touched below.
-        across = view.convert(region, to: nil)
-      }
-    }
-    if traitCollection.crease != across { traitOverrides.crease = across }
-    showOnePage(across != nil || Self.isUpright(view.bounds.size))
-    bookCrease = book
-    guard found != crease else {
-      creaseSeen = nil
-      return
-    }
-    // Opening or closing passes through half open: the columns move only for a crease that is held.
-    if found != nil, crease == nil {
-      let seen = creaseSeen ?? .now
-      creaseSeen = seen
-      guard seen.duration(to: .now) >= .milliseconds(350) else {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) { [weak self] in self?.settle() }
-        return
-      }
-    }
-    creaseSeen = nil
-    crease = found
-    UIView.animate(withDuration: 0.3) { [self] in
-      setList(found ?? fitting(listShare * view.bounds.width))
-      view.layoutIfNeeded()
-    }
-  }
 
   /// Opens a page in the second column, replacing whatever was open there.
   func showDetail(_ page: UIViewController) {
@@ -339,8 +275,7 @@ final class ColumnsController: UISplitViewController, UISplitViewControllerDeleg
     defer { asked = nil }
     guard displayMode != asked else { return }
     // On the way to one page the system brings the list back itself.
-    guard turning == 0, !isCollapsed, !movingColumns, detailPage != nil, traitCollection.horizontalSizeClass != .compact,
-      !traitOverrides.contains(UITraitHorizontalSizeClass.self)
+    guard turning == 0, !isCollapsed, !movingColumns, detailPage != nil, traitCollection.horizontalSizeClass != .compact
     else { return }
     makesRoom = false
     hidesList = displayMode == .secondaryOnly
@@ -470,7 +405,11 @@ final class ListNavigationController: UINavigationController, UINavigationContro
     guard let tabBarController, let columns, tabBarController.selectedViewController === columns else { return }
     let folded = columns.foldedStack ?? (columns.isCollapsed ? viewControllers : [])
     let hidden = folded.dropFirst().contains(where: \.hidesBottomBarWhenPushed)
-    if tabBarController.isTabBarHidden != hidden { tabBarController.setTabBarHidden(hidden, animated: animated) }
+    if #available(iOS 18.0, *) {
+      if tabBarController.isTabBarHidden != hidden { tabBarController.setTabBarHidden(hidden, animated: animated) }
+    } else {
+      tabBarController.tabBar.isHidden = hidden
+    }
   }
 
   /// Pages to read or work in, and whatever Settings leads to.

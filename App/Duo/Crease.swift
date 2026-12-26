@@ -1,30 +1,8 @@
 import UIKit
 
-/// The band the crease takes while the device stands half open like a laptop, in window coordinates; nil in every
-/// other posture and on every other device. Set by the columns, read by any page under them.
-struct CreaseTrait: UITraitDefinition {
-  static let defaultValue: CGRect? = nil
-  static let name = "Crease"
-}
-
-extension UITraitCollection {
-  var crease: CGRect? { self[CreaseTrait.self] }
-}
-
-extension UIMutableTraits {
-  var crease: CGRect? {
-    get { self[CreaseTrait.self] }
-    set { self[CreaseTrait.self] = newValue }
-  }
-}
-
 extension UIView {
-  /// The laptop posture's crease in this view, when it runs through it: what is read goes above, what is touched below.
-  var crease: CGRect? {
-    guard let band = traitCollection.crease, let window, window.bounds.contains(band) else { return nil }
-    let own = convert(band, from: window)
-    return own.minY > bounds.minY && own.maxY < bounds.maxY ? own : nil
-  }
+  /// A single display has no hinge. Keep the normal keyboard constraints active.
+  var crease: CGRect? { nil }
 }
 
 extension UIView {
@@ -144,7 +122,7 @@ final class CreaseLayout {
 extension UIView {
   /// The keyboard leaves little to read over it, as on a folded iPhone Duo.
   var isTightForTyping: Bool {
-    guard let window, traitCollection.crease == nil, let field = typingRoot.focused else { return false }
+    guard let window, let field = typingRoot.focused else { return false }
     let keys = keyboardLayoutGuide.layoutFrame
     if bounds.maxY - keys.minY > 180, convert(keys, to: window).minY < 420 {
       TightTyping.shared.hold(field, window.bounds.size)

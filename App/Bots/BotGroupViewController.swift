@@ -163,7 +163,6 @@ final class BotGroupViewController: UIViewController, UITableViewDataSource, UIT
       suggestions.bottomAnchor.constraint(equalTo: composer.topAnchor),
     ]
     NSLayoutConstraint.activate(creaseLayout.rest)
-    registerForTraitChanges([CreaseTrait.self]) { (self: Self, _) in self.view.setNeedsLayout() }
     view.keyboardLayoutGuide.usesBottomSafeArea = true
     composer.onSend = { [weak self] text, attachments, _ in self?.send(text, attachments: attachments) }
     composer.dictationPlace = { [weak self] in (self?.session, nil) }

@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
@@ -28,7 +28,7 @@ final class ConnectorReturns {
 /// The one connector sign-in a bot's panel runs: its page opens in Orca's browser on the desktop, or in this phone's
 /// where that can't show it (connectors/use-phone-connect-trip.ts).
 @MainActor
-@Observable
+@Perceptible
 final class ConnectorTrip {
   enum Source: String { case linear, github, google }
 
@@ -51,13 +51,13 @@ final class ConnectorTrip {
   private(set) var state = State.idle
   /// Google's, in this phone's browser: sends the address it ended on.
   private(set) var pasting = false
-  @ObservationIgnored private unowned let route: BotRoute
+  @PerceptionIgnored private unowned let route: BotRoute
   /// Every start and cancel bumps it, so an older wait's answers are dropped.
-  @ObservationIgnored private var generation = 0
-  @ObservationIgnored private var googleFlow: String?
-  @ObservationIgnored private var here = false
+  @PerceptionIgnored private var generation = 0
+  @PerceptionIgnored private var googleFlow: String?
+  @PerceptionIgnored private var here = false
   /// The setup that shows; with none, an ended trip is forgotten so the next setup starts fresh.
-  @ObservationIgnored private var shown: Source?
+  @PerceptionIgnored private var shown: Source?
 
   private static let life: TimeInterval = 600
   private static let retry = Duration.seconds(2)

@@ -1,8 +1,5 @@
-import ObjectiveC
 import UIKit
 
-/// Keeps the app the way it is held, without the system's own rotation lock. The system does the holding, on either
-/// screen of an iPhone Duo; folding and unfolding take the orientation the device is in and hold that.
 @MainActor
 enum RotationLock {
   private static let key = "orca.rotationLock"
@@ -14,10 +11,9 @@ enum RotationLock {
     var landscape: Bool
 
     init(_ scene: UIWindowScene) {
-      let geometry = scene.effectiveGeometry
-      let size = geometry.coordinateSpace.bounds.size
+      let size = scene.coordinateSpace.bounds.size
       unfolded = min(size.width, size.height) > 600
-      landscape = geometry.interfaceOrientation.isLandscape
+      landscape = scene.interfaceOrientation.isLandscape
     }
 
     init(saved: Int) {
@@ -51,19 +47,15 @@ enum RotationLock {
     for window in scene.windows {
       var page = window.rootViewController
       while let current = page {
-        current.setNeedsUpdateOfPrefersInterfaceOrientationLocked()
+        current.setNeedsUpdateOfSupportedInterfaceOrientations()
         page = current.presentedViewController
       }
     }
   }
 
-  /// The system asks whichever page is in front, its own included, so every page answers alike.
-  static func install() {
-    guard
-      let method = class_getInstanceMethod(
-        UIViewController.self, #selector(getter: UIViewController.prefersInterfaceOrientationLocked))
-    else { return }
-    let answer: @convention(block) (UIViewController) -> Bool = { _ in MainActor.assumeIsolated { holding } }
-    method_setImplementation(method, imp_implementationWithBlock(answer))
+  static func orientations(for window: UIWindow?) -> UIInterfaceOrientationMask {
+    let normal: UIInterfaceOrientationMask = UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
+    guard holding, let orientation = window?.windowScene?.interfaceOrientation, orientation != .unknown else { return normal }
+    return UIInterfaceOrientationMask(rawValue: 1 << orientation.rawValue)
   }
 }

@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
@@ -6,7 +6,7 @@ import UIKit
 /// out its Undo, since no host can take one back. It goes early when another is given, the list closes or the app
 /// leaves the screen. A failed send brings the row back and says why.
 @MainActor
-@Observable
+@Perceptible
 final class BotNeedsYouAnswers {
   static let shared = BotNeedsYouAnswers()
 
@@ -20,7 +20,7 @@ final class BotNeedsYouAnswers {
   }
 
   private var entries: [String: Entry] = [:]
-  @ObservationIgnored private var background: (any NSObjectProtocol)?
+  @PerceptionIgnored private var background: (any NSObjectProtocol)?
 
   static func key(_ item: BotItem) -> String { "item:\(item.uid)@\(item.question?.eventId ?? "")" }
 

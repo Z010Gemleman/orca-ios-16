@@ -1,3 +1,4 @@
+import Perception
 import OrcaCore
 import UIKit
 
@@ -113,7 +114,7 @@ final class FeedViewController: UIViewController {
     if search.isActive { search.isActive = false }
   }
 
-  // UIKit tracks the @Observable reads made here and calls it again when they change.
+  // UIKit tracks the @Perceptible reads made here and calls it again when they change.
   override func updateProperties() {
     super.updateProperties()
     let hosts = model.orderedHosts

@@ -1,16 +1,16 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// What a chat's cards read from their host, and the presses still on their way. A card draws from here, so it moves
 /// on whichever device answered it.
 @MainActor
-@Observable
+@Perceptible
 final class ChatCardStore {
   enum HookReading: Equatable { case here(BotWebhook), failed(String) }
   enum ToolReading: Equatable { case here(BotOwnTool), gone }
 
-  @ObservationIgnored let model: ChatSessionModel
+  @PerceptionIgnored let model: ChatSessionModel
   var requests: [String: BotRequestOutcome] = [:]
   var questions: [String: BotQuestionState] = [:]
   var google: [String: GoogleSetupReading] = [:]
@@ -36,9 +36,9 @@ final class ChatCardStore {
   var changing: [String: GoogleSetupRun.Choice] = [:]
   var resentRuns: Set<String> = []
   var copiedHooks: Set<String> = []
-  @ObservationIgnored private var reads: [String: () async -> Void] = [:]
-  @ObservationIgnored private var listening = false
-  @ObservationIgnored private var refreshing: Task<Void, Never>?
+  @PerceptionIgnored private var reads: [String: () async -> Void] = [:]
+  @PerceptionIgnored private var listening = false
+  @PerceptionIgnored private var refreshing: Task<Void, Never>?
 
   init(model: ChatSessionModel) { self.model = model }
 

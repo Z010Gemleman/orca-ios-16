@@ -164,7 +164,7 @@ final class Dictation {
         return
       }
     }
-    guard await AVAudioApplication.requestRecordPermission() else {
+    guard await Self.requestRecordPermission() else {
       if run == self.run {
         problem(String(localized: "orcaios.dictation.denied", defaultValue: "Allow Microphone and Speech Recognition for Orca in Settings."))
       }
@@ -211,6 +211,15 @@ final class Dictation {
     }
     for await first in stream { return first }
     return nil
+  }
+
+  private static func requestRecordPermission() async -> Bool {
+    if #available(iOS 17.0, *) {
+      return await AVAudioApplication.requestRecordPermission()
+    }
+    return await withCheckedContinuation { continuation in
+      AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
+    }
   }
 
   private func openMicrophone(_ run: Int) -> Bool {

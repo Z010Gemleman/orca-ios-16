@@ -130,7 +130,6 @@ final class SessionViewController: UIViewController, DetailPage {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    registerForTraitChanges([CreaseTrait.self]) { (self: Self, _) in self.view.setNeedsLayout() }
     if main == nil {
       session.connect()
       LastVisitedWorkspace.record(worktreeId, on: session)
@@ -929,7 +928,7 @@ final class SessionViewController: UIViewController, DetailPage {
     leaveCurrent()
     addChild(next)
     // A chat has a text size of its own (Settings › Chat), and its answers are drawn in it.
-    if next is ChatViewController { next.traitOverrides.preferredContentSizeCategory = .large }
+    if next is ChatViewController { setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: .large), forChild: next) }
     content.addSubview(next.view)
     next.view.translatesAutoresizingMaskIntoConstraints = false
     let chat = (next as? ChatViewController)?.edgeScrollView

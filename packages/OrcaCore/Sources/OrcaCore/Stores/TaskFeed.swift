@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import Observation
+import Perception
 
 public enum TasksTab: String, Sendable, CaseIterable { case forYou, issues, pullRequests }
 
@@ -131,7 +131,7 @@ public struct TaskSnapshot: Sendable {
 
 /// Reads what a Tasks tab lists from every source at once (task-list/task-streams.ts), and keeps the last lists so
 /// returning to one shows it while it is read again.
-@MainActor @Observable public final class TaskFeed {
+@MainActor @Perceptible public final class TaskFeed {
   public enum MoreFailure: Sendable, Equatable {
     case failed(page: Int)
     /// GitHub search stops at its first thousand results.
@@ -155,14 +155,14 @@ public struct TaskSnapshot: Sendable {
   public private(set) var failure: String?
 
   /// Calls about a project go where `routes` says it is.
-  @ObservationIgnored public let api: HostAPI
-  @ObservationIgnored public let routes = RepoRoutes()
-  @ObservationIgnored private var kept: [TaskQuery: TaskSnapshot] = [:]
-  @ObservationIgnored private var recent: [TaskQuery] = []
-  @ObservationIgnored private var generation = 0
-  @ObservationIgnored private var repos: [TaskRepo] = []
-  @ObservationIgnored private var reading: Task<Void, Never>?
-  @ObservationIgnored private var batchUnsupported = false
+  @PerceptionIgnored public let api: HostAPI
+  @PerceptionIgnored public let routes = RepoRoutes()
+  @PerceptionIgnored private var kept: [TaskQuery: TaskSnapshot] = [:]
+  @PerceptionIgnored private var recent: [TaskQuery] = []
+  @PerceptionIgnored private var generation = 0
+  @PerceptionIgnored private var repos: [TaskRepo] = []
+  @PerceptionIgnored private var reading: Task<Void, Never>?
+  @PerceptionIgnored private var batchUnsupported = false
 
   public init(api: HostAPI) { self.api = api.routed(by: routes) }
 

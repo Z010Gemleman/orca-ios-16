@@ -1,9 +1,9 @@
 import Foundation
-import Observation
+import Perception
 
 /// A document open for editing: what was read, what is typed, and saving one over the other
 /// (use-mobile-file-preview-save.ts).
-@MainActor @Observable
+@MainActor @Perceptible
 public final class DocumentEdit {
   public enum Source: Sendable, Equatable {
     case file(worktreeId: String, path: String)
@@ -48,13 +48,13 @@ public final class DocumentEdit {
   public var isDirty: Bool { draft != savedText }
 
   /// Reading a document isn't typing: it leaves the kept draft alone.
-  @ObservationIgnored private var isTaking = false
-  @ObservationIgnored private var baseline = ""
-  @ObservationIgnored private var version = ""
-  @ObservationIgnored private var keepTask: Task<Void, Never>?
-  @ObservationIgnored private let api: HostAPI
-  @ObservationIgnored private let drafts: DocumentDraftStore?
-  @ObservationIgnored private var key: String
+  @PerceptionIgnored private var isTaking = false
+  @PerceptionIgnored private var baseline = ""
+  @PerceptionIgnored private var version = ""
+  @PerceptionIgnored private var keepTask: Task<Void, Never>?
+  @PerceptionIgnored private let api: HostAPI
+  @PerceptionIgnored private let drafts: DocumentDraftStore?
+  @PerceptionIgnored private var key: String
 
   public init(source: Source, api: HostAPI, hostId: String, drafts: DocumentDraftStore? = nil) {
     self.source = source

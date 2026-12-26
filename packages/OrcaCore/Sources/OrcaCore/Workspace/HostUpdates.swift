@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 /// Orca's own version numbers, compared as semantic versions (app-lifecycle/identity/app-version.ts).
 public struct AppVersion {
@@ -177,7 +177,7 @@ public struct OrcaRestartImpact: Sendable, Equatable {
 
 /// One Orca's update as the phone follows it: a desktop's, or a server's behind it. It lives with the pairing, so closing the sheet never stops it.
 @MainActor
-@Observable
+@Perceptible
 public final class HostOrcaUpdate {
   public enum Phase: Sendable, Equatable {
     case checking
@@ -215,11 +215,11 @@ public final class HostOrcaUpdate {
   public private(set) var impact: Impact?
   public private(set) var isBusy = false
 
-  @ObservationIgnored private let connection: HostLink
-  @ObservationIgnored private let timing: Timing
+  @PerceptionIgnored private let connection: HostLink
+  @PerceptionIgnored private let timing: Timing
   /// The process this update was started against; another one means the desktop restarted meanwhile.
-  @ObservationIgnored private var runtimeId: String?
-  @ObservationIgnored private var install: Install?
+  @PerceptionIgnored private var runtimeId: String?
+  @PerceptionIgnored private var install: Install?
 
   init(connection: HostLink, timing: Timing = Timing()) {
     self.connection = connection
@@ -559,7 +559,7 @@ public struct AgentCLIUpdate: Sendable, Equatable {
 
 /// A desktop's agent CLI updates, and the ones this phone runs there. A run outlives the page that started it.
 @MainActor
-@Observable
+@Perceptible
 public final class HostAgentCLIUpdates {
   /// Every agent this app can name, in the order the list shows them.
   public static let products: [(agent: String, name: String)] = [
@@ -593,11 +593,11 @@ public final class HostAgentCLIUpdates {
   public private(set) var runs: [String: Run] = [:]
   private var done: [String: String] = [:]
 
-  @ObservationIgnored private let connection: OrcaConnection
-  @ObservationIgnored private var checkedAt: ContinuousClock.Instant?
-  @ObservationIgnored private var check: Task<Void, Never>?
-  @ObservationIgnored private var active = 0
-  @ObservationIgnored private var waiting: [CheckedContinuation<Void, Never>] = []
+  @PerceptionIgnored private let connection: OrcaConnection
+  @PerceptionIgnored private var checkedAt: ContinuousClock.Instant?
+  @PerceptionIgnored private var check: Task<Void, Never>?
+  @PerceptionIgnored private var active = 0
+  @PerceptionIgnored private var waiting: [CheckedContinuation<Void, Never>] = []
   private static let atOnce = 3
 
   init(connection: OrcaConnection) {

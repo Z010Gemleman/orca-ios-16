@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 /// What a note or a viewed mark is about: one side of the working tree, or the branch against its base.
 public enum ReviewScope: String, Sendable { case unstaged, staged, branch }
@@ -184,7 +184,7 @@ public struct ReviewProgress: Sendable, Equatable {
 
 /// A workspace's notes and viewed marks, shared with the desktop. Changes show at once and are saved one at a
 /// time; one the host refuses is taken back.
-@MainActor @Observable
+@MainActor @Perceptible
 public final class WorkspaceReview {
   public private(set) var notes: [ReviewNote] = []
   public private(set) var progress = ReviewProgress(nil)
@@ -197,11 +197,11 @@ public final class WorkspaceReview {
 
   public enum SaveError: Error { case notLoaded, noteDropped }
 
-  @ObservationIgnored private let api: HostAPI
-  @ObservationIgnored private let worktreeId: String
-  @ObservationIgnored private var saved = Saved(notes: [], progress: ReviewProgress(nil))
-  @ObservationIgnored private var last: Task<Void, Error>?
-  @ObservationIgnored private var pending = 0
+  @PerceptionIgnored private let api: HostAPI
+  @PerceptionIgnored private let worktreeId: String
+  @PerceptionIgnored private var saved = Saved(notes: [], progress: ReviewProgress(nil))
+  @PerceptionIgnored private var last: Task<Void, Error>?
+  @PerceptionIgnored private var pending = 0
 
   public init(api: HostAPI, worktreeId: String) {
     self.api = api

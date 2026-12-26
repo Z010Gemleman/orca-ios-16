@@ -4,10 +4,15 @@ import PackageDescription
 // The protocol layer: pairing, encryption and RPC. No UIKit, so it builds and tests on macOS too.
 let package = Package(
   name: "OrcaCore",
-  platforms: [.iOS("26.0"), .macOS(.v14)],
+  platforms: [.iOS("16.5"), .macOS(.v14)],
   products: [.library(name: "OrcaCore", targets: ["OrcaCore"])],
+  dependencies: [
+    .package(url: "https://github.com/pointfreeco/swift-perception", from: "2.0.12"),
+  ],
   targets: [
-    .target(name: "OrcaCore"),
+    .target(name: "OrcaCore", dependencies: [
+      .product(name: "Perception", package: "swift-perception"),
+    ]),
     .testTarget(name: "OrcaCoreTests", dependencies: ["OrcaCore"]),
   ]
 )

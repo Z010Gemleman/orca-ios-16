@@ -1,3 +1,4 @@
+import Perception
 import OrcaCore
 import UIKit
 
@@ -623,7 +624,7 @@ extension ChatViewController {
 }
 
 /// What a sheet reads from the host while it is open.
-@Observable private final class WorkerReport {
+@Perceptible private final class WorkerReport {
   var text: String?
   var mail: AgentMail?
   var isReading = false

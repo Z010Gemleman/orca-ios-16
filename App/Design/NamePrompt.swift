@@ -1,10 +1,10 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// Names typed that a host hasn't taken yet.
 @MainActor
-@Observable
+@Perceptible
 final class NameDrafts {
   static let shared = NameDrafts()
   fileprivate(set) var words: [String: String] = [:]

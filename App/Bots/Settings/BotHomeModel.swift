@@ -1,16 +1,16 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// What Settings counts on its rows out of the bot's home: topic files, skills and tools (use-bot-soul-memory-skills.tsx).
 @MainActor
-@Observable
+@Perceptible
 final class BotHomeModel {
-  @ObservationIgnored private unowned let route: BotRoute
+  @PerceptionIgnored private unowned let route: BotRoute
   private(set) var topics: BotMemoryTopics?
   private(set) var skills: BotSkillScan?
-  @ObservationIgnored private var scanned: [String]?
-  @ObservationIgnored private var used = false
+  @PerceptionIgnored private var scanned: [String]?
+  @PerceptionIgnored private var used = false
 
   init(route: BotRoute) { self.route = route }
 
@@ -52,7 +52,7 @@ final class BotHomeModel {
 
 /// A file in a bot's home, read on its desktop; a failed re-read keeps what was showing (use-bot-home-files.ts).
 @MainActor
-@Observable
+@Perceptible
 final class BotHomeFile {
   enum State: Equatable {
     case loading, offline
@@ -61,9 +61,9 @@ final class BotHomeFile {
   }
 
   private(set) var state = State.loading
-  @ObservationIgnored private let route: BotRoute
-  @ObservationIgnored private let path: String
-  @ObservationIgnored private var sent = 0
+  @PerceptionIgnored private let route: BotRoute
+  @PerceptionIgnored private let path: String
+  @PerceptionIgnored private var sent = 0
 
   init(route: BotRoute, path: String) {
     self.route = route

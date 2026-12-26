@@ -1,11 +1,11 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// New bot › From a link: the link's review as the chosen desktop reads it, and what the owner picked for their copy
 /// (MobileBotShareReceiveSheet.tsx).
 @MainActor
-@Observable
+@Perceptible
 final class BotShareReceive {
   enum Permission: String, CaseIterable {
     case ask, full = "full-access", chats
@@ -31,8 +31,8 @@ final class BotShareReceive {
 
   private(set) var session: HostSession
   /// The desktops Runs on offers.
-  @ObservationIgnored let sessions: [HostSession]
-  @ObservationIgnored let onCreated: (Bot, HostSession) -> Void
+  @PerceptionIgnored let sessions: [HostSession]
+  @PerceptionIgnored let onCreated: (Bot, HostSession) -> Void
   private(set) var choices: BotAgentChoices?
   private(set) var review: BotShareReview?
   private(set) var reading = false
@@ -47,7 +47,7 @@ final class BotShareReceive {
   /// Shown and sent while the link has no picture to keep, so the desktop never picks one unseen.
   private(set) var blankMascot = BotAvatarView.mascotIds.randomElement()
   var permission = Permission.ask
-  @ObservationIgnored private var generation = 0
+  @PerceptionIgnored private var generation = 0
 
   init(
     session: HostSession, sessions: [HostSession], agent: String, choices: BotAgentChoices?, onCreated: @escaping (Bot, HostSession) -> Void

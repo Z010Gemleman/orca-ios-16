@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
@@ -13,9 +13,9 @@ struct ConnectorRead<Value: Equatable>: Equatable {
 /// What Orca Cloud says of a bot's connectors, through its desktop (connectors/phone-connector-reads.ts).
 /// They are cloud calls on the desktop, so a refresh reads them again at most once a minute.
 @MainActor
-@Observable
+@Perceptible
 final class BotConnectorsModel {
-  @ObservationIgnored private unowned let route: BotRoute
+  @PerceptionIgnored private unowned let route: BotRoute
   private(set) var slack = ConnectorRead<BotSlackStates>()
   private(set) var linear = ConnectorRead<BotLinearState>()
   private(set) var github = ConnectorRead<BotGitHubState>()
@@ -26,11 +26,11 @@ final class BotConnectorsModel {
   private(set) var hooksProblem: WebhookProblem?
   private(set) var iMessage: String?
   private(set) var discordOwners: [String] = []
-  @ObservationIgnored private var readingComposio = false
-  @ObservationIgnored private var readAt: [String: Date] = [:]
-  @ObservationIgnored private var used = false
+  @PerceptionIgnored private var readingComposio = false
+  @PerceptionIgnored private var readAt: [String: Date] = [:]
+  @PerceptionIgnored private var used = false
 
-  @ObservationIgnored let trip: ConnectorTrip
+  @PerceptionIgnored let trip: ConnectorTrip
 
   init(route: BotRoute) {
     self.route = route

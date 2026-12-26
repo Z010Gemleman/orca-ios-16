@@ -1,11 +1,11 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// The comments this phone sent on one item, until the desktop's own copy shows, and the box's draft
 /// (items/use-phone-bot-item-pending-comments.ts). Kept while the app runs, so leaving the page loses neither.
 @MainActor
-@Observable
+@Perceptible
 final class BotItemOutbox {
   struct Entry: Identifiable, Equatable {
     enum State: Equatable {
@@ -25,13 +25,13 @@ final class BotItemOutbox {
   }
 
   private(set) var entries: [Entry] = []
-  @ObservationIgnored var draft: (text: String, attachments: [OutgoingAttachment]) = ("", [])
-  @ObservationIgnored var skills: [PickedSkill] = []
+  @PerceptionIgnored var draft: (text: String, attachments: [OutgoingAttachment]) = ("", [])
+  @PerceptionIgnored var skills: [PickedSkill] = []
   /// The question whose sheet opened by itself already.
-  @ObservationIgnored var offeredAsk: String?
+  @PerceptionIgnored var offeredAsk: String?
   /// Words of a reply whose question was replaced, back for the box.
   var returned: String?
-  @ObservationIgnored private var running = false
+  @PerceptionIgnored private var running = false
 
   private static var kept: [String: BotItemOutbox] = [:]
 
@@ -119,7 +119,7 @@ final class BotItemOutbox {
 
 /// One item as its page reads it: the newest Activity first, then only what is new (items/use-phone-bot-item-view.ts).
 @MainActor
-@Observable
+@Perceptible
 final class BotItemPageModel {
   enum Missing: Equatable { case notFound, noAnswer }
 
@@ -134,11 +134,11 @@ final class BotItemPageModel {
   private(set) var loaded = false
   /// The last read failed; what it read before stays up.
   private(set) var failure: Missing?
-  @ObservationIgnored private var earlierCursor: String?
-  @ObservationIgnored private var updates: Task<Void, Never>?
-  @ObservationIgnored private var reading = false
-  @ObservationIgnored private var queued = false
-  @ObservationIgnored private var loadingEarlier = false
+  @PerceptionIgnored private var earlierCursor: String?
+  @PerceptionIgnored private var updates: Task<Void, Never>?
+  @PerceptionIgnored private var reading = false
+  @PerceptionIgnored private var queued = false
+  @PerceptionIgnored private var loadingEarlier = false
 
   init(session: HostSession, item: BotItem?, uid: String) {
     self.session = session

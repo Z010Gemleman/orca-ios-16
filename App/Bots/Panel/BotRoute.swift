@@ -1,10 +1,10 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// The bot whose panel is open: its record as its desktop last sent it, and what it is up to (use-route-bot.ts).
 @MainActor
-@Observable
+@Perceptible
 final class BotRoute {
   let session: HostSession
   let botId: String
@@ -14,15 +14,15 @@ final class BotRoute {
   /// One save at a time; every switch locks while it runs.
   private(set) var saving = false
   /// What Orca Cloud says of its connectors, read once a Settings page asks.
-  @ObservationIgnored private(set) lazy var connectors = BotConnectorsModel(route: self)
+  @PerceptionIgnored private(set) lazy var connectors = BotConnectorsModel(route: self)
   /// What its home holds, read once a Settings page asks.
-  @ObservationIgnored private(set) lazy var home = BotHomeModel(route: self)
-  @ObservationIgnored private(set) lazy var tools = BotToolsModel(route: self)
-  @ObservationIgnored private(set) lazy var sharing = BotShareLinkModel(api: session.api, botId: botId)
+  @PerceptionIgnored private(set) lazy var home = BotHomeModel(route: self)
+  @PerceptionIgnored private(set) lazy var tools = BotToolsModel(route: self)
+  @PerceptionIgnored private(set) lazy var sharing = BotShareLinkModel(api: session.api, botId: botId)
   /// How many times the desktop said something here changed, for pages that read more than the record.
   private(set) var reads = 0
-  @ObservationIgnored private var queued = false
-  @ObservationIgnored private var updates: Task<Void, Never>?
+  @PerceptionIgnored private var queued = false
+  @PerceptionIgnored private var updates: Task<Void, Never>?
 
   init(session: HostSession, botId: String) {
     self.session = session

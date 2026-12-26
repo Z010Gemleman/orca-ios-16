@@ -1,19 +1,19 @@
-import Observation
+import Perception
 import UIKit
 import WebKit
 
 /// App logos by Composio's names for them. It serves SVG, which UIKit can't decode, so WebKit draws each one once
 /// and the picture is kept on disk.
 @MainActor
-@Observable
+@Perceptible
 final class AppLogos: NSObject, WKNavigationDelegate {
   static let shared = AppLogos()
 
   private var images: [String: UIImage] = [:]
-  @ObservationIgnored private var asked: Set<String> = []
-  @ObservationIgnored private var queue: [(slug: String, data: Data, type: String)] = []
-  @ObservationIgnored private var drawing: String?
-  @ObservationIgnored private var web: WKWebView?
+  @PerceptionIgnored private var asked: Set<String> = []
+  @PerceptionIgnored private var queue: [(slug: String, data: Data, type: String)] = []
+  @PerceptionIgnored private var drawing: String?
+  @PerceptionIgnored private var web: WKWebView?
 
   private static let side: CGFloat = 24
   private static let folder: URL = {

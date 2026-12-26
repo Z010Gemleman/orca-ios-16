@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
@@ -69,17 +69,17 @@ struct BotAskPrompt: Equatable {
 
 /// Reads what the waiting chats and workers of one bot ask, for as long as their rows show.
 @MainActor
-@Observable
+@Perceptible
 final class BotAskPrompts {
-  @ObservationIgnored private let session: HostSession
+  @PerceptionIgnored private let session: HostSession
   private var chats: [String: BotAskPrompt] = [:]
   private var workers: [String: [WorkerApproval]] = [:]
   /// Requests whose command is shown whole.
   private var opened: Set<String> = []
   /// The status each chat was last read for: a new one may mean another request.
-  @ObservationIgnored private var readFor: [String: String] = [:]
-  @ObservationIgnored private var reads: [String: Task<Void, Never>] = [:]
-  @ObservationIgnored private var streams: [String: Task<Void, Never>] = [:]
+  @PerceptionIgnored private var readFor: [String: String] = [:]
+  @PerceptionIgnored private var reads: [String: Task<Void, Never>] = [:]
+  @PerceptionIgnored private var streams: [String: Task<Void, Never>] = [:]
 
   init(session: HostSession) { self.session = session }
 

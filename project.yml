@@ -3,7 +3,7 @@ options:
   createIntermediateGroups: true
   bundleIdPrefix: com.thm
   deploymentTarget:
-    iOS: '26.0'
+    iOS: '16.5'
   developmentLanguage: en
   knownRegions:
     - en
@@ -27,6 +27,9 @@ settings:
     SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: 'NO'
     SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: 'NO'
 packages:
+  swift-perception:
+    url: https://github.com/pointfreeco/swift-perception
+    exactVersion: 2.0.12
   OrcaCore:
     path: packages/OrcaCore
   libghostty:
@@ -105,6 +108,8 @@ targets:
           - CFBundleURLName: com.thm.orcaios
             CFBundleURLSchemes: [orca]
     dependencies:
+      - package: swift-perception
+        product: Perception
       - package: OrcaCore
       - package: libghostty
         product: GhosttyTerminal

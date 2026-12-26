@@ -28,7 +28,6 @@ final class CreaseShelf {
     page.view.addLayoutGuide(end)
     endOffset = end.topAnchor.constraint(equalTo: page.view.bottomAnchor)
     endOffset?.isActive = true
-    page.registerForTraitChanges([CreaseTrait.self]) { (page: UIViewController, _) in page.view.setNeedsLayout() }
   }
 
   /// Call from `viewWillLayoutSubviews`. True when the list came or went.

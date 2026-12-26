@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Perception
 
 /// An MCP server the chat's agent connects (agent-session-mcp.ts).
 public struct ChatMCPServer: Sendable, Equatable, Identifiable {
@@ -65,7 +65,7 @@ public struct ChatMCPServer: Sendable, Equatable, Identifiable {
 
 /// The chat's MCP servers and what can be done to them, while their sheet is open (use-agent-session-mcp-panel.ts).
 @MainActor
-@Observable
+@Perceptible
 public final class ChatMCPPanel {
   public enum Phase: Sendable, Equatable {
     case loading, ready
@@ -139,15 +139,15 @@ public final class ChatMCPPanel {
   public private(set) var pending: (server: String, action: Action)?
   public private(set) var signIn: SignIn?
   public private(set) var failure: Failure?
-  @ObservationIgnored public var onOpenURL: ((URL) -> Void)?
+  @PerceptionIgnored public var onOpenURL: ((URL) -> Void)?
 
-  @ObservationIgnored private let request: (JSONValue) async throws -> JSONValue
-  @ObservationIgnored private var polling: Task<Void, Never>?
-  @ObservationIgnored private var isReading = false
-  @ObservationIgnored private var readsAgain = false
+  @PerceptionIgnored private let request: (JSONValue) async throws -> JSONValue
+  @PerceptionIgnored private var polling: Task<Void, Never>?
+  @PerceptionIgnored private var isReading = false
+  @PerceptionIgnored private var readsAgain = false
   /// Moves as each action starts and ends, so a read that overlapped one can't show older state.
-  @ObservationIgnored private var actions = 0
-  @ObservationIgnored private var isClosed = false
+  @PerceptionIgnored private var actions = 0
+  @PerceptionIgnored private var isClosed = false
 
   /// The agent and the host that check Orca's servers before the agent starts; nil where the host can't.
   public struct Checker: Sendable {
@@ -155,8 +155,8 @@ public final class ChatMCPPanel {
     var agent: String
   }
 
-  @ObservationIgnored private let checker: Checker?
-  @ObservationIgnored private var checked: (ids: [String], requestId: String, task: Task<Void, Never>)?
+  @PerceptionIgnored private let checker: Checker?
+  @PerceptionIgnored private var checked: (ids: [String], requestId: String, task: Task<Void, Never>)?
 
   init(checker: Checker? = nil, request: @escaping (JSONValue) async throws -> JSONValue) {
     self.checker = checker
@@ -346,7 +346,7 @@ public final class ChatMCPPanel {
     }
   }
 
-  @ObservationIgnored private var pollStart: Date?
+  @PerceptionIgnored private var pollStart: Date?
 }
 
 /// `/usage`: the limits of the account this chat runs on (agent-session-account-usage.ts).

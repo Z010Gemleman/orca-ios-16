@@ -248,7 +248,6 @@ final class ChatViewController: UIViewController {
       deck.bottomAnchor.constraint(equalTo: composer.topAnchor),
     ]
     NSLayoutConstraint.activate(creaseLayout.rest)
-    registerForTraitChanges([CreaseTrait.self]) { (self: Self, _) in self.view.setNeedsLayout() }
 
     setUpComposer()
     composer.onToken = { [weak self] token in self?.suggest(token) }

@@ -1,10 +1,10 @@
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 
 /// The editor's draft and what it is picked from, shared by its sheet and its Advanced page
 /// (use-automation-editor-draft.ts, automation-target-inventory.ts).
-@Observable @MainActor
+@Perceptible @MainActor
 final class AutomationEditorForm {
   let model: AutomationsModel
   let automation: Automation?
@@ -17,12 +17,12 @@ final class AutomationEditorForm {
   /// Why the projects didn't load or the save failed.
   private(set) var error: String?
   private(set) var saving = false
-  @ObservationIgnored private var memory = AutomationTargetMemory()
-  @ObservationIgnored private var agentsOf: String?
-  @ObservationIgnored private var reading = false
-  @ObservationIgnored private var closed = false
+  @PerceptionIgnored private var memory = AutomationTargetMemory()
+  @PerceptionIgnored private var agentsOf: String?
+  @PerceptionIgnored private var reading = false
+  @PerceptionIgnored private var closed = false
   /// The create the host may already have made, sent again as it was.
-  @ObservationIgnored private var attempt: (params: JSONValue, key: String?, draft: AutomationDraft)?
+  @PerceptionIgnored private var attempt: (params: JSONValue, key: String?, draft: AutomationDraft)?
 
   init(model: AutomationsModel, automation: Automation?) {
     self.model = model

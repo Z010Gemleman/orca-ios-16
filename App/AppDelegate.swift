@@ -5,11 +5,14 @@ import UIKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
+  func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+    RotationLock.orientations(for: window)
+  }
+
   func application(
     _ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     ScrollEdges.install()
-    RotationLock.install()
     try? Tips.configure()
     // Before launch finishes: a tap that launched the app is delivered to whoever is the delegate by then.
     UNUserNotificationCenter.current().delegate = PushCenter.shared
@@ -121,7 +124,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
   }
 
-  func windowScene(_ windowScene: UIWindowScene, didUpdateEffectiveGeometry previous: UIWindowScene.Geometry) {
+  func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: UICoordinateSpace, interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation, traitCollection previousTraitCollection: UITraitCollection) {
     RotationLock.follow(windowScene)
   }
 

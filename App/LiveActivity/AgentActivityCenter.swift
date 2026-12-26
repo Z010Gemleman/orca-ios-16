@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import Observation
+import Perception
 import OrcaCore
 
 /// Keeps one Live Activity per workspace whose agent is working, from what the paired desktops report.
@@ -65,7 +65,7 @@ final class AgentActivityCenter {
   }
 
   private func observe(_ model: AppModel) {
-    withObservationTracking {
+    withPerceptionTracking {
       sync(model)
     } onChange: { [weak self] in
       Task { @MainActor in self?.observe(model) }

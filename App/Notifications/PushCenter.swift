@@ -1,6 +1,6 @@
 import ActivityKit
 import Foundation
-import Observation
+import Perception
 import OrcaCore
 import UIKit
 import UserNotifications
@@ -202,7 +202,7 @@ final class PushCenter: NSObject {
   }
 
   private func observe(_ model: AppModel) {
-    withObservationTracking {
+    withPerceptionTracking {
       for host in model.hosts {
         guard let session = model.session(for: host.id) else { continue }
         _ = (session.connectionState, session.status, session.signedInDeviceId)
@@ -267,10 +267,12 @@ final class PushCenter: NSObject {
 
   /// Activity tokens arrive on their own; each change is a new registration.
   private func followActivityTokens() {
-    Task {
-      for await data in Activity<AgentActivityAttributes>.pushToStartTokenUpdates {
-        startToken = data.map { String(format: "%02x", $0) }.joined()
-        scheduleRegistration()
+    if #available(iOS 17.2, *) {
+      Task {
+        for await data in Activity<AgentActivityAttributes>.pushToStartTokenUpdates {
+          startToken = data.map { String(format: "%02x", $0) }.joined()
+          scheduleRegistration()
+        }
       }
     }
     Task {
