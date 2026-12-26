@@ -44,7 +44,7 @@ extension GitDiffViewController {
         return Self.saveMessage(error)
       }
     }
-    sheet.navigationItem.subtitle = (file.path as NSString).lastPathComponent
+    sheet.navigationItem.compatSubtitle = (file.path as NSString).lastPathComponent
     present(sheet.presented(), animated: true)
   }
 
@@ -62,7 +62,7 @@ extension GitDiffViewController {
         return Self.saveMessage(error)
       }
     }
-    sheet.navigationItem.subtitle = (note.path as NSString).lastPathComponent
+    sheet.navigationItem.compatSubtitle = (note.path as NSString).lastPathComponent
     sheet.deletion = (
       String(localized: "components.diffReviewDrawers.deleteNote", defaultValue: "Delete note"),
       { [weak self] in self?.saveNotes { try await $0.remove(note.id) } }
@@ -135,7 +135,7 @@ extension GitDiffViewController {
         return target.isGitHub ? PullRequestController.message(error) : Self.saveMessage(error)
       }
     }
-    sheet.navigationItem.subtitle = (file.path as NSString).lastPathComponent
+    sheet.navigationItem.compatSubtitle = (file.path as NSString).lastPathComponent
     sheet.header = header
     sheet.draft = Self.rangeDrafts[worktreeId]
     sheet.keepDraft = { Self.rangeDrafts[worktreeId] = $0 }

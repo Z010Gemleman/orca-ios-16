@@ -70,7 +70,7 @@ final class NewTabSheet: UITableViewController {
     sideChats = bot.map { [BotAgentChoices.NewChat(agent: $0.agent)] } ?? []
     super.init(style: .insetGrouped)
     title = String(localized: "session.sheets.newTab", defaultValue: "New tab")
-    navigationItem.subtitle = workspaceName
+    navigationItem.compatSubtitle = workspaceName
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

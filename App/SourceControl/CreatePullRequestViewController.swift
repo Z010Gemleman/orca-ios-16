@@ -53,7 +53,7 @@ final class CreatePullRequestViewController: UIViewController, UITextViewDelegat
     view.backgroundColor = Palette.sheetSurface
     title = String(format: String(localized: "pullRequest.createSheet.title", defaultValue: "Create %1$@"),
       HostedReviewText.review(eligibility?.provider))
-    navigationItem.subtitle = branch
+    navigationItem.compatSubtitle = branch
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     navigationItem.rightBarButtonItem = UIBarButtonItem(

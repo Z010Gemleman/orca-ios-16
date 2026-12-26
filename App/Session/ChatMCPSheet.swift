@@ -75,7 +75,7 @@ final class ChatMCPSheet: TrackedTableController {
     super.renderProperties()
     groups = panel.groups
     _ = (panel.pending?.server, panel.signIn, panel.failure)
-    navigationItem.subtitle = summary
+    navigationItem.compatSubtitle = summary
     legacyEmptyConfiguration = empty()
     // A field being typed in must outlive a poll.
     if !(view.firstField?.isFirstResponder ?? false) || panel.signIn == nil { tableView.reloadData() }

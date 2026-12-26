@@ -76,7 +76,7 @@ final class ChatAttachmentViewController: UIViewController, QLPreviewControllerD
     try data.write(to: file)
     self.file = file
     legacyEmptyConfiguration = nil
-    navigationItem.subtitle = FileShare.byteText(data.count)
+    navigationItem.compatSubtitle = FileShare.byteText(data.count)
     let share = UIBarButtonItem(image: Lucide.share.image(size: 20), primaryAction: nil)
     share.accessibilityLabel = String(localized: "files.fileShare.share", defaultValue: "Share")
     share.primaryAction = UIAction(image: Lucide.share.image(size: 20)) { [weak self, weak share] _ in

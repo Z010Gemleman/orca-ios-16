@@ -22,7 +22,7 @@ final class ProjectMembersViewController: UITableViewController, UITextFieldDele
     self.onChange = onChange
     super.init(style: .insetGrouped)
     title = String(localized: "workspaceRepos.title", defaultValue: "Repos")
-    navigationItem.subtitle = repo.displayName
+    navigationItem.compatSubtitle = repo.displayName
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

@@ -98,7 +98,7 @@ final class BotSkillListViewController: SettingsPageViewController {
   init(title: String, skills: [BotSkill]) {
     super.init()
     self.title = title
-    navigationItem.subtitle = BotSkillsViewController.count(skills.count)
+    navigationItem.compatSubtitle = BotSkillsViewController.count(skills.count)
     sections = [Section(rows: skills.map { .value(title: $0.name, subtitle: $0.description) })]
   }
 

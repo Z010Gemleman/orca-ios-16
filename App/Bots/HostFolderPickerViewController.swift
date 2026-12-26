@@ -31,7 +31,7 @@ final class HostFolderPickerViewController: UITableViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = String(localized: "bots.import.chooseFolderTitle", defaultValue: "Choose a folder")
-    navigationItem.subtitle = String(format: String(localized: "bots.import.onHost", defaultValue: "On %@"), session.name)
+    navigationItem.compatSubtitle = String(format: String(localized: "bots.import.onHost", defaultValue: "On %@"), session.name)
     navigationItem.largeTitleDisplayMode = .never
     let select = UIBarButtonItem(
       title: String(localized: "bots.import.selectFolder", defaultValue: "Select folder"), style: .done,

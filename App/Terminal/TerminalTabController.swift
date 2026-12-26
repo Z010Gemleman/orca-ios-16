@@ -211,8 +211,8 @@ final class TerminalTabController: UIViewController, WorkspaceContent, TerminalS
   override func viewDidLoad() {
     super.viewDidLoad()
     updateBackground()
-    watchAppearance { (self: Self, _) in
-      self.updateBackground()
+    watchAppearance { controller, _ in
+      controller.updateBackground()
     }
 
     container.clipsToBounds = true

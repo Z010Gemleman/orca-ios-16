@@ -19,7 +19,7 @@ final class BotComposioAppViewController: BotConnectorPageController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    navigationItem.subtitle = ConnectorText.viaComposio
+    navigationItem.compatSubtitle = ConnectorText.viaComposio
     route.connectors.open()
   }
 
@@ -119,7 +119,7 @@ final class BotComposioKeyViewController: BotConnectorSetupController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    navigationItem.subtitle = String(localized: "bots.apps.composio.once", defaultValue: "Once, for all your bots")
+    navigationItem.compatSubtitle = String(localized: "bots.apps.composio.once", defaultValue: "Once, for all your bots")
     field.onChange = { [weak self] _ in self?.bar() }
     field.onReturn = { [weak self] in self?.saveKey() }
     field.setButton(String(localized: "bots.slack.token.paste", defaultValue: "Paste")) { [weak self] in

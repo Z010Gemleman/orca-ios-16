@@ -45,7 +45,7 @@ final class CommitsViewController: UITableViewController {
     self.actions = actions
     super.init(style: .plain)
     title = String(localized: "sourceControl.commits.title", defaultValue: "Commits")
-    navigationItem.subtitle = branchName
+    navigationItem.compatSubtitle = branchName
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -490,7 +490,7 @@ final class CommitDetailViewController: UIViewController, CreaseLister, DetailPa
     self.commit = commit
     super.init(nibName: nil, bundle: nil)
     title = String(localized: "sourceControl.commitDetail.title", defaultValue: "Commit")
-    navigationItem.subtitle = commit.shortId
+    navigationItem.compatSubtitle = commit.shortId
   }
 
   func another() -> UIViewController { CommitDetailViewController(session: session, worktreeId: worktreeId, commit: commit) }

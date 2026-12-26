@@ -175,7 +175,7 @@ final class NewBotViewController: SettingsPageViewController {
 
   private func rebuild() {
     guard isViewLoaded else { return }
-    navigationItem.subtitle =
+    navigationItem.compatSubtitle =
       seed?.origin
       ?? (choosesComputer ? nil : String(localized: "bots.new.runsOnHost", defaultValue: "Runs on \(session.name)"))
     updateCreate()

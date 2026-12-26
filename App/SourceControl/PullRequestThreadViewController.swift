@@ -283,7 +283,7 @@ final class PullRequestThreadViewController: UIViewController {
       group.isThread
       ? String(localized: "pullRequest.screens.thread", defaultValue: "Thread")
       : String(localized: "pullRequest.screens.comment", defaultValue: "Comment")
-    navigationItem.subtitle = String.localizedStringWithFormat(
+    navigationItem.compatSubtitle = String.localizedStringWithFormat(
       String(localized: "pullRequest.screens.threadSubtitle", defaultValue: "%1$@ · %2$lld messages"), root.author, messages.count)
     if case .thread(let threadId, _, _) = group, pr.isOpen { showResolve(threadId, resolved: group.isResolved) }
 

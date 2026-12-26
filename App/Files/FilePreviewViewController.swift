@@ -136,7 +136,7 @@ final class FilePreviewViewController: TrackedController, QLPreviewControllerDat
     super.viewDidLoad()
     title = FilePaths.name(path)
     let folder = FilePaths.parent(path)
-    navigationItem.subtitle = folder.isEmpty ? nil : folder
+    navigationItem.compatSubtitle = folder.isEmpty ? nil : folder
     navigationItem.largeTitleDisplayMode = .never
     view.backgroundColor = Palette.bgBase
     shelf.install(in: self)

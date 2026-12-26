@@ -269,8 +269,11 @@ public struct TranscriptItem: Sendable, Equatable, Identifiable {
         isItem = kind == "issue" || kind == "pull_request"
         place = json?["place"]?["name"]?.stringValue ?? json?["place"]?["id"]?.stringValue ?? ""
         // Only the source's own site is ever opened from it.
-        url = json?["url"]?.stringValue.flatMap(URL.init).flatMap {
-          $0.scheme == "https" && $0.user == nil && $0.port == nil && $0.host == Self.linkHosts[source] ? $0 : nil
+        if let raw = json?["url"]?.stringValue, let link = URL(string: raw),
+           link.scheme == "https", link.user == nil, link.port == nil, link.host == Self.linkHosts[source] {
+          url = link
+        } else {
+          url = nil
         }
         earlier = (json?["noAccess"]?.arrayValue ?? []).compactMap { line in
           line["text"]?.stringValue.map { (line["name"]?.stringValue, $0) }

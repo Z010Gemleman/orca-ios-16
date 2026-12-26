@@ -37,7 +37,7 @@ final class AccountSignInViewController: SettingsPageViewController {
       provider == "claude"
       ? String(localized: "accounts.hostSignIn.titleClaude", defaultValue: "Sign in to Claude")
       : String(localized: "accounts.hostSignIn.titleCodex", defaultValue: "Sign in to Codex")
-    navigationItem.subtitle = String(
+    navigationItem.compatSubtitle = String(
       format: String(localized: "accounts.hostSignIn.savedOn", defaultValue: "Saved on %1$@"), session.name)
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })

@@ -69,7 +69,7 @@ final class BotAddConnectorViewController: BotConnectorPageController, UISearchR
   }
 
   override func build(_ bot: Bot) -> [Section] {
-    navigationItem.subtitle = bot.name
+    navigationItem.compatSubtitle = bot.name
     let services = services(bot)
     let query = query
     func matches(_ words: String) -> Bool { query.isEmpty || words.localizedCaseInsensitiveContains(query) }

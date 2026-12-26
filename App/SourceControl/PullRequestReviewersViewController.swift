@@ -40,7 +40,7 @@ final class PullRequestReviewersViewController: UITableViewController, UISearchR
 
   private func reload() {
     let approvals = controller.details?.latestReviews.filter { $0.state == "APPROVED" }.count ?? 0
-    navigationItem.subtitle = String.localizedStringWithFormat(
+    navigationItem.compatSubtitle = String.localizedStringWithFormat(
       String(localized: "pullRequest.reviewersSheet.approvals", defaultValue: "%lld approvals"), approvals)
     tableView.reloadData()
   }

@@ -351,10 +351,10 @@ final class SessionViewController: TrackedController, DetailPage {
         .font: UIFont.systemFont(ofSize: 11),
       ])
     subtitle.append(NSAttributedString(string: line, attributes: [.foregroundColor: Palette.textSecondary]))
-    navigationItem.attributedSubtitle = AttributedString(subtitle)
+    navigationItem.compatSubtitle = subtitle.string
     if let bot {
       // The title view carries the bot's own line; the branch is the bot's business.
-      navigationItem.attributedSubtitle = nil
+      navigationItem.compatSubtitle = nil
       botTitle.show(bot: bot, status: BotRowText.statusWord(bot, home: worktree), dot: status.dot)
     }
     updateStrip()
@@ -653,7 +653,7 @@ final class SessionViewController: TrackedController, DetailPage {
     let count = entries.count
     tabsButton.isHidden = count == 0
     tabsButton.image = UIImage(systemName: (1...50).contains(count) ? "\(count).square" : "square.on.square")
-    tabsButton.badge = waiting > 0 ? .count(waiting) : nil
+    tabsButton.setCompatCount(waiting)
     let words =
       count == 1
       ? String(localized: "session.tabBar.oneTab", defaultValue: "1 tab")

@@ -44,7 +44,7 @@ final class BotGitHubViewController: BotConnectorPageController {
     let ready = account != nil && state?.installations.isEmpty == false
     if let following, following != state?.installations { self.following = nil }
     follower.set(following != nil) { [weak self] in await self?.route.connectors.rereadGitHub() }
-    navigationItem.subtitle = org?.login
+    navigationItem.compatSubtitle = org?.login
     setMenu("GitHub", actions(ready: ready, org: org, account: account))
 
     var sections = [
@@ -264,7 +264,7 @@ final class BotGitHubSetupViewController: BotConnectorSetupController {
     var sections: [Section] = []
     if done {
       title = "GitHub"
-      navigationItem.subtitle = String(localized: "bots.github.setup.isOn", defaultValue: "\(bot.name) is on GitHub")
+      navigationItem.compatSubtitle = String(localized: "bots.github.setup.isOn", defaultValue: "\(bot.name) is on GitHub")
       setBar(primary: (String(localized: "common.done", defaultValue: "Done"), { [weak self] in self?.finish() }))
       let command = "\(BotGitHubViewController.mention) \(bot.folder)"
       addTryIt(

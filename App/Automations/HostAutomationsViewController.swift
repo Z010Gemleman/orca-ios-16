@@ -79,7 +79,7 @@ final class HostAutomationsViewController: AutomationPageController, UISearchRes
 
   override func renderProperties() {
     super.renderProperties()
-    navigationItem.subtitle = model.session.name
+    navigationItem.compatSubtitle = model.session.name
     drawHosts()
     navigationItem.rightBarButtonItem?.isEnabled = !model.disabled && model.loaded
     segments.isEnabled = !model.busy
@@ -190,7 +190,7 @@ final class HostAutomationsViewController: AutomationPageController, UISearchRes
     let count = list == .runs ? filter.count : 0
     guard barShows != "\(list)\(count)" else { return }
     barShows = "\(list)\(count)"
-    var items = [navigationItem.searchBarPlacementBarButtonItem]
+    var items = [UIBarButtonItem.flexibleSpace()]
     if list == .runs {
       let button = UIBarButtonItem(
         image: Lucide.slidersHorizontal.image(size: 20), primaryAction: UIAction(image: Lucide.slidersHorizontal.image(size: 20)) {
@@ -200,7 +200,7 @@ final class HostAutomationsViewController: AutomationPageController, UISearchRes
         count == 0
         ? String(localized: "automations.mobile.filter", defaultValue: "Filter")
         : String(localized: "automations.mobile.filterActive", defaultValue: "Filter, \(count) active")
-      if count > 0 { button.badge = .count(count) }
+      if count > 0 { button.setCompatCount(count) }
       items.insert(button, at: 0)
     }
     bar = items

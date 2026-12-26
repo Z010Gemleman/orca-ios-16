@@ -443,7 +443,7 @@ final class BotSlackSetupViewController: BotConnectorSetupController {
           })
       }
       title = "Slack"
-      navigationItem.subtitle = String(localized: "bots.slack.setup.isIn", defaultValue: "\(name) is in Slack")
+      navigationItem.compatSubtitle = String(localized: "bots.slack.setup.isIn", defaultValue: "\(name) is in Slack")
       addTryIt(
         String(localized: "bots.slack.setup.tryIt", defaultValue: "Try it in any channel or DM"),
         prompt: String(localized: "bots.slack.setup.preview.askPlain", defaultValue: "@\(name) summarize this thread"), copy: nil,

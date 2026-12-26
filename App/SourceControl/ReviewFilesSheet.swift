@@ -80,11 +80,11 @@ final class ReviewFilesSheet: UITableViewController, UISearchResultsUpdating {
   private func updateSubtitle() {
     let markable = items.compactMap { state($0).viewed }
     guard !markable.isEmpty else {
-      navigationItem.subtitle = String.localizedStringWithFormat(
+      navigationItem.compatSubtitle = String.localizedStringWithFormat(
         String(localized: "session.diffReviewScreenModel.commitFiles", defaultValue: "%lld files"), items.count)
       return
     }
-    navigationItem.subtitle = String(
+    navigationItem.compatSubtitle = String(
       format: String(localized: "session.diffReviewScreenModel.viewedOfCount", defaultValue: "%1$@ of %2$lld viewed"),
       "\(markable.filter { $0 }.count)", markable.count)
   }

@@ -1679,6 +1679,7 @@ final class ChatViewController: TrackedController {
 
   private func showPhotoPanel() {
     guard photoPanel == nil else { return }
+    guard #available(iOS 17, *) else { presentPhotoPicker(); return }
     let panel = ChatPhotoPanel()
     panel.onClose = { [weak self] in self?.hidePhotoPanel() }
     panel.onAdd = { [weak self] load in

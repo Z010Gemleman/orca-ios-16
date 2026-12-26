@@ -175,7 +175,7 @@ final class BotTemplateDetailViewController: UITableViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = template.shownName
-    navigationItem.subtitle = String(
+    navigationItem.compatSubtitle = String(
       format: String(localized: "bots.templates.byOrca", defaultValue: "%@ · by Orca"),
       BotTemplate.categoryName(template.category))
     navigationItem.largeTitleDisplayMode = .never

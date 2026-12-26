@@ -167,7 +167,7 @@ final class AgentHistoryViewController: TrackedTableController, UISearchResultsU
 
   override func renderProperties() {
     super.renderProperties()
-    navigationItem.subtitle = worktree?.displayName ?? session.name
+    navigationItem.compatSubtitle = worktree?.displayName ?? session.name
     let names = AgentHistorySession.chatNames(in: session.worktrees)
     let paths = scopePaths
     if names != self.names || paths != self.paths {
@@ -562,7 +562,7 @@ final class AgentHistoryViewController: TrackedTableController, UISearchResultsU
       sortMenu, UIMenu(options: .displayInline, children: [agentMenu]),
       UIMenu(options: .displayInline, children: [refresh, reset]),
     ])
-    menuItem.badge = changed > 0 ? .count(changed) : nil
+    menuItem.setCompatCount(changed)
     menuItem.accessibilityLabel =
       changed > 0
       ? String(localized: "agentHistory.filterSheet.activeLabel", defaultValue: "Filter & sort, \(changed) active")

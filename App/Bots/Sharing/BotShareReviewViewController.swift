@@ -333,7 +333,7 @@ final class BotShareCreateViewController: SettingsActionPageController {
     title = String(localized: "bots.new.title", defaultValue: "New bot")
     if let review = receive.review {
       let who = review.publisher ?? ""
-      navigationItem.subtitle = review.publisher == nil
+      navigationItem.compatSubtitle = review.publisher == nil
         ? String(localized: "bots.share.receive.originAnonymous", defaultValue: "From a shared link")
         : String(localized: "bots.share.receive.origin", defaultValue: "From \(who)’s link")
     }

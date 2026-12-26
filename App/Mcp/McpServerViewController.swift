@@ -41,7 +41,7 @@ final class McpServerViewController: McpPageController {
       return []
     }
     title = server.title
-    navigationItem.subtitle = server.fullAddress
+    navigationItem.compatSubtitle = server.fullAddress
     let unreadable = server.signIn?.unreadable == true
     readDetails(server, wanted: server.signIn == nil || server.keyMissing || unreadable)
     showMenu(server, unreadable: unreadable)
@@ -290,7 +290,7 @@ final class McpWorkspacesViewController: McpPageController {
 
   override func build() -> [Section] {
     guard let server = model.server(id) else { return [] }
-    navigationItem.subtitle = server.title
+    navigationItem.compatSubtitle = server.title
     let chosen = draft ?? server.workspaces
     let keys = model.workspaceKeys
     let all = chosen.isAll(known: keys)

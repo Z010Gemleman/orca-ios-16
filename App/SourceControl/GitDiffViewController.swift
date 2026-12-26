@@ -511,7 +511,7 @@ final class GitDiffViewController: TrackedController, UITableViewDataSource, UIT
     title = path.lastPathComponent
     let position = String(
       format: String(localized: "chat.ask.previewPosition", defaultValue: "%1$@ of %2$@"), "\(index + 1)", "\(items.count)")
-    navigationItem.subtitle = [
+    navigationItem.compatSubtitle = [
       item.areaLabel, items.count > 1 ? position : "",
       isViewed(item) ? String(localized: "components.diffReviewFileSummary.viewed", defaultValue: "Viewed") : "",
     ].filter { !$0.isEmpty }.joined(separator: " · ")

@@ -177,7 +177,7 @@ final class FileExplorerViewController: TrackedTableController, UISearchResultsU
     super.viewDidLoad()
     if path.isEmpty {
       title = String(localized: "files.fileExplorerPanel.title", defaultValue: "Files")
-      navigationItem.subtitle = session.worktree(id: worktreeId)?.displayName
+      navigationItem.compatSubtitle = session.worktree(id: worktreeId)?.displayName
     } else {
       showPlace()
     }
@@ -215,7 +215,7 @@ final class FileExplorerViewController: TrackedTableController, UISearchResultsU
   private func showPlace() {
     let parent = FilePaths.parent(first)
     title = parent.isEmpty ? path : String(path.dropFirst(parent.count + 1))
-    navigationItem.subtitle = parent.isEmpty ? nil : parent
+    navigationItem.compatSubtitle = parent.isEmpty ? nil : parent
   }
 
   override func viewDidAppear(_ animated: Bool) {

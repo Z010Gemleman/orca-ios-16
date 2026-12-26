@@ -221,7 +221,7 @@ final class BotGroupItemsViewController: TrackedTableController {
     let waiting = needs.count - model.asks.count { $0.bot.isOthers($0.ask) }
     let working = groups[.working]?.count ?? 0
     title = model.group?.name ?? String(localized: "bots.groups.group", defaultValue: "Group")
-    navigationItem.subtitle = [
+    navigationItem.compatSubtitle = [
       waiting == 0 ? nil : String(localized: "bots.groups.items.needsYouCount", defaultValue: "\(waiting) needs you"),
       working == 0 ? nil : String(localized: "bots.groups.items.workingCount", defaultValue: "\(working) working"),
     ].compactMap { $0 }.joined(separator: " · ")

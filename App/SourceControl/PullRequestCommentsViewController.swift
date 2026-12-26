@@ -112,7 +112,7 @@ final class PullRequestCommentsViewController: UIViewController {
     stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
     composeBar.subviews.forEach { $0.removeFromSuperview() }
     guard let pr = controller.pr else { return }
-    navigationItem.subtitle = pr.label
+    navigationItem.compatSubtitle = pr.label
     if pr.isOpen { buildComposeBar(pr) }
     guard let details = controller.details else {
       if controller.detailsFailed {

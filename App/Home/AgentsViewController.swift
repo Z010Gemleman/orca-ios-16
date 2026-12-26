@@ -170,7 +170,7 @@ final class AgentsViewController: TrackedController, OpenRowList {
     let filterButton = showsWorkspaces ? workspaceOptionsButton : filterButton
     navigationItem.rightBarButtonItems = HomeStart.connected.isEmpty ? [filterButton] : [filterButton, newButton]
     let active = showsWorkspaces ? workspaces.activeFilterCount : activeFilters
-    filterButton.badge = active > 0 ? .count(active) : nil
+    filterButton.setCompatCount(active)
     filterButton.accessibilityLabel = active > 0
       ? String(localized: "agents.filterSheet.activeLabel", defaultValue: "Filter, \(active) active")
       : showsWorkspaces

@@ -66,7 +66,7 @@ final class McpServersViewController: McpPageController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = String(localized: "mcpServers.title", defaultValue: "MCP servers")
-    navigationItem.subtitle = session.name
+    navigationItem.compatSubtitle = session.name
     refreshControl = UIRefreshControl(
       frame: .zero,
       primaryAction: UIAction { [weak self] _ in

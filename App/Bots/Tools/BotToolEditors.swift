@@ -34,7 +34,7 @@ final class BotAddToolViewController: SettingsActionPageController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = String(localized: "bots.tools.add", defaultValue: "Add a tool")
-    navigationItem.subtitle = [route.bot.map { BotRowText.agentName($0.agent) }, route.session.name].compactMap { $0 }.joined(separator: " · ")
+    navigationItem.compatSubtitle = [route.bot.map { BotRowText.agentName($0.agent) }, route.session.name].compactMap { $0 }.joined(separator: " · ")
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     navigationItem.rightBarButtonItem = UIBarButtonItem(
@@ -181,7 +181,7 @@ final class BotEditToolViewController: BotSettingsPageController {
   }
 
   override func build(_ bot: Bot) -> [Section] {
-    navigationItem.subtitle = "\(BotRowText.agentName(bot.agent)) · \(session.name)"
+    navigationItem.compatSubtitle = "\(BotRowText.agentName(bot.agent)) · \(session.name)"
     navigationItem.leftBarButtonItem?.isEnabled = !saving
     navigationItem.rightBarButtonItem?.isEnabled = draft != nil && problem == nil && !saving && route.online
     guard let draft else {

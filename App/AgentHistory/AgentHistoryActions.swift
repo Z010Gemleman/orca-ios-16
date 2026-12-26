@@ -322,7 +322,7 @@ final class HandoffSheetController: UITableViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = String(localized: "agentHistory.handoff.title", defaultValue: "Hand off to agent")
-    navigationItem.subtitle = subtitle
+    navigationItem.compatSubtitle = subtitle
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     tableView.register(UITableViewCell.self, forCellReuseIdentifier: "row")

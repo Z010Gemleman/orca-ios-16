@@ -43,13 +43,13 @@ final class TaskDetailViewController: TrackedController, DetailPage {
     switch item {
     case .github(let work), .gitlab(let work):
       title = "\(item.provider == .gitlab && work.kind == .pr ? "!" : "#")\(work.number)"
-      navigationItem.subtitle = work.repoName
+      navigationItem.compatSubtitle = work.repoName
     case .linear(let issue):
       title = issue.identifier
-      navigationItem.subtitle = issue.teamName ?? "Linear"
+      navigationItem.compatSubtitle = issue.teamName ?? "Linear"
     case .jira(let issue):
       title = issue.identifier
-      navigationItem.subtitle = issue.projectName ?? "Jira"
+      navigationItem.compatSubtitle = issue.projectName ?? "Jira"
     case .todo: break
     }
     menuItem = UIBarButtonItem(image: Lucide.ellipsis.image(size: 20), menu: nil)
@@ -399,7 +399,7 @@ final class TaskDetailViewController: TrackedController, DetailPage {
       guard let self else { return nil }
       return await send(body)
     }
-    sheet.navigationItem.subtitle = title
+    sheet.navigationItem.compatSubtitle = title
     sheet.draft = commentDraft
     sheet.keepDraft = { [weak self] in self?.commentDraft = $0 }
     let navigation = sheet.presented()

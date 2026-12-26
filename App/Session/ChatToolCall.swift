@@ -105,7 +105,7 @@ final class ToolOutputViewController: TrackedController {
     guard call != displayed else { return }
     displayed = call
     title = call.name
-    navigationItem.subtitle = call.summary.replacingOccurrences(of: "\n", with: " ")
+    navigationItem.compatSubtitle = call.summary.replacingOccurrences(of: "\n", with: " ")
     let offset = text.contentOffset
     let wasAtBottom = offset.y > 0 && offset.y + text.bounds.height >= text.contentSize.height - 24
     let input = Self.inputText(call)

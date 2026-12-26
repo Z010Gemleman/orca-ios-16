@@ -28,7 +28,7 @@ final class BotLinearViewController: BotConnectorPageController {
     let read = route.connectors.linear
     let linked = linked
     let place = link.name.isEmpty ? "Linear" : link.name
-    navigationItem.subtitle = link.name
+    navigationItem.compatSubtitle = link.name
     var actions = [
       menuAction(
         String(localized: "bots.connectors.addAnotherWorkspace", defaultValue: "Add another workspace"), .plus, enabled: route.online
@@ -231,7 +231,7 @@ final class BotLinearSetupViewController: BotConnectorSetupController {
     var sections: [Section] = []
     if done != nil {
       title = "Linear"
-      navigationItem.subtitle = String(localized: "bots.linear.setup.isOn", defaultValue: "\(bot.name) is on Linear")
+      navigationItem.compatSubtitle = String(localized: "bots.linear.setup.isOn", defaultValue: "\(bot.name) is on Linear")
       setBar(primary: (String(localized: "common.done", defaultValue: "Done"), { [weak self] in self?.finish() }))
       let mention = "@Orca \(bot.folder)"
       addTryIt(

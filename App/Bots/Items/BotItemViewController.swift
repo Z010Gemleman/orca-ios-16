@@ -291,7 +291,7 @@ final class BotItemViewController: TrackedController, DetailPage {
     title = titleGone ? item.title : "#\(item.number)"
     var words = [BotItemStatusText.name(item.status)]
     if let place { words.append(String(localized: "bots.items.view.placeOf", defaultValue: "\(place.index) of \(place.total)")) }
-    navigationItem.subtitle = words.joined(separator: " · ")
+    navigationItem.compatSubtitle = words.joined(separator: " · ")
     let more = UIBarButtonItem(image: Lucide.ellipsis.image(size: 20), style: .plain, target: nil, action: nil)
     more.menu = moves.moveMenu([item])
     more.isEnabled = online

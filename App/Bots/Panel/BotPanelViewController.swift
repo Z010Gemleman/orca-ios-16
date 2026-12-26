@@ -90,7 +90,7 @@ final class BotPanelViewController: TrackedController {
       return
     }
     title = bot.name
-    navigationItem.subtitle = "\(BotRowText.agentName(bot.agent)) · \(session.name)"
+    navigationItem.compatSubtitle = "\(BotRowText.agentName(bot.agent)) · \(session.name)"
     guard tabs.numberOfSegments == Tab.allCases.count else { return }
     let needsYou = session.bots.needsYou[botId] ?? 0
     tabs.setTitle(needsYou > 0 ? "\(title(.items)) \(needsYou)" : title(.items), forSegmentAt: Tab.items.rawValue)

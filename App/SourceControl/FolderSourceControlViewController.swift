@@ -94,7 +94,7 @@ final class FolderSourceControlViewController: TrackedTableController {
 
   override func renderProperties() {
     super.renderProperties()
-    navigationItem.subtitle = folder?.displayName
+    navigationItem.compatSubtitle = folder?.displayName
     let connected = session.connectionState == .connected
     if connected, !wasConnected { reload() }
     wasConnected = connected

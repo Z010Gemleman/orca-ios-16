@@ -54,6 +54,7 @@ final class ChatPhotoPanel: UIViewController, PHPickerViewControllerDelegate {
   }
 
   private func showPicker() {
+    guard #available(iOS 17, *) else { expandPicker(); return }
     var configuration = Self.configuration()
     configuration.selection = .continuousAndOrdered
     configuration.mode = .default

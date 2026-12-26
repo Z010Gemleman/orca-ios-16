@@ -119,7 +119,7 @@ final class BotAutomationEditorViewController: SettingsPageViewController {
   }
 
   private func drawBar() {
-    navigationItem.subtitle = bot?.name
+    navigationItem.compatSubtitle = bot?.name
     navigationController?.isModalInPresentation = changed || saving
     let cancel = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.leave { self?.dismiss(animated: true) } })

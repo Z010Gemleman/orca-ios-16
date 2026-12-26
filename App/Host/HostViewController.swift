@@ -76,7 +76,6 @@ final class HostViewController: TrackedController, OpenRowList {
     search.obscuresBackgroundDuringPresentation = false
     navigationItem.searchController = search
     navigationItem.preferredSearchBarPlacement = .stacked
-    navigationItem.searchBarPlacementAllowsToolbarIntegration = true
     filter = UIBarButtonItem(
       image: Lucide.slidersHorizontal.image(size: 20, strokeWidth: 2),
       primaryAction: UIAction { [weak self] _ in self?.showOptions() })
@@ -88,7 +87,7 @@ final class HostViewController: TrackedController, OpenRowList {
     }
     create.tintColor = Palette.createActionFill
     create.accessibilityLabel = String(localized: "hostScreen.hostBottomBar.newWorkspace", defaultValue: "New workspace")
-    toolbarItems = [filter, navigationItem.searchBarPlacementBarButtonItem, create]
+    toolbarItems = [filter, UIBarButtonItem.flexibleSpace(), create]
 
     collection.backgroundColor = Palette.bgBase
     collection.delegate = self
@@ -163,12 +162,12 @@ final class HostViewController: TrackedController, OpenRowList {
     subtitle.append(
       NSAttributedString(
         string: line, attributes: [.foregroundColor: status.connected ? Palette.textSecondary : status.labelColor]))
-    navigationItem.attributedSubtitle = AttributedString(subtitle)
+    navigationItem.compatSubtitle = subtitle.string
     // The menu follows the connection, the host's bots and its Floating Workspace setting.
     navigationItem.rightBarButtonItem?.menu = hostMenu()
     create.isHidden = !status.connected
     let filters = workspaceView.activeFilterCount - (workspaceView.visibleHostIds != nil && !filtersHosts ? 1 : 0)
-    filter.badge = filters > 0 ? .count(filters) : nil
+    filter.setCompatCount(filters)
     filter.accessibilityLabel =
       filters > 0
       ? String.localizedStringWithFormat(String(localized: "hostScreen.hostBottomBar.activeFilters"), filters)

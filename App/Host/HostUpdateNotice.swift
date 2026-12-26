@@ -559,7 +559,7 @@ private final class AgentCLIUpdateFailureViewController: SettingsPageViewControl
     self.onRetry = onRetry
     super.init()
     title = String(format: String(localized: "host.updates.cliFailedTitle", defaultValue: "%1$@ update failed"), name)
-    navigationItem.subtitle = hostName
+    navigationItem.compatSubtitle = hostName
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
   }

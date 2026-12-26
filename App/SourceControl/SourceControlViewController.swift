@@ -111,7 +111,7 @@ final class SourceControlViewController: TrackedController, UITableViewDataSourc
     commitMessage = UserDefaults.standard.string(forKey: draftKey) ?? ""
     view.backgroundColor = Palette.bgBase
     title = String(localized: "sourceControl.header.title", defaultValue: "Source Control")
-    navigationItem.subtitle = worktree?.displayName
+    navigationItem.compatSubtitle = worktree?.displayName
     navigationItem.largeTitleDisplayMode = .never
     navigationItem.rightBarButtonItem = UIBarButtonItem(
       image: Lucide.ellipsis.image(size: 20),
@@ -141,7 +141,7 @@ final class SourceControlViewController: TrackedController, UITableViewDataSourc
     if navigationController is ShelfNavigationController {
       // Below a diff there is half the height: the tabs take the title's place.
       navigationItem.titleView = segments
-      navigationItem.subtitle = nil
+      navigationItem.compatSubtitle = nil
       segments.widthAnchor.constraint(greaterThanOrEqualToConstant: 280).isActive = true
       border.topAnchor.constraint(equalTo: accessory.topAnchor).isActive = true
     } else {

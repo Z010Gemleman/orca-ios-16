@@ -83,7 +83,7 @@ final class TaskFolderReviewViewController: TrackedTableController {
 
   override func renderProperties() {
     super.renderProperties()
-    navigationItem.subtitle = session.worktree(id: worktreeId)?.displayName
+    navigationItem.compatSubtitle = session.worktree(id: worktreeId)?.displayName
     let connected = session.connectionState == .connected
     if connected, !wasConnected { reload() }
     if connected != wasConnected {

@@ -43,7 +43,7 @@ final class ArtifactsViewController: TrackedController {
     super.viewDidLoad()
     view.backgroundColor = Palette.bgBase
     navigationItem.title = String(localized: "home.more.artifacts", defaultValue: "Artifacts")
-    navigationItem.subtitle = session.name
+    navigationItem.compatSubtitle = session.name
     let close = UIBarButtonItem(
       systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     close.accessibilityLabel = String(localized: "artifacts.close", defaultValue: "Close artifacts")

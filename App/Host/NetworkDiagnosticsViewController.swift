@@ -80,7 +80,7 @@ final class NetworkDiagnosticsViewController: TrackedController {
     super.renderProperties()
     let sessions = Self.sessions
     navigationItem.titleMenuProvider = sessions.count < 2 ? nil : { [weak self] _ in self?.hostMenu() }
-    navigationItem.subtitle = sessions.count < 2 ? nil : session?.name
+    navigationItem.compatSubtitle = sessions.count < 2 ? nil : session?.name
     summaryCard.isHidden = session == nil
     emptyLabel.text =
       session == nil

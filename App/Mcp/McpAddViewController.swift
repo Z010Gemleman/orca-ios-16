@@ -26,7 +26,7 @@ final class McpAddViewController: McpPageController, UISearchResultsUpdating {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = String(localized: "mcpServers.addTitle", defaultValue: "Add an MCP server")
-    navigationItem.subtitle = session.name
+    navigationItem.compatSubtitle = session.name
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     navigationItem.rightBarButtonItem = filterItem

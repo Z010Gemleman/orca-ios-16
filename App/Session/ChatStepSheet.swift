@@ -50,7 +50,7 @@ final class ToolStepController: UIViewController {
     line = call.line
     super.init(nibName: nil, bundle: nil)
     title = ToolStepWords.sentence(line)
-    navigationItem.subtitle = ToolStepWords.status(call, task: task)
+    navigationItem.compatSubtitle = ToolStepWords.status(call, task: task)
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -466,7 +466,7 @@ final class ChatDiffController: UITableViewController {
 
   private func draw() {
     let folder = (path as NSString).deletingLastPathComponent
-    navigationItem.subtitle = [
+    navigationItem.compatSubtitle = [
       DiffCountsLabel.words(edits.reduce(0) { $0 + $1.added }, edits.reduce(0) { $0 + $1.removed }),
       edits.contains(where: \.truncated) ? String(localized: "chat.diffCard.diffTruncated", defaultValue: "Diff truncated") : "", folder,
     ].filter { !$0.isEmpty }.joined(separator: " · ")

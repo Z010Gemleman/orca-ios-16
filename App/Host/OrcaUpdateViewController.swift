@@ -27,7 +27,7 @@ final class OrcaUpdateViewController: SettingsPageViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = String(localized: "host.updates.updateOrca", defaultValue: "Update Orca")
-    navigationItem.subtitle = session.name
+    navigationItem.compatSubtitle = session.name
   }
 
   override func viewDidDisappear(_ animated: Bool) {

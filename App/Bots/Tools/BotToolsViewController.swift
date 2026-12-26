@@ -192,7 +192,7 @@ final class BotToolViewController: BotSettingsPageController {
     title = tool.title
     let attempt: ToolSignInFace.Attempt? = flow?.attempt.map { $0.finishing ? .finishing : .waiting }
     let face = tool.face(problem, attempt: attempt, failure: flow?.failure, needsUpdate: flow?.needsUpdate == true)
-    navigationItem.subtitle = tool.keyMissing ? ToolText.keyMissing : face == .updateNeeded ? nil : ToolText.line(face, host: session.name)
+    navigationItem.compatSubtitle = tool.keyMissing ? ToolText.keyMissing : face == .updateNeeded ? nil : ToolText.line(face, host: session.name)
     let agent = BotRowText.agentName(bot.agent)
     let locked = busy || !route.online
     var sections: [Section] = []
@@ -319,7 +319,7 @@ final class ToolProblemViewController: UIViewController {
     self.text = text
     super.init(nibName: nil, bundle: nil)
     self.title = title
-    navigationItem.subtitle = app
+    navigationItem.compatSubtitle = app
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

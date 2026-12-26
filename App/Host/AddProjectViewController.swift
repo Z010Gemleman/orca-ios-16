@@ -43,7 +43,7 @@ final class AddProjectViewController: UITableViewController {
     self.onAdded = onAdded
     super.init(style: .insetGrouped)
     title = String(localized: "projectAdmission.addProject", defaultValue: "Add project")
-    navigationItem.subtitle = Self.onHost(session)
+    navigationItem.compatSubtitle = Self.onHost(session)
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -123,7 +123,7 @@ class HostFolderViewController: UITableViewController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    navigationItem.subtitle = AddProjectViewController.onHost(session)
+    navigationItem.compatSubtitle = AddProjectViewController.onHost(session)
     tableView.register(UITableViewCell.self, forCellReuseIdentifier: "folder")
     pick.primaryAction = UIAction { [weak self] _ in
       guard let self, let directory = self.directory else { return }
@@ -339,7 +339,7 @@ private class ProjectFormViewController: TrackedTableController {
     self.parentTitle = parentTitle
     self.onAdded = onAdded
     super.init(style: .insetGrouped)
-    navigationItem.subtitle = AddProjectViewController.onHost(session)
+    navigationItem.compatSubtitle = AddProjectViewController.onHost(session)
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

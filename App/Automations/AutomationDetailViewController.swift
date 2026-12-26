@@ -37,7 +37,7 @@ final class AutomationDetailViewController: AutomationPageController, DetailPage
   override func build(_ sections: inout [Section]) {
     guard let automation = model.row(id) else { return }
     title = automation.name
-    navigationItem.subtitle = AutomationPresentation.nextRun(automation)
+    navigationItem.compatSubtitle = AutomationPresentation.nextRun(automation)
     navigationItem.rightBarButtonItem?.menu = menu(automation)
     drawBar(automation)
     if let issue = automation.orphanIssue { sections.append(note(AutomationPresentation.orphanIssue(issue), error: true)) }

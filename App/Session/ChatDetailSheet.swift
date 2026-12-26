@@ -95,7 +95,7 @@ final class ChatDetailSheet: TrackedController {
 
   private func draw(_ page: Page, changed old: Page?) {
     title = page.title
-    navigationItem.subtitle = page.subtitle
+    navigationItem.compatSubtitle = page.subtitle
     if old?.parts != page.parts {
       stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
       for (index, part) in page.parts.enumerated() { stack.addArrangedSubview(view(part, index)) }

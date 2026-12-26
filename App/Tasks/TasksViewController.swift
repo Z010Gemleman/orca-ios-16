@@ -196,7 +196,6 @@ final class TasksViewController: TrackedController {
     search.searchBar.delegate = self
     navigationItem.searchController = search
     navigationItem.preferredSearchBarPlacement = .stacked
-    navigationItem.searchBarPlacementAllowsToolbarIntegration = true
     navigationItem.hidesSearchBarWhenScrolling = false
     filterItem = UIBarButtonItem(
       image: Lucide.slidersHorizontal.image(size: 20), primaryAction: UIAction { [weak self] _ in self?.showFilterSheet() })
@@ -287,7 +286,7 @@ final class TasksViewController: TrackedController {
     let subtitle = NSMutableAttributedString(
       string: "● ", attributes: [.foregroundColor: status.dot, .font: UIFont.systemFont(ofSize: 11)])
     subtitle.append(NSAttributedString(string: session.name, attributes: [.foregroundColor: Palette.textSecondary]))
-    navigationItem.attributedSubtitle = AttributedString(subtitle)
+    navigationItem.compatSubtitle = subtitle.string
     readServerRepos()
     if isConnected, isSupported {
       if !hydrationTried {
@@ -493,8 +492,8 @@ final class TasksViewController: TrackedController {
         String(localized: "tasks.searchControl.pullRequestsPlaceholder", defaultValue: "Search pull requests")
       }
     let count = filterCount
-    filterItem.badge = count > 0 ? .count(count) : nil
-    var items: [UIBarButtonItem] = [filterItem, navigationItem.searchBarPlacementBarButtonItem]
+    filterItem.setCompatCount(count)
+    var items: [UIBarButtonItem] = [filterItem, UIBarButtonItem.flexibleSpace()]
     if !createSources.isEmpty { items.append(createItem) }
     if toolbarItems?.count != items.count { toolbarItems = items }
     if isViewLoaded, view.window != nil { navigationController?.setToolbarHidden(false, animated: true) }

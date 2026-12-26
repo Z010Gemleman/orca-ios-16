@@ -162,7 +162,7 @@ final class BotShareFilesViewController: UITableViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = page.title
-    navigationItem.subtitle = page.detail
+    navigationItem.compatSubtitle = page.detail
     navigationItem.largeTitleDisplayMode = .never
     navigationItem.backButtonDisplayMode = .minimal
     SettingsList.style(tableView)

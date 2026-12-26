@@ -114,7 +114,7 @@ final class BotWebhookViewController: BotConnectorPageController {
       readCalls()
     }
     title = hook.automation
-    navigationItem.subtitle = WebhookText.status(hook)
+    navigationItem.compatSubtitle = WebhookText.status(hook)
     let problem = route.connectors.hooksProblem
     let ready = route.online && problem == nil && hook.hostOnline
     let paused = hook.state == .paused
@@ -333,7 +333,7 @@ final class BotWebhookRotateViewController: BotConnectorSetupController {
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
   override func build(_ bot: Bot) -> [Section] {
-    navigationItem.subtitle = nil
+    navigationItem.compatSubtitle = nil
     setBar(
       cancel: { [weak self] in self?.finish() },
       primary: (String(localized: "bots.webhooks.rotate.action", defaultValue: "Rotate"), { [weak self] in self?.rotate() }), busy: busy)
@@ -436,7 +436,7 @@ final class BotWebhookSecretViewController: BotConnectorSetupController {
   }
 
   override func build(_ bot: Bot) -> [Section] {
-    navigationItem.subtitle = nil
+    navigationItem.compatSubtitle = nil
     bar()
     var sections: [Section] = []
     if let made = WebhookSecrets.shared.made(hookId) {

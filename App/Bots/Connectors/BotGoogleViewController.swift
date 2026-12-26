@@ -53,7 +53,7 @@ final class BotGoogleViewController: BotConnectorPageController {
     let accounts = status?.accounts ?? []
     let shown = status?.used
     let several = accounts.count > 1
-    navigationItem.subtitle = shown?.email
+    navigationItem.compatSubtitle = shown?.email
     setMenu("Google", actions(shown))
 
     var sections: [Section] = []
@@ -119,7 +119,7 @@ final class BotGoogleViewController: BotConnectorPageController {
   }
 
   private func buildAccount(_ opened: GoogleStatus.Account) -> [Section] {
-    navigationItem.subtitle = opened.email
+    navigationItem.compatSubtitle = opened.email
     var sections: [Section] = []
     if opened.ended {
       sections.append(note(GoogleText.ended(opened, signsIn: signsIn, host: session.name)))
@@ -420,7 +420,7 @@ final class BotGoogleSetupViewController: BotConnectorSetupController, UIDocumen
 
   private func buildConnect(_ bot: Bot) -> [Section] {
     title = String(localized: "bots.google.connect", defaultValue: "Connect Google")
-    navigationItem.subtitle = nil
+    navigationItem.compatSubtitle = nil
     let cancel: () -> Void = { [weak self] in self?.finish() }
     let host = status?.hostState
     let warning = GoogleText.warning(bot)
@@ -574,7 +574,7 @@ final class BotGoogleSetupViewController: BotConnectorSetupController, UIDocumen
     finishing = false
     pastedError = nil
     title = String(localized: "bots.google.signIn", defaultValue: "Sign in to Google")
-    if let name = route.bot?.name { navigationItem.subtitle = String(localized: "bots.setup.for", defaultValue: "for \(name)") }
+    if let name = route.bot?.name { navigationItem.compatSubtitle = String(localized: "bots.setup.for", defaultValue: "for \(name)") }
     var sections: [Section] = []
     if case .waiting = state {
       setBar(cancel: close)
@@ -610,7 +610,7 @@ final class BotGoogleSetupViewController: BotConnectorSetupController, UIDocumen
   /// The page is in this phone's browser: the address it ends on is pasted back.
   private func buildPaste(_ page: URL, _ close: @escaping () -> Void) -> [Section] {
     title = String(localized: "bots.tools.signIn.title", defaultValue: "Sign in to \("Google")")
-    navigationItem.subtitle = nil
+    navigationItem.compatSubtitle = nil
     setBar(
       cancel: close,
       primary: (String(localized: "bots.tools.signIn.finish", defaultValue: "Finish"), { [weak self] in self?.sendAddress() }), busy: finishing,

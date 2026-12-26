@@ -111,7 +111,7 @@ final class WorkspaceOptionsViewController: TrackedTableController {
     super.renderProperties()
     guard isSaving?() == true else {
       savingSince = nil
-      navigationItem.subtitle = nil
+      navigationItem.compatSubtitle = nil
       return
     }
     let since = savingSince ?? .now
@@ -122,7 +122,7 @@ final class WorkspaceOptionsViewController: TrackedTableController {
         self?.requestRender()
       }
     }
-    navigationItem.subtitle =
+    navigationItem.compatSubtitle =
       since.duration(to: .now) >= .seconds(5)
       ? String(localized: "hostScreen.workspaceOptionsSheet.stillSaving", defaultValue: "Still saving…")
       : String(localized: "hostScreen.workspaceOptionsSheet.saving", defaultValue: "Saving…")

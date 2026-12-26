@@ -92,7 +92,7 @@ final class HostAccountsViewController: TrackedController {
 
   override func renderProperties() {
     super.renderProperties()
-    navigationItem.subtitle = session.name
+    navigationItem.compatSubtitle = session.name
     _ = session.status
     guard connected != wasConnected else {
       render()

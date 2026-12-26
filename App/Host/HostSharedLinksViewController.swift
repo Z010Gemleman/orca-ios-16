@@ -32,7 +32,7 @@ final class HostSharedLinksViewController: SettingsActionPageController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = String(localized: "settings.sharedLinks.title", defaultValue: "Shared links")
-    navigationItem.subtitle = session.name
+    navigationItem.compatSubtitle = session.name
     navigationItem.backButtonDisplayMode = .minimal
     if onLeave == nil {
       navigationItem.rightBarButtonItem = UIBarButtonItem(

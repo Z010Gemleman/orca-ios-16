@@ -132,7 +132,7 @@ final class BotShareListViewController: SettingsActionPageController {
     let most = candidate.allMemory
     let max = BotShareSelection.maxPicks
     let full = picked.count >= max
-    navigationItem.subtitle = BotShareText.count(picked.count, of: notes.count)
+    navigationItem.compatSubtitle = BotShareText.count(picked.count, of: notes.count)
     let all = tickRow(
       String(localized: "bots.share.all", defaultValue: "All"),
       subtitle: notes.count > max

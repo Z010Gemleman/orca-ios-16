@@ -568,7 +568,7 @@ final class ChatCardSheet: TrackedTableController {
   override func renderProperties() {
     super.renderProperties()
     groups = read().filter { !$0.rows.isEmpty }
-    navigationItem.subtitle = subtitle()
+    navigationItem.compatSubtitle = subtitle()
     tableView.reloadData()
   }
 

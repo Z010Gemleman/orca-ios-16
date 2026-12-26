@@ -28,7 +28,7 @@ final class PullRequestMergeSheet: UITableViewController {
       format: pr.isGitLab
         ? String(localized: "pullRequest.mergeSheet.titleMr", defaultValue: "Merge !%1$@")
         : String(localized: "pullRequest.mergeSheet.title", defaultValue: "Merge #%1$@"), "\(pr.number)")
-    navigationItem.subtitle = String(format: String(localized: "pullRequest.mergeSheet.subtitle", defaultValue: "Into %1$@"), base)
+    navigationItem.compatSubtitle = String(format: String(localized: "pullRequest.mergeSheet.subtitle", defaultValue: "Into %1$@"), base)
     SettingsList.style(tableView)
     tableView.backgroundColor = Palette.sheetSurface
     tableView.register(UITableViewCell.self, forCellReuseIdentifier: "method")

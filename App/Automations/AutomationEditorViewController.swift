@@ -123,7 +123,7 @@ final class AutomationEditorViewController: SettingsActionPageController {
           ? String(localized: "automations.mobile.newAutomation", defaultValue: "New automation")
           : String(localized: "automations.mobile.editAutomation", defaultValue: "Edit automation")
       }
-    navigationItem.subtitle = part == nil ? nil : form.automation?.name
+    navigationItem.compatSubtitle = part == nil ? nil : form.automation?.name
     // With unsaved edits only Cancel closes it.
     navigationController?.isModalInPresentation = form.saving || form.changed
     let cancel = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.cancel() })

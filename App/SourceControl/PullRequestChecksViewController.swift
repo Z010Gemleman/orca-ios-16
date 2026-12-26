@@ -67,7 +67,7 @@ final class PullRequestChecksViewController: UIViewController {
       stack.addArrangedSubview(spinner)
       return
     }
-    navigationItem.subtitle = pr.label
+    navigationItem.compatSubtitle = pr.label
     let checks = PullRequestCheck.sortedBySeverity(controller.checks)
     let failing = checks.filter { $0.outcome == .failed && !$0.isCancelled }
     let cancelled = checks.filter { $0.outcome == .failed && $0.isCancelled }

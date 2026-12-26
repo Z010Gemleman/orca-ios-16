@@ -219,7 +219,7 @@ final class BotPeoplePickerViewController: UITableViewController, UISearchResult
   override func viewDidLoad() {
     super.viewDidLoad()
     title = String(localized: "bots.whoCanAsk.addPeople", defaultValue: "Add people")
-    navigationItem.subtitle = place.title
+    navigationItem.compatSubtitle = place.title
     SettingsList.style(tableView)
     tableView.register(UITableViewCell.self, forCellReuseIdentifier: "row")
     tableView.keyboardDismissMode = .onDrag

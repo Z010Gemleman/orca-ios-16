@@ -27,7 +27,7 @@ final class BotSlackViewController: BotConnectorPageController {
     let face = teamId.map { BotSlackFace(model.slack.value, failure: model.slack.failure, teamId: $0) }
     let team = teamId.flatMap { model.slack.value?.team($0) }
     let installed = team?.installed == true && face?.workspace != nil ? team : nil
-    navigationItem.subtitle = face?.workspace
+    navigationItem.compatSubtitle = face?.workspace
     setMenu("Slack", actions(installed))
 
     var sections: [Section] = []
@@ -166,7 +166,7 @@ final class BotSlackPostAsViewController: BotConnectorPageController {
       goBackSoon()
       return []
     }
-    navigationItem.subtitle = installed.teamName
+    navigationItem.compatSubtitle = installed.teamName
     // Once the desktop reports the change waiting or made, it speaks for it.
     if asked != nil, installed.postAs == asked || installed.postAsPending == asked { asked = nil }
     let waiting = [asked, installed.postAsPending].compactMap { $0 }.first { $0 != current }

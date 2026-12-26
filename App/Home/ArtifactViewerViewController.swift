@@ -44,7 +44,7 @@ final class ArtifactViewerViewController: UIViewController, WKNavigationDelegate
     super.viewDidLoad()
     view.backgroundColor = Palette.bgBase
     navigationItem.title = artifact.title
-    navigationItem.subtitle = address.host()
+    navigationItem.compatSubtitle = address.host()
     let browser = UIBarButtonItem(
       image: Lucide.externalLink.image(size: 19, strokeWidth: 2), primaryAction: UIAction { [weak self] _ in self?.openInBrowser() })
     browser.accessibilityLabel = Self.browserTitle

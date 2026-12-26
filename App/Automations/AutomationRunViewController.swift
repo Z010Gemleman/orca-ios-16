@@ -70,7 +70,7 @@ final class AutomationRunViewController: AutomationPageController, DetailPage {
     let run = run
     readFull(run)
     let status = AutomationPresentation.status(run.status)
-    navigationItem.subtitle = status
+    navigationItem.compatSubtitle = status
     if let error = history.error { sections.append(note(error, error: true)) }
     if history.dropped(opened) {
       sections.append(

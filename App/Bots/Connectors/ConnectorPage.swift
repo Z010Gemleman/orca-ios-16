@@ -176,7 +176,7 @@ class BotConnectorSetupController: BotConnectorPageController {
     navigationItem.leftBarButtonItem = closeItem
     primaryItem.style = .done
     if let name = route.bot?.name {
-      navigationItem.subtitle = String(localized: "bots.setup.for", defaultValue: "for \(name)")
+      navigationItem.compatSubtitle = String(localized: "bots.setup.for", defaultValue: "for \(name)")
     }
   }
 
@@ -270,7 +270,7 @@ class BotConnectorSetupController: BotConnectorPageController {
       capabilities: session.status?.capabilities, hostPlatform: session.status?.hostPlatform)
     page.navigationItem.title = String(
       localized: "bots.connect.signInTo", defaultValue: "Sign in to \(ConnectorAccountText.name(source))")
-    page.navigationItem.subtitle = URL(string: url)?.host()
+    page.navigationItem.compatSubtitle = URL(string: url)?.host()
     page.navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel,
       primaryAction: UIAction { [weak self] _ in

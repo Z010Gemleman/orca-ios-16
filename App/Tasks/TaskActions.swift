@@ -276,7 +276,7 @@ final class TaskChecksViewController: UIViewController {
     self.checks = PullRequestCheck.sortedBySeverity(checks)
     super.init(nibName: nil, bundle: nil)
     title = String(localized: "tasks.itemDetailContent.checks", defaultValue: "Checks")
-    navigationItem.subtitle = subtitle
+    navigationItem.compatSubtitle = subtitle
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -342,7 +342,7 @@ final class TaskSubIssuesViewController: UIViewController {
     self.onSelect = onSelect
     super.init(nibName: nil, bundle: nil)
     title = String(localized: "tasks.itemDetailContent.subIssues", defaultValue: "Sub-issues")
-    navigationItem.subtitle = issue.identifier
+    navigationItem.compatSubtitle = issue.identifier
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
