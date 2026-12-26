@@ -6,14 +6,18 @@
 
 Community-maintained iPhone client for [Orca](https://github.com/stablyai/orca).
 
-[![CI](https://github.com/huami1314/orca-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/huami1314/orca-ios/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/huami1314/orca-ios?include_prereleases&label=release)](https://github.com/huami1314/orca-ios/releases)
-[![iOS](https://img.shields.io/badge/iOS-26%2B-000000?logo=apple)](https://github.com/huami1314/orca-ios)
+[![Device](https://github.com/Z010Gemleman/orca-ios-16/actions/workflows/ios16.yml/badge.svg)](https://github.com/Z010Gemleman/orca-ios-16/actions/workflows/ios16.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **English** · [简体中文](README_ZH-CN.md)
 
 </div>
+
+### iOS 16.5 · Experimental branch
+
+This experimental port of [huami1314/orca-ios](https://github.com/huami1314/orca-ios/tree/76cf6796df25f54905bcb4d91ffdc3b23d52e183) targets iOS 16.5 devices. Download the artifact from a successful [Actions run](https://github.com/Z010Gemleman/orca-ios-16/actions/workflows/ios16.yml), unzip it, and sign the IPA before installation. Failed builds provide diagnostics only. Device testing is still required.
+
+iOS 16.5 uses standard blur, tab bar and speech recognition APIs. Remote Live Activity start requires iOS 17.2. The feature list and screenshots below are from upstream.
 
 <p align="center">
   <img src="docs/images/preview.png" alt="Screenshots: thoughts and commands, a command's output, an answer with code, a quoted follow-up, a /btw side question, a Live Activity on the Lock Screen, and Picture in Picture over Safari">
@@ -60,7 +64,7 @@ To run your own gateway, see [`gateway/`](gateway/README.md) (Node.js or Docker)
 
 ## Building
 
-Requires Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Requires Xcode 26.6 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 git clone https://github.com/huami1314/orca-ios.git

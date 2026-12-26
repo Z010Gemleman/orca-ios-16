@@ -6,14 +6,18 @@
 
 [Orca](https://github.com/stablyai/orca) 的社区维护 iPhone 客户端。
 
-[![CI](https://github.com/huami1314/orca-ios/actions/workflows/ci.yml/badge.svg)](https://github.com/huami1314/orca-ios/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/huami1314/orca-ios?include_prereleases&label=release)](https://github.com/huami1314/orca-ios/releases)
-[![iOS](https://img.shields.io/badge/iOS-26%2B-000000?logo=apple)](https://github.com/huami1314/orca-ios)
+[![Device](https://github.com/Z010Gemleman/orca-ios-16/actions/workflows/ios16.yml/badge.svg)](https://github.com/Z010Gemleman/orca-ios-16/actions/workflows/ios16.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [English](README.md) · **简体中文**
 
 </div>
+
+### iOS 16.5 · 实验分支
+
+本分支基于 [huami1314/orca-ios](https://github.com/huami1314/orca-ios/tree/76cf6796df25f54905bcb4d91ffdc3b23d52e183)，目标为 iOS 16.5 真机。在 [Actions](https://github.com/Z010Gemleman/orca-ios-16/actions/workflows/ios16.yml) 选择成功的运行，下载并解压制品，使用自己的签名安装。失败任务仅提供诊断日志。构建通过后仍需真机验证。
+
+iOS 16.5 使用传统模糊材质、系统标签栏和旧版听写。推送远程启动实时活动需要 iOS 17.2。下面的功能介绍和截图来自上游。
 
 <p align="center">
   <img src="docs/images/preview.png" alt="截图：思考与命令、命令输出、带代码的回答、引用追问、/btw 旁问、锁屏实时活动、Safari 上的画中画">
@@ -60,7 +64,7 @@ launchctl setenv ORCA_PUSH_GATEWAY_URL https://orca-push.huami.dev
 
 ## 构建
 
-需要 Xcode 27 和 [XcodeGen](https://github.com/yonaskolb/XcodeGen)。
+需要 Xcode 26.6 和 [XcodeGen](https://github.com/yonaskolb/XcodeGen)。
 
 ```sh
 git clone https://github.com/huami1314/orca-ios.git
