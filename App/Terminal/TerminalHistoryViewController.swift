@@ -54,15 +54,15 @@ final class TerminalHistoryViewController: UITableViewController {
 
   private func showEmpty() {
     guard entries.isEmpty else {
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = nil
       return
     }
-    var empty = UIContentUnavailableConfiguration.empty()
+    var empty = LegacyEmptyConfiguration.empty()
     empty.image = Lucide.fileClock.image(size: 32)
     empty.text = String(localized: "session.terminalHistory.emptyTitle", defaultValue: "No history yet")
     empty.secondaryText = String(
       localized: "session.terminalHistory.emptyMessage", defaultValue: "Dictation and sent chat messages will appear here.")
-    contentUnavailableConfiguration = empty
+    legacyEmptyConfiguration = empty
   }
 
   override func numberOfSections(in tableView: UITableView) -> Int { entries.isEmpty ? 0 : 2 }

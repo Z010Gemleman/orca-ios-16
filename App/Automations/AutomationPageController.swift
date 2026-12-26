@@ -32,8 +32,8 @@ class AutomationPageController: SettingsActionPageController {
     navigationController?.setToolbarHidden(true, animated: animated)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     model.follow()
     draw()
   }
@@ -77,9 +77,9 @@ class AutomationPageController: SettingsActionPageController {
   func note(_ text: String, error: Bool = false) -> Section { Section(footerView: AutomationNoteView(text, error: error), rows: []) }
 
   /// One of the page's empty, loading or failed states, where the rows would be.
-  func state(_ configuration: UIContentUnavailableConfiguration) -> Section {
+  func state(_ configuration: LegacyEmptyConfiguration) -> Section {
     let view = UIView()
-    let content = UIContentUnavailableView(configuration: configuration)
+    let content = LegacyEmptyView(configuration: configuration)
     content.translatesAutoresizingMaskIntoConstraints = false
     view.addSubview(content)
     content.pin(to: view)
@@ -89,8 +89,8 @@ class AutomationPageController: SettingsActionPageController {
     return Section(footerView: view, rows: [])
   }
 
-  static func empty(_ icon: Lucide?, _ title: String, _ message: String? = nil) -> UIContentUnavailableConfiguration {
-    var state = UIContentUnavailableConfiguration.empty()
+  static func empty(_ icon: Lucide?, _ title: String, _ message: String? = nil) -> LegacyEmptyConfiguration {
+    var state = LegacyEmptyConfiguration.empty()
     state.image = icon?.image(size: 34, strokeWidth: 1.6)
     state.imageProperties.tintColor = Palette.textMuted
     state.text = title
@@ -100,8 +100,8 @@ class AutomationPageController: SettingsActionPageController {
     return state
   }
 
-  static func loading(_ title: String) -> UIContentUnavailableConfiguration {
-    var state = UIContentUnavailableConfiguration.loading()
+  static func loading(_ title: String) -> LegacyEmptyConfiguration {
+    var state = LegacyEmptyConfiguration.loading()
     state.text = title
     return state
   }

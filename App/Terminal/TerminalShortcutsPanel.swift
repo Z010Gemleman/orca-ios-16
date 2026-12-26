@@ -36,7 +36,7 @@ final class TerminalShortcutsPanel: UIView {
   init() {
     super.init(frame: .zero)
     accessibilityLabel = String(localized: "session.terminalToolbar.shortcuts", defaultValue: "Shortcuts")
-    card.cornerConfiguration = .corners(radius: .fixed(Radius.floating))
+    card.compatRadius(Radius.floating)
     card.clipsToBounds = true
     addSubview(card)
     card.pin(to: self)

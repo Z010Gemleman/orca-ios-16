@@ -4,7 +4,7 @@ import UIKit
 /// One task from any source (item-detail/mobile-tasks-item-detail-page.tsx): its facts, description and discussion,
 /// a place to comment, and Start workspace, or Open workspace once one is on it, at the foot. The menu closes,
 /// merges or moves it.
-final class TaskDetailViewController: UIViewController, DetailPage {
+final class TaskDetailViewController: TrackedController, DetailPage {
   var onOpenWorkspace: ((HostSession, String) -> Void)?
   /// The task changed here: the list drops one that was closed, and shows the rest as they are now.
   var onChanged: ((TaskItem, _ left: Bool) -> Void)?
@@ -25,7 +25,7 @@ final class TaskDetailViewController: UIViewController, DetailPage {
   private let scroll = UIScrollView()
   private let stack = UIStackView()
   private let bar = UIView()
-  private let startButton = UIButton(configuration: .prominentGlass())
+  private let startButton = UIButton(configuration: .filled())
   private var menuItem: UIBarButtonItem!
 
   init(session: HostSession, item: TaskItem) {
@@ -87,11 +87,7 @@ final class TaskDetailViewController: UIViewController, DetailPage {
       stack.trailingAnchor.constraint(equalTo: scroll.safeAreaLayoutGuide.trailingAnchor, constant: -Spacing.lg),
       stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -Spacing.xl),
     ])
-    let edge = UIScrollEdgeElementContainerInteraction()
-    edge.scrollView = scroll
-    edge.edge = .bottom
-    bar.addInteraction(edge)
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (page: TaskDetailViewController, _: UITraitCollection) in
+    watchAppearance { (page: TaskDetailViewController, _: UITraitCollection) in
       page.rebuild()
     }
     load()
@@ -105,8 +101,8 @@ final class TaskDetailViewController: UIViewController, DetailPage {
     }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let workspace = workspace
     startButton.configuration?.title =
       workspace == nil

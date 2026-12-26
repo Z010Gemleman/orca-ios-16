@@ -153,11 +153,11 @@ extension BotAvatarView {
 
 /// A link that no longer works, or the bot already made from it.
 final class BotShareNoticeViewController: UIViewController {
-  private let configuration: UIContentUnavailableConfiguration
+  private let configuration: LegacyEmptyConfiguration
 
   /// This link no longer works.
   init() {
-    var gone = UIContentUnavailableConfiguration.empty()
+    var gone = LegacyEmptyConfiguration.empty()
     gone.image = Lucide.link2Off.image(size: 40)
     gone.text = String(localized: "bots.share.receive.stopped", defaultValue: "This link no longer works")
     gone.secondaryText = String(localized: "bots.share.receive.stoppedDetail", defaultValue: "Ask whoever shared it for a new one.")
@@ -167,12 +167,12 @@ final class BotShareNoticeViewController: UIViewController {
 
   /// You already have this bot.
   init(have bot: Bot, session: HostSession, open: @escaping () -> Void, again: @escaping () -> Void) {
-    var have = UIContentUnavailableConfiguration.empty()
+    var have = LegacyEmptyConfiguration.empty()
     have.image = BotAvatarView.picture(of: bot, size: 56, session: session)
     have.text = String(localized: "bots.share.receive.have", defaultValue: "You already have this bot")
     let date = BotShareText.date(bot.createdAt.map { Date(timeIntervalSince1970: $0 / 1000) })
     have.secondaryText = String(localized: "bots.share.receive.haveDetail", defaultValue: "\(bot.name) · made \(date)")
-    have.button = .prominentGlass()
+    have.button = .filled()
     have.button.title = String(localized: "bots.share.receive.open", defaultValue: "Open")
     have.buttonProperties.primaryAction = UIAction { _ in open() }
     have.secondaryButton = .plain()
@@ -188,6 +188,6 @@ final class BotShareNoticeViewController: UIViewController {
     super.viewDidLoad()
     view.backgroundColor = Palette.bgBase
     navigationItem.largeTitleDisplayMode = .never
-    contentUnavailableConfiguration = configuration
+    legacyEmptyConfiguration = configuration
   }
 }

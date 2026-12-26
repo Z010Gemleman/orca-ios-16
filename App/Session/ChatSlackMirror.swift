@@ -4,7 +4,7 @@ import UIKit
 /// Where a bot chat from Slack also posts, as a capsule over the composer that opens its sheet.
 final class ChatSlackMirrorBar: UIView {
   var onOpen: (() -> Void)?
-  private let button = UIButton(configuration: .glass())
+  private let button = UIButton(configuration: .tinted())
   private var shown: (mirror: SlackMirror, bot: String)?
 
   init() {
@@ -243,8 +243,8 @@ final class ChatSlackMirrorSheet: SettingsPageViewController {
     }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     // The transcript moves while the agent writes; a rebuild then would close an open menu.
     if model.slackMirror != shown || shown == nil { rebuild() }
   }

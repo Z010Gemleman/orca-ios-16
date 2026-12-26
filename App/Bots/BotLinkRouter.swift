@@ -320,9 +320,9 @@ private final class BotLinkWaitViewController: UIViewController, UIAdaptivePrese
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    var content = UIContentUnavailableConfiguration.loading()
+    var content = LegacyEmptyConfiguration.loading()
     content.text = String(localized: "bots.section.loadingShort", defaultValue: "Loading…")
-    contentUnavailableConfiguration = content
+    legacyEmptyConfiguration = content
   }
 
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) { onCancel() }

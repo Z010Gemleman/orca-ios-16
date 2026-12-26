@@ -3,7 +3,7 @@ import UIKit
 
 /// One desktop's workspaces (host-screen/HostScreen.tsx): Bots, then each project's workspaces.
 /// System chrome: large title with a connection subtitle, ⋯ menu, and a bottom toolbar with filter, search and +.
-final class HostViewController: UIViewController, OpenRowList {
+final class HostViewController: TrackedController, OpenRowList {
   private enum Section: Hashable {
     case notice
     case bots
@@ -75,14 +75,14 @@ final class HostViewController: UIViewController, OpenRowList {
     search.searchResultsUpdater = self
     search.obscuresBackgroundDuringPresentation = false
     navigationItem.searchController = search
-    navigationItem.preferredSearchBarPlacement = .integrated
+    navigationItem.preferredSearchBarPlacement = .stacked
     navigationItem.searchBarPlacementAllowsToolbarIntegration = true
     filter = UIBarButtonItem(
       image: Lucide.slidersHorizontal.image(size: 20, strokeWidth: 2),
       primaryAction: UIAction { [weak self] _ in self?.showOptions() })
     filter.accessibilityLabel = String(localized: "hostScreen.hostBottomBar.workspaceOptions", defaultValue: "Workspace options")
     create = UIBarButtonItem(
-      image: Lucide.plus.image(size: 20, strokeWidth: 2.2), style: .prominent, target: nil, action: nil)
+      image: Lucide.plus.image(size: 20, strokeWidth: 2.2), style: .done, target: nil, action: nil)
     create.primaryAction = UIAction(image: Lucide.plus.image(size: 20, strokeWidth: 2.2)) { [weak self] _ in
       self?.newWorkspace()
     }
@@ -102,7 +102,7 @@ final class HostViewController: UIViewController, OpenRowList {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     navigationController?.setToolbarHidden(false, animated: animated)
-    setNeedsUpdateProperties()
+    requestRender()
     session.readWorkspaceView()
     readSSHLabels()
     // Times move on, and a workspace folds away once it has been quiet for two days.
@@ -138,8 +138,8 @@ final class HostViewController: UIViewController, OpenRowList {
     bots.stop()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     title = session.name
     _ = NameDrafts.shared.words
     let status = HostConnectionPresentation(session)
@@ -382,12 +382,12 @@ final class HostViewController: UIViewController, OpenRowList {
     toolbarItems?.forEach { $0.isEnabled = wall == nil }
     if let wall {
       collection.isHidden = true
-      contentUnavailableConfiguration = wall
+      legacyEmptyConfiguration = wall
       return
     }
     if let notice = HostServers.notice(session) {
       collection.isHidden = false
-      contentUnavailableConfiguration = notice
+      legacyEmptyConfiguration = notice
       return
     }
     let state = WorkspaceListState.select(
@@ -396,8 +396,8 @@ final class HostViewController: UIViewController, OpenRowList {
     collection.isHidden = state == .authFailed
     func page(
       _ icon: Lucide, _ title: String, _ message: String? = nil, button: String? = nil, action: (() -> Void)? = nil
-    ) -> UIContentUnavailableConfiguration {
-      var page = UIContentUnavailableConfiguration.empty()
+    ) -> LegacyEmptyConfiguration {
+      var page = LegacyEmptyConfiguration.empty()
       page.image = icon.image(size: 32)
       page.imageProperties.tintColor = Palette.textMuted
       page.text = title
@@ -423,25 +423,25 @@ final class HostViewController: UIViewController, OpenRowList {
       refused.secondaryButton = .plain()
       refused.secondaryButton.title = String(localized: "common.retry", defaultValue: "Retry")
       refused.secondaryButtonProperties.primaryAction = UIAction { _ in reconnect() }
-      contentUnavailableConfiguration = refused
+      legacyEmptyConfiguration = refused
     case .loading:
-      var loading = UIContentUnavailableConfiguration.loading()
+      var loading = LegacyEmptyConfiguration.loading()
       loading.text = String(localized: "worktree.hostWorkspaceListStates.loading", defaultValue: "Loading workspaces…")
-      contentUnavailableConfiguration = loading
+      legacyEmptyConfiguration = loading
     case .unreachable:
-      contentUnavailableConfiguration = page(
+      legacyEmptyConfiguration = page(
         .wifiOff, HostConnectionPresentation(session).label,
         String(
           localized: "worktree.hostWorkspaceListStates.checkHost",
           defaultValue: "Check that your computer is awake and Orca is running"),
         button: String(localized: "common.offline.reconnect", defaultValue: "Reconnect"), action: reconnect)
     case .failed(let error):
-      contentUnavailableConfiguration = page(
+      legacyEmptyConfiguration = page(
         .circleAlert, String(localized: "worktree.hostWorkspaceListStates.loadFailed", defaultValue: "Couldn’t load workspaces"),
         error, button: String(localized: "common.retry", defaultValue: "Retry")
       ) { [session] in Task { await session.refresh() } }
     case .empty where !query.isEmpty:
-      var search = UIContentUnavailableConfiguration.search()
+      var search = LegacyEmptyConfiguration.search()
       search.button = .plain()
       if bots.pausedMatches > 0 {
         // Paused bots the desktop hides may still match.
@@ -452,9 +452,9 @@ final class HostViewController: UIViewController, OpenRowList {
         search.button.title = String(localized: "common.noMatch.clearSearch", defaultValue: "Clear search")
         search.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.search.searchBar.text = "" }
       }
-      contentUnavailableConfiguration = search
+      legacyEmptyConfiguration = search
     case .empty where workspaceView.activeFilterCount > 0:
-      contentUnavailableConfiguration = page(
+      legacyEmptyConfiguration = page(
         .folderTree,
         String(localized: "worktree.hostWorkspaceListStates.noFilterMatches", defaultValue: "No workspaces match filters"),
         button: String(localized: "worktree.hostWorkspaceListStates.clearFilters", defaultValue: "Clear filters")
@@ -463,11 +463,11 @@ final class HostViewController: UIViewController, OpenRowList {
         setWorkspaceView(workspaceView.cleared)
       }
     case .empty:
-      contentUnavailableConfiguration = page(
+      legacyEmptyConfiguration = page(
         .folderTree, String(localized: "worktree.hostWorkspaceListStates.empty", defaultValue: "No workspaces"),
         String(localized: "worktree.hostWorkspaceListStates.tapPlusToStart", defaultValue: "Tap + to start one"))
     case nil:
-      if contentUnavailableConfiguration != nil { contentUnavailableConfiguration = nil }
+      if legacyEmptyConfiguration != nil { legacyEmptyConfiguration = nil }
     }
   }
 
@@ -555,14 +555,14 @@ final class HostViewController: UIViewController, OpenRowList {
           : String.localizedStringWithFormat(
             String(localized: "homeWorkspaces.simple.more", defaultValue: "%1$lld more"), self.foldedCounts[section] ?? 0),
         open: open)
-      var background = UIBackgroundConfiguration.listCell()
+      var background = UIBackgroundConfiguration.listGroupedCell()
       background.backgroundColor = Palette.bgBase
       cell.backgroundConfiguration = background
     }
     let serverCell = UICollectionView.CellRegistration<UICollectionViewListCell, String> { [weak self] cell, _, id in
       guard let self, let server = self.session.servers.first(where: { $0.id == id }) else { return }
       cell.contentConfiguration = HostServers.row(server, on: self.session)
-      var background = UIBackgroundConfiguration.listCell()
+      var background = UIBackgroundConfiguration.listGroupedCell()
       background.backgroundColor = Palette.bgBase
       cell.backgroundConfiguration = background
     }
@@ -784,7 +784,7 @@ final class HostViewController: UIViewController, OpenRowList {
   }
 
   /// This app and the desktop no longer understand each other (ProtocolBlockScreen.tsx): what to update, in place of the list.
-  private var protocolWall: UIContentUnavailableConfiguration? {
+  private var protocolWall: LegacyEmptyConfiguration? {
     switch session.compatibility {
     case .compatible:
       return nil
@@ -796,13 +796,13 @@ final class HostViewController: UIViewController, OpenRowList {
           defaultValue: "This phone needs a newer Orca there. On the computer, open Orca and check for updates."),
         from: self, recheck: { [session] in Task { await session.readStatus() } })
     case .appTooOld:
-      var config = UIContentUnavailableConfiguration.empty()
+      var config = LegacyEmptyConfiguration.empty()
       config.image = Lucide.circleArrowUp.image(size: 34, strokeWidth: 1.6)
       config.text = String(localized: "components.protocolBlockScreen.updateMobileTitle", defaultValue: "Update Orca Mobile")
       config.secondaryText = String(
         localized: "components.protocolBlockScreen.mobileTooOldGitHubReleases",
         defaultValue: "This host needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.")
-      var open = UIButton.Configuration.glass()
+      var open = UIButton.Configuration.tinted()
       open.title = String(localized: "components.protocolBlockScreen.openGitHubReleases", defaultValue: "Open GitHub Releases")
       config.button = open
       config.buttonProperties.primaryAction = UIAction { _ in

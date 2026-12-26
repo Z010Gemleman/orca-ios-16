@@ -56,8 +56,8 @@ final class SharedAgentInviteViewController: UIViewController {
     column.translatesAutoresizingMaskIntoConstraints = false
     scroll.addSubview(column)
     let buttons = UIStackView(arrangedSubviews: [
-      button(String(localized: "bots.share.decline", defaultValue: "Decline"), .glass(), accept: false),
-      button(String(localized: "bots.share.accept", defaultValue: "Accept"), .prominentGlass(), accept: true),
+      button(String(localized: "bots.share.decline", defaultValue: "Decline"), .tinted(), accept: false),
+      button(String(localized: "bots.share.accept", defaultValue: "Accept"), .filled(), accept: true),
     ])
     buttons.spacing = Spacing.md
     buttons.distribution = .fillEqually

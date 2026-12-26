@@ -20,7 +20,7 @@ final class BrowserTabViewController: UIViewController, WorkspaceContent, UIGest
   private let spinner = UIActivityIndicatorView(style: .medium)
   private let notice = UIStackView()
   private let noticeText = TextLabel(size: 13, alignment: .center, lines: 0)
-  private let reconnectButton = UIButton(configuration: .glass())
+  private let reconnectButton = UIButton(configuration: .tinted())
   private let failure = UIView()
   private let failureTitle = TextLabel(size: Typography.titleSize, weight: .semibold, lines: 0)
   private let failureText = TextLabel(size: Typography.bodySize, color: Palette.textSecondary, lineHeight: 20, lines: 0)

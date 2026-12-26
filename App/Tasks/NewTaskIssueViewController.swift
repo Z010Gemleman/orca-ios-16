@@ -63,7 +63,7 @@ final class NewTaskIssueViewController: UITableViewController {
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     let submit = UIBarButtonItem(
-      title: String(localized: "tasks.tasksCreateDrawers.create", defaultValue: "Create"), style: .prominent,
+      title: String(localized: "tasks.tasksCreateDrawers.create", defaultValue: "Create"), style: .done,
       target: nil, action: nil)
     submit.primaryAction = UIAction(
       title: String(localized: "tasks.tasksCreateDrawers.create", defaultValue: "Create")

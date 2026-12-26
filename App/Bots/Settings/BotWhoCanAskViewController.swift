@@ -226,7 +226,7 @@ final class BotPeoplePickerViewController: UITableViewController, UISearchResult
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "bots.whoCanAsk.add", defaultValue: "Add"), style: .prominent, target: self, action: #selector(add))
+      title: String(localized: "bots.whoCanAsk.add", defaultValue: "Add"), style: .done, target: self, action: #selector(add))
     let search = UISearchController(searchResultsController: nil)
     search.searchResultsUpdater = self
     search.obscuresBackgroundDuringPresentation = false
@@ -297,7 +297,7 @@ final class BotPeoplePickerViewController: UITableViewController, UISearchResult
     navigationItem.rightBarButtonItem?.isEnabled = !picked.isEmpty
     tableView.reloadData()
 
-    var config: UIContentUnavailableConfiguration?
+    var config: LegacyEmptyConfiguration?
     func say(_ note: BotAskPlace.Note) {
       config = .empty()
       config?.text = note.title
@@ -312,7 +312,7 @@ final class BotPeoplePickerViewController: UITableViewController, UISearchResult
         config?.text = String(localized: "bots.whoCanAsk.searching", defaultValue: "Searching…")
       case .failed(let message):
         say(BotAskPlace.Note(title: message, detail: ""))
-        var retry = UIButton.Configuration.glass()
+        var retry = UIButton.Configuration.tinted()
         retry.title = String(localized: "bots.whoCanAsk.retry", defaultValue: "Try again")
         config?.button = retry
         config?.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.read() }
@@ -328,7 +328,7 @@ final class BotPeoplePickerViewController: UITableViewController, UISearchResult
       }
     }
     // Picks stay on screen over an empty search.
-    contentUnavailableConfiguration = groups.isEmpty ? config : nil
+    legacyEmptyConfiguration = groups.isEmpty ? config : nil
   }
 
   override func numberOfSections(in tableView: UITableView) -> Int { groups.count }

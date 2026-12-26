@@ -179,7 +179,7 @@ final class ChatImageThumb: UIControl {
         if self.isBroken { self.read(again: true) } else { self.onOpen?() }
       }, for: .touchUpInside)
     NotificationCenter.default.addObserver(self, selector: #selector(cameBack), name: ChatImageLoader.retried, object: nil)
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ChatImageThumb, _) in
+    watchAppearance { (view: ChatImageThumb, _) in
       view.layer.borderColor = Palette.borderSubtle.resolvedColor(with: view.traitCollection).cgColor
     }
   }

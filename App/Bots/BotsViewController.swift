@@ -82,7 +82,7 @@ enum BotDirectory {
 
 /// The Bots tab (home/tabs/MobileHomeBotsTab.tsx): the bots that need the owner first, then every bot, room and
 /// desktop folder, newest activity first.
-final class BotsViewController: UIViewController, UICollectionViewDelegate, UISearchResultsUpdating, OpenRowList {
+final class BotsViewController: TrackedController, UICollectionViewDelegate, UISearchResultsUpdating, OpenRowList {
   private enum Section: Hashable { case requests, needsYou, all, notes }
 
   private struct FolderKey: Hashable {
@@ -194,7 +194,7 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
     search.searchResultsUpdater = self
     search.obscuresBackgroundDuringPresentation = false
     search.searchBar.placeholder = String(localized: "home.bots.search", defaultValue: "Search bots")
-    navigationItem.preferredSearchBarPlacement = .integratedButton
+    navigationItem.preferredSearchBarPlacement = .stacked
     collection.backgroundColor = Palette.bgBase
     collection.delegate = self
     collection.keyboardDismissMode = .onDrag
@@ -206,10 +206,10 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     for session in sessions { session.watchChatStatuses() }
-    setNeedsUpdateProperties()
+    requestRender()
     // Ages, stale asks and limits move without an event.
     clock = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-      MainActor.assumeIsolated { self?.setNeedsUpdateProperties() }
+      MainActor.assumeIsolated { self?.requestRender() }
     }
   }
 
@@ -323,8 +323,8 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
 
   // MARK: Rows
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let sessions = sessions
     let now = Date().timeIntervalSince1970 * 1000
     bots = [:]
@@ -422,8 +422,8 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
     if navigationItem.searchController == nil, !entries.isEmpty { navigationItem.searchController = search }
     if entries.isEmpty, needle.isEmpty { navigationItem.searchController = nil }
     updateAdd()
-    contentUnavailableConfiguration =
-      entries.isEmpty && requests.isEmpty ? emptyState(sessions) : snapshot.numberOfItems == 0 ? UIContentUnavailableConfiguration.search() : nil
+    legacyEmptyConfiguration =
+      entries.isEmpty && requests.isEmpty ? emptyState(sessions) : snapshot.numberOfItems == 0 ? LegacyEmptyConfiguration.search() : nil
   }
 
   private static func memberKey(_ key: RowKey) -> String {
@@ -528,13 +528,13 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
 
   // MARK: Empty states
 
-  private func emptyState(_ sessions: [HostSession]) -> UIContentUnavailableConfiguration {
-    var config = UIContentUnavailableConfiguration.empty()
+  private func emptyState(_ sessions: [HostSession]) -> LegacyEmptyConfiguration {
+    var config = LegacyEmptyConfiguration.empty()
     config.textProperties.font = .systemFont(ofSize: 17, weight: .semibold)
     config.secondaryTextProperties.color = Palette.textSecondary
     config.imageProperties.tintColor = Palette.textMuted
     func button(_ title: String, _ action: @escaping () -> Void) {
-      var button = UIButton.Configuration.prominentGlass()
+      var button = UIButton.Configuration.filled()
       button.title = title
       button.baseBackgroundColor = Palette.createActionFill
       config.button = button
@@ -560,7 +560,7 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
       return config
     }
     if connected.contains(where: { $0.botsAvailability == .loading }) {
-      var loading = UIContentUnavailableConfiguration.loading()
+      var loading = LegacyEmptyConfiguration.loading()
       loading.text = String(localized: "home.bots.loading", defaultValue: "Loading bots…")
       return loading
     }
@@ -624,11 +624,11 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
   private func answer(_ request: SharedAgentRequest, on hostId: UUID, accept: Bool) {
     let key = RowKey.request(hostId: hostId, shareId: request.id)
     guard answering.insert(key).inserted else { return }
-    setNeedsUpdateProperties()
+    requestRender()
     Task {
       let done = await model.sharedAgents.answer(request, on: hostId, accept: accept)
       answering.remove(key)
-      setNeedsUpdateProperties()
+      requestRender()
       guard !done else { return }
       Toast.shared.show(
         String(localized: "bots.share.requestFailed", defaultValue: "Couldn’t answer the request. Try again."), kind: .error)
@@ -637,11 +637,11 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
 
   private func retry(_ hostId: UUID) {
     guard let session = model.session(for: hostId), retrying.insert(hostId).inserted else { return }
-    setNeedsUpdateProperties()
+    requestRender()
     Task {
       await session.refresh()
       retrying.remove(hostId)
-      setNeedsUpdateProperties()
+      requestRender()
     }
   }
 
@@ -661,7 +661,7 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
     let text = searchController.searchBar.text ?? ""
     guard text != query else { return }
     query = text
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
@@ -695,7 +695,7 @@ final class BotsViewController: UIViewController, UICollectionViewDelegate, UISe
       guard let folder = folders[id]?.folder else { return }
       folds["\(id.hostId)/\(id.folderId)"] = !isFolded(id, folder)
       UserDefaults.standard.set(folds, forKey: "orca.bots.folderFolds")
-      setNeedsUpdateProperties()
+      requestRender()
     case .shared:
       // It opens while its owner's computer is away: its page says so.
       guard let agent = shared[key] else { return }

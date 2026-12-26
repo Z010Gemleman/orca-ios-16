@@ -23,7 +23,7 @@ final class ChatDockView: UIView {
   }
   var onCancelSwitch: (() -> Void)?
 
-  private let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+  private let glass = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
   /// The segments scroll sideways when they outgrow the screen; the glass is as wide as they are otherwise.
   private let scroll = UIScrollView()
   private let row = UIStackView()
@@ -47,7 +47,7 @@ final class ChatDockView: UIView {
   init() {
     super.init(frame: .zero)
     translatesAutoresizingMaskIntoConstraints = false
-    glass.cornerConfiguration = .capsule()
+    glass.compatRadius(20)
     glass.translatesAutoresizingMaskIntoConstraints = false
     addSubview(glass)
     row.spacing = 2

@@ -38,7 +38,7 @@ final class BotAddToolViewController: SettingsActionPageController {
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "bots.tools.addButton", defaultValue: "Add"), style: .prominent, target: self, action: #selector(add as () -> Void))
+      title: String(localized: "bots.tools.addButton", defaultValue: "Add"), style: .done, target: self, action: #selector(add as () -> Void))
     field.onChange = { [weak self] _ in
       self?.error = nil
       self?.update()
@@ -52,8 +52,8 @@ final class BotAddToolViewController: SettingsActionPageController {
     field.field.becomeFirstResponder()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = route.online
     update()
   }
@@ -153,7 +153,7 @@ final class BotEditToolViewController: BotSettingsPageController {
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "bots.tools.save", defaultValue: "Save"), style: .prominent, target: self, action: #selector(saveDraft))
+      title: String(localized: "bots.tools.save", defaultValue: "Save"), style: .done, target: self, action: #selector(saveDraft))
   }
 
   private func read() {

@@ -4,7 +4,7 @@ import UIKit
 /// A bot's Items (items/MobileBotItemsTab.tsx): what needs the owner first, asks from its chats and workers among
 /// it, then what it has taken on by status, its automations and what it suggests. Needs you, In progress and Waiting
 /// start open and the rest folded; a group shows five rows, then Show N more.
-final class BotItemsViewController: UITableViewController {
+final class BotItemsViewController: TrackedTableController {
   /// Called with an item's chat id when its Chat row is tapped, so the caller can open that chat.
   var onOpenChat: ((String) -> Void)?
   /// Called with words to put in the Home Chat's composer, unsent.
@@ -124,8 +124,8 @@ final class BotItemsViewController: UITableViewController {
     BotNeedsYouAnswers.shared.flush()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     rebuild()
   }
 
@@ -225,10 +225,10 @@ final class BotItemsViewController: UITableViewController {
   }
 
   private func showState() {
-    var config: UIContentUnavailableConfiguration?
+    var config: LegacyEmptyConfiguration?
     let needsRoom = sections.contains { if case .group = $0.section { true } else { false } }
     if model.listing == nil {
-      guard !needsRoom else { return contentUnavailableConfiguration = nil }
+      guard !needsRoom else { return legacyEmptyConfiguration = nil }
       if !online {
         config = .empty()
         config?.image = Lucide.wifiOff.image(size: 34, strokeWidth: 1.6)
@@ -257,7 +257,7 @@ final class BotItemsViewController: UITableViewController {
       }
     }
     config?.imageProperties.tintColor = Palette.textMuted
-    contentUnavailableConfiguration = config
+    legacyEmptyConfiguration = config
     showEmpty(model.listing != nil && model.all.isEmpty && !needsYouOnly)
   }
 
@@ -267,7 +267,7 @@ final class BotItemsViewController: UITableViewController {
       if tableView.tableHeaderView != nil { tableView.tableHeaderView = nil }
       return
     }
-    var config = UIContentUnavailableConfiguration.empty()
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.inbox.image(size: 34, strokeWidth: 1.6)
     config.imageProperties.tintColor = Palette.textMuted
     config.text = String(localized: "bots.items.empty.title", defaultValue: "No items yet")
@@ -277,7 +277,7 @@ final class BotItemsViewController: UITableViewController {
       config.button = Self.button(String(localized: "bots.items.empty.openHome", defaultValue: "Open Home Chat"))
       config.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.onOpenHome?() }
     }
-    let view = (tableView.tableHeaderView as? UIContentUnavailableView) ?? UIContentUnavailableView(configuration: config)
+    let view = (tableView.tableHeaderView as? LegacyEmptyView) ?? LegacyEmptyView(configuration: config)
     view.configuration = config
     let height = view.systemLayoutSizeFitting(
       CGSize(width: tableView.bounds.width, height: 0), withHorizontalFittingPriority: .required,
@@ -290,7 +290,7 @@ final class BotItemsViewController: UITableViewController {
   }
 
   private static func button(_ title: String) -> UIButton.Configuration {
-    var button = UIButton.Configuration.glass()
+    var button = UIButton.Configuration.tinted()
     button.title = title
     return button
   }
@@ -303,7 +303,6 @@ final class BotItemsViewController: UITableViewController {
       let count = UIBarButtonItem(
         customView: TextLabel(
           String(localized: "bots.items.selected", defaultValue: "\(selected.count) selected"), size: 15, color: Palette.textSecondary))
-      count.hidesSharedBackground = true
       let items = model.all.filter { selected.contains($0.uid) }
       let move = UIBarButtonItem(
         title: String(localized: "bots.items.pill.moveTo", defaultValue: "Move to"),

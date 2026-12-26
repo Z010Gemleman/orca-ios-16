@@ -16,7 +16,7 @@ final class AutomationsViewController: SettingsActionPageController {
     super.viewDidLoad()
     title = HomeTab.automations.title
     navigationItem.largeTitleDisplayMode = .inline
-    let add = UIBarButtonItem(image: Lucide.plus.image(size: 20, strokeWidth: 2.2), style: .prominent, target: nil, action: nil)
+    let add = UIBarButtonItem(image: Lucide.plus.image(size: 20, strokeWidth: 2.2), style: .done, target: nil, action: nil)
     add.primaryAction = UIAction(image: Lucide.plus.image(size: 20, strokeWidth: 2.2)) { [weak self] _ in self?.open(startsInEditor: true) }
     add.tintColor = Palette.createActionFill
     add.accessibilityLabel = String(localized: "home.automationsTab.newAutomation", defaultValue: "New automation")
@@ -30,7 +30,7 @@ final class AutomationsViewController: SettingsActionPageController {
       host.button.trailingAnchor.constraint(lessThanOrEqualTo: header.trailingAnchor, constant: -Spacing.lg),
       host.button.centerYAnchor.constraint(equalTo: header.centerYAnchor),
     ])
-    host.onPick = { [weak self] in self?.setNeedsUpdateProperties() }
+    host.onPick = { [weak self] in self?.requestRender() }
     tableView.tableHeaderView = header
     refreshControl = UIRefreshControl(
       frame: .zero,
@@ -49,8 +49,8 @@ final class AutomationsViewController: SettingsActionPageController {
     appeared = true
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let session = host.session()
     host.button.isHidden = session == nil
     navigationItem.rightBarButtonItem?.isEnabled = session != nil
@@ -73,7 +73,7 @@ final class AutomationsViewController: SettingsActionPageController {
   private func show(_ title: String, _ message: String) {
     decor = [:]
     sections = []
-    contentUnavailableConfiguration = AutomationPageController.empty(.calendarClock, title, message)
+    legacyEmptyConfiguration = AutomationPageController.empty(.calendarClock, title, message)
   }
 
   private func draw(_ session: HostSession) {
@@ -85,7 +85,7 @@ final class AutomationsViewController: SettingsActionPageController {
         guard AutomationPresentation.isOutdated(failure) else { return show(emptyTitle, AutomationPresentation.failure(failure)) }
         decor = [:]
         sections = []
-        contentUnavailableConfiguration = HostUpdateNotice.screen(
+        legacyEmptyConfiguration = HostUpdateNotice.screen(
           session, feature: String(localized: "home.automationsTab.needsNewerOrca", defaultValue: "Automations need a newer version."),
           from: self, recheck: { [weak model] in model?.load() })
         return
@@ -97,7 +97,7 @@ final class AutomationsViewController: SettingsActionPageController {
       }
       decor = [:]
       sections = []
-      contentUnavailableConfiguration = AutomationPageController.loading(
+      legacyEmptyConfiguration = AutomationPageController.loading(
         String(localized: "home.automationsTab.loading", defaultValue: "Loading automations…"))
       return
     }
@@ -106,7 +106,7 @@ final class AutomationsViewController: SettingsActionPageController {
         String(localized: "automations.mobile.noAutomations", defaultValue: "No automations yet"),
         String(localized: "automations.mobile.noAutomationsHint", defaultValue: "Schedule an agent to work on this computer."))
     }
-    contentUnavailableConfiguration = nil
+    legacyEmptyConfiguration = nil
     decor = [:]
     var next: [Section] = []
     if !model.connected {
@@ -132,7 +132,7 @@ final class AutomationsViewController: SettingsActionPageController {
   private func toggle(_ automation: Automation, _ on: Bool) {
     guard let model = page?.model else { return }
     // One change at a time; the switch goes back to what the computer has.
-    guard !model.busy else { return setNeedsUpdateProperties() }
+    guard !model.busy else { return requestRender() }
     model.toggle(automation, enabled: on) { [weak self] error in
       self?.showAlert(
         title: String(localized: "home.automationsTab.toggleFailed", defaultValue: "Couldn’t update \(automation.name)"),

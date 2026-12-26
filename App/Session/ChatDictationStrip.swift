@@ -12,7 +12,7 @@ final class ChatDictationStrip: UIView {
   private let place = UIImageView()
   private let spinner = UIActivityIndicatorView(style: .medium)
   private let stop = UIButton(configuration: .plain())
-  private let retry = UIButton(configuration: .glass())
+  private let retry = UIButton(configuration: .tinted())
   private var clock: Timer?
 
   init() {

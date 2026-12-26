@@ -26,12 +26,12 @@ enum HostUpdateNotice {
 
   static func screen(
     _ session: HostSession, feature: String, from controller: UIViewController, recheck: (() -> Void)? = nil
-  ) -> UIContentUnavailableConfiguration {
-    var config = UIContentUnavailableConfiguration.empty()
+  ) -> LegacyEmptyConfiguration {
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.circleArrowUp.image(size: 34, strokeWidth: 1.6)
     config.text = title(session)
     config.secondaryText = feature
-    var update = UIButton.Configuration.glass()
+    var update = UIButton.Configuration.tinted()
     update.title = actionTitle(session)
     config.button = update
     config.buttonProperties.primaryAction = UIAction { [weak controller] _ in open(session, from: controller) }
@@ -363,7 +363,7 @@ final class HostUpdatesSection {
         detail.action = { [weak self] in
           guard let self else { return }
           openReasons.formSymmetricDifference([server.host.id])
-          controller?.setNeedsUpdateProperties()
+          controller?.requestRender()
         }
       }
     case nil where !update.isDue:
@@ -526,12 +526,12 @@ final class HostUpdatesSection {
   private func copy(_ command: String) {
     UIPasteboard.general.string = command
     copied = command
-    controller?.setNeedsUpdateProperties()
+    controller?.requestRender()
     Task { [weak self] in
       try? await Task.sleep(for: .seconds(2))
       guard let self, copied == command else { return }
       copied = nil
-      controller?.setNeedsUpdateProperties()
+      controller?.requestRender()
     }
   }
 

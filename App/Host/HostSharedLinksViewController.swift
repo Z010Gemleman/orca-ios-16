@@ -53,8 +53,8 @@ final class HostSharedLinksViewController: SettingsActionPageController {
     if isMovingFromParent { onLeave?() } else { left = true }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     // Offline, the links stay listed but their actions wait for the desktop.
     _ = session.connectionState
     rebuild()

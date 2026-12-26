@@ -353,7 +353,7 @@ final class AnswerDetails: UIView, AnswerBlock {
     chevron.translatesAutoresizingMaskIntoConstraints = true
     chevron.isUserInteractionEnabled = false
     [header, chevron, body].forEach(addSubview)
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: AnswerDetails, _) in
+    watchAppearance { (view: AnswerDetails, _) in
       view.layer.borderColor = Palette.borderSubtle.resolvedColor(with: view.traitCollection).cgColor
     }
   }
@@ -407,7 +407,7 @@ class AnswerFrame: UIView {
     expand.configuration?.baseBackgroundColor = Palette.bgPanel
     expand.accessibilityLabel = expandLabel
     addSubview(expand)
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: AnswerFrame, _) in
+    watchAppearance { (view: AnswerFrame, _) in
       view.layer.borderColor = Palette.borderSubtle.resolvedColor(with: view.traitCollection).cgColor
     }
   }
@@ -767,7 +767,7 @@ private final class RemoteImageChip: UIView {
       row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
       row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
     ])
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: RemoteImageChip, _) in
+    watchAppearance { (view: RemoteImageChip, _) in
       view.layer.borderColor = Palette.borderSubtle.resolvedColor(with: view.traitCollection).cgColor
     }
   }

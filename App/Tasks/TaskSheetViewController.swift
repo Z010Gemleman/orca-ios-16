@@ -80,7 +80,7 @@ final class TaskSheetViewController: UITableViewController, UISearchResultsUpdat
   override func viewDidLoad() {
     super.viewDidLoad()
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "tasks.filterSheet.done", defaultValue: "Done"), style: .prominent, target: nil, action: nil)
+      title: String(localized: "tasks.filterSheet.done", defaultValue: "Done"), style: .done, target: nil, action: nil)
     navigationItem.rightBarButtonItem?.primaryAction = UIAction(
       title: String(localized: "tasks.filterSheet.done", defaultValue: "Done")
     ) { [weak self] _ in self?.dismiss(animated: true) }

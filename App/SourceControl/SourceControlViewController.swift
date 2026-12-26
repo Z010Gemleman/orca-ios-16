@@ -7,7 +7,7 @@ import UIKit
 /// and Staged. Pull request holds the branch's PR, its gates toward merge and its description. At the foot sits
 /// the one next step: the commit box, push or pull, Create PR, Fix or Resolve with an agent, or Merge. The ⋯
 /// menu holds the rarer git actions, then Refresh, then Force Push; on the PR segment, the PR's own actions.
-final class SourceControlViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UITextViewDelegate, CreaseLister {
+final class SourceControlViewController: TrackedController, UITableViewDataSource, UITableViewDelegate, UITextViewDelegate, CreaseLister {
   private enum Tab: Int { case changes, pr }
 
   private struct FileSection {
@@ -236,7 +236,6 @@ final class SourceControlViewController: UIViewController, UITableViewDataSource
       // The bar rides the keyboard for its commit box.
       bar.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
     ])
-    view.keyboardLayoutGuide.usesBottomSafeArea = false
     showCheckouts()
     bar.messageView.delegate = self
     prController.onOpenAgent = { [weak self] place in
@@ -275,8 +274,8 @@ final class SourceControlViewController: UIViewController, UITableViewDataSource
     if commitsPage == nil { eventsTask?.cancel() }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     // Reading it here follows it: rows kept through a drop would otherwise look like they can be acted on.
     let connected = session.connectionState == .connected
     if connected, status == nil || showsKept, loadError != nil { reload() }
@@ -582,7 +581,7 @@ final class SourceControlViewController: UIViewController, UITableViewDataSource
       return
     }
     stateView.isHidden = false
-    var config: UIContentUnavailableConfiguration
+    var config: LegacyEmptyConfiguration
     if loadError != nil, session.connectionState != .connected {
       config = .loading()
       config.text = String(localized: "common.waitingForHost", defaultValue: "Waiting for host…")
@@ -607,7 +606,7 @@ final class SourceControlViewController: UIViewController, UITableViewDataSource
       config = .loading()
       config.text = String(localized: "sourceControl.panel.loading", defaultValue: "Loading changes…")
     }
-    let content = UIContentUnavailableView(configuration: config)
+    let content = LegacyEmptyView(configuration: config)
     content.translatesAutoresizingMaskIntoConstraints = false
     stateView.addSubview(content)
     content.pin(to: stateView)

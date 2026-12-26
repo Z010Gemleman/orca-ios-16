@@ -88,8 +88,8 @@ enum BotUndoToast {
   static func show(_ text: String, undo: @escaping () -> Void) {
     hide()
     guard let window = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
-    let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
-    glass.cornerConfiguration = .capsule()
+    let glass = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+    glass.compatRadius(20)
     let label = TextLabel(text, size: 15, color: Palette.textPrimary, lines: 2)
     // On one line wherever the screen is wide enough.
     label.preferredMaxLayoutWidth = window.safeAreaLayoutGuide.layoutFrame.width - 140

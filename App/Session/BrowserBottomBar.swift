@@ -25,9 +25,9 @@ final class BrowserBottomBar: UIStackView, UITextFieldDelegate {
 
   private(set) var isEditing = false
   private var state = State()
-  private let back = UIButton(configuration: .glass())
-  private let more = UIButton(configuration: .glass())
-  private let cancel = UIButton(configuration: .glass())
+  private let back = UIButton(configuration: .tinted())
+  private let more = UIButton(configuration: .tinted())
+  private let cancel = UIButton(configuration: .tinted())
   private let type = UIButton(configuration: .plain())
   private let reload = UIButton(configuration: .plain())
   private let site = UIButton(configuration: .plain())
@@ -44,8 +44,8 @@ final class BrowserBottomBar: UIStackView, UITextFieldDelegate {
     more.menu = UIMenu(children: [UIDeferredMenuElement.uncached { [weak self] done in done(self?.menu?() ?? []) }])
     round(cancel, .x, String(localized: "common.cancel", defaultValue: "Cancel")) { [weak self] in self?.field.resignFirstResponder() }
 
-    let pill = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
-    pill.cornerConfiguration = .capsule()
+    let pill = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+    pill.compatRadius(20)
     pill.clipsToBounds = true
     bare(type, .keyboard, String(localized: "browser.bottomBar.typeOnPage", defaultValue: "Type on page")) { [weak self] in
       self?.onType?()

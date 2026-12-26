@@ -37,8 +37,8 @@ final class AutomationRunViewController: AutomationPageController, DetailPage {
     navigationItem.rightBarButtonItem = more
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     history.follow()
   }
 
@@ -62,7 +62,7 @@ final class AutomationRunViewController: AutomationPageController, DetailPage {
         fullFailed = true
       }
       fullReading = false
-      setNeedsUpdateProperties()
+      requestRender()
     }
   }
 
@@ -134,7 +134,7 @@ final class AutomationRunViewController: AutomationPageController, DetailPage {
     }
     let title = String(localized: "automations.mobile.openAgent", defaultValue: "Open agent")
     let open = UIBarButtonItem(title: title, primaryAction: UIAction(title: title) { [weak self] _ in self?.open(run) })
-    open.style = .prominent
+    open.style = .done
     bar = [.flexibleSpace(), open, .flexibleSpace()]
   }
 

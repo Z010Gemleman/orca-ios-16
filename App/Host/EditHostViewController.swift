@@ -66,8 +66,8 @@ final class EditHostViewController: SettingsPageViewController {
     rebuild()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     updates.read()
     rebuild()
   }
@@ -75,7 +75,7 @@ final class EditHostViewController: SettingsPageViewController {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     updates.invalidate()
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   private var endpointEdit: HostEndpoint.Edit {

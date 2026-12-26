@@ -34,7 +34,7 @@ final class HostFolderPickerViewController: UITableViewController {
     navigationItem.subtitle = String(format: String(localized: "bots.import.onHost", defaultValue: "On %@"), session.name)
     navigationItem.largeTitleDisplayMode = .never
     let select = UIBarButtonItem(
-      title: String(localized: "bots.import.selectFolder", defaultValue: "Select folder"), style: .prominent,
+      title: String(localized: "bots.import.selectFolder", defaultValue: "Select folder"), style: .done,
       target: nil, action: nil)
     select.primaryAction = UIAction(title: select.title ?? "") { [weak self] _ in self?.selectCurrent() }
     select.isEnabled = false

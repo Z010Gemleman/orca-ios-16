@@ -86,7 +86,7 @@ private final class BotItemTitleView: RowContentView, UIContentView {
 final class BotItemAskStrip: UIView {
   var onOpen: (() -> Void)?
   var onHide: (() -> Void)?
-  private let surface = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+  private let surface = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
   private let words = TextLabel(size: 14, lines: 2)
   private let open = UIControl()
   private let chevron = LucideView(.chevronUp, size: 16, color: Palette.textMuted)
@@ -94,7 +94,7 @@ final class BotItemAskStrip: UIView {
 
   init() {
     super.init(frame: .zero)
-    surface.cornerConfiguration = .corners(radius: .fixed(18))
+    surface.compatRadius(18)
     let dot = UIView()
     dot.backgroundColor = Palette.agentQuestion
     dot.layer.cornerRadius = 4

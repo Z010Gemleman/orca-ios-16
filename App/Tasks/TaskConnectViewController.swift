@@ -42,7 +42,7 @@ final class TaskConnectViewController: UITableViewController, UITextFieldDelegat
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "tasks.tasksCreateDrawers.connect", defaultValue: "Connect"), style: .prominent, target: nil, action: nil)
+      title: String(localized: "tasks.tasksCreateDrawers.connect", defaultValue: "Connect"), style: .done, target: nil, action: nil)
     navigationItem.rightBarButtonItem?.primaryAction = UIAction(
       title: String(localized: "tasks.tasksCreateDrawers.connect", defaultValue: "Connect")
     ) { [weak self] _ in self?.submit() }

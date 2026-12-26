@@ -1,4 +1,4 @@
-import Perception
+import Combine
 import OrcaCore
 import SwiftUI
 import UIKit
@@ -103,12 +103,12 @@ enum QuickCommands {
   }
 }
 
-@MainActor @Perceptible
-final class QuickCommandsModel {
-  @PerceptionIgnored let store: QuickCommandStore
-  private(set) var list: QuickCommandList?
-  private(set) var isLoading = false
-  private(set) var error: String?
+@MainActor
+final class QuickCommandsModel: ObservableObject {
+  let store: QuickCommandStore
+  @Published private(set) var list: QuickCommandList?
+  @Published private(set) var isLoading = false
+  @Published private(set) var error: String?
 
   init(api: HostAPI) {
     store = QuickCommandStore(api: api)
@@ -130,7 +130,7 @@ final class QuickCommandsModel {
 }
 
 private struct QuickCommandsView: View {
-  @State var model: QuickCommandsModel
+  @ObservedObject var model: QuickCommandsModel
   let launcher: QuickCommandLauncher
   /// Whether a tap runs in the terminal on screen; otherwise it opens a new tab.
   let runsHere: Bool
@@ -184,7 +184,7 @@ private struct QuickCommandsView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(role: .close) { dismiss() }
+          Button { dismiss() } label: { Image(systemName: "xmark") }
         }
       }
       .alert(
@@ -336,7 +336,7 @@ private struct SearchWhenUseful: ViewModifier {
 }
 
 private struct QuickCommandEditor: View {
-  let model: QuickCommandsModel
+  @ObservedObject var model: QuickCommandsModel
   let repo: Repo?
   let capabilities: Set<String>
   /// A save that failed may still have arrived, so every try keeps the same id.
@@ -407,7 +407,7 @@ private struct QuickCommandEditor: View {
           TextField(String(localized: "session.quickCommandEditorForm.labelPlaceholder", defaultValue: "Start dev server"), text: $label)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .onChange(of: label) { _, next in
+            .onChange(of: label) { next in
               if next.count > QuickCommand.labelLimit { label = String(next.prefix(QuickCommand.labelLimit)) }
             }
         }
@@ -510,7 +510,7 @@ private struct QuickCommandEditor: View {
           .lineLimit(3...10)
           .textInputAutocapitalization(.never)
           .autocorrectionDisabled()
-          .onChange(of: command) { _, next in
+          .onChange(of: command) { next in
             if next.count > QuickCommand.commandLimit { command = String(next.prefix(QuickCommand.commandLimit)) }
           }
       }

@@ -22,7 +22,7 @@ final class DocumentBar: UIVisualEffectView {
   private var content: Content?
 
   init() {
-    super.init(effect: UIGlassEffect(style: .regular))
+    super.init(effect: UIBlurEffect(style: .systemMaterial))
     cornerConfiguration = .corners(radius: 26)
     quiet.configuration?.baseForegroundColor = Palette.textPrimary
     primary.configuration?.baseBackgroundColor = Palette.textPrimary

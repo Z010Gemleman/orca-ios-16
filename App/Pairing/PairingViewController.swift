@@ -28,7 +28,7 @@ final class PairingViewController: UIViewController {
   private let titleLabel = TextLabel(size: 20, weight: .semibold, lineHeight: 26, alignment: .center, lines: 0)
   private let messageLabel = TextLabel(size: 16, color: Palette.textSecondary, lineHeight: 22, alignment: .center, lines: 0)
   private let primary = UIButton(configuration: .orcaProminent())
-  private let secondary = UIButton(configuration: .glass())
+  private let secondary = UIButton(configuration: .tinted())
   private var primaryAction: (() -> Void)?
   private var secondaryAction: (() -> Void)?
   private var logButton: UIBarButtonItem?

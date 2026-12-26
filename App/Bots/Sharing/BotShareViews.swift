@@ -33,7 +33,7 @@ final class BotShareHeroView: UIView {
 /// A page's last lines: why its next step waits, and the one button for it.
 final class BotShareFootView: UIView {
   private let hint = TextLabel(size: 13, color: Palette.textMuted, alignment: .center, lines: 0)
-  private let button = UIButton(configuration: .prominentGlass())
+  private let button = UIButton(configuration: .filled())
   private var action: () -> Void = {}
 
   init() {
@@ -101,7 +101,7 @@ final class BotShareLineCell: UITableViewCell {
       outline.topAnchor.constraint(equalTo: body.topAnchor),
       outline.bottomAnchor.constraint(equalTo: body.bottomAnchor),
     ])
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (cell: BotShareLineCell, _) in cell.drawOutline() }
+    watchAppearance { (cell: BotShareLineCell, _) in cell.drawOutline() }
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -173,23 +173,23 @@ final class BotShareFilesViewController: UITableViewController {
   }
 
   private func load() {
-    var loading = UIContentUnavailableConfiguration.loading()
+    var loading = LegacyEmptyConfiguration.loading()
     loading.text = nil
-    contentUnavailableConfiguration = loading
+    legacyEmptyConfiguration = loading
     Task {
       do {
         files = try await read().map { file in
           (file, file.lines, Dictionary(file.flags.map { ($0.line, $0.kind) }) { a, b in a == .secret ? a : b })
         }
-        contentUnavailableConfiguration = nil
+        legacyEmptyConfiguration = nil
         tableView.reloadData()
       } catch {
-        var failed = UIContentUnavailableConfiguration.empty()
+        var failed = LegacyEmptyConfiguration.empty()
         failed.secondaryText = BotShareText.error(error)
         failed.button = .plain()
         failed.button.title = BotShareText.retry
         failed.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.load() }
-        contentUnavailableConfiguration = failed
+        legacyEmptyConfiguration = failed
       }
     }
   }

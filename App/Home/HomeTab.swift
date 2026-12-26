@@ -91,34 +91,17 @@ extension HomeTab {
 }
 
 /// Home (home/MobileHomeScreen.tsx) on the system tab bar: Feed, the first three of the person's order, and More. Each
-/// tab has its own navigation stack, loaded on first visit.
-final class HomeTabController: UITabBarController {
-  private static let moreId = "more"
-  private var tabsByID: [HomeTab: UITab] = [:]
-  /// Every tab, hidden or not; the bar shows the ones Settings leaves on.
-  private var allTabs: [UITab] = []
-  private let more = UITab(
-    title: String(localized: "home.tabs.more", defaultValue: "More"), image: Lucide.ellipsis.image(size: 24, strokeWidth: 2),
-    identifier: HomeTabController.moreId
-  ) { _ in UIViewController() }
+/// tab keeps its navigation stack even when temporarily removed from the bar.
+final class HomeTabController: TrackedTabs {
+  private var controllers: [HomeTab: UIViewController] = [:]
+  private let more = UIViewController()
   private var badges: [HomeTab: Int] = [:]
 
   init() {
     super.init(nibName: nil, bundle: nil)
-    allTabs = HomeTab.allCases.map { homeTab in
-      let tab = UITab(
-        title: homeTab.title, image: homeTab.icon.image(size: 24, strokeWidth: 2), identifier: homeTab.rawValue
-      ) { [weak self] _ in
-        let navigation = ListNavigationController(rootViewController: self?.root(for: homeTab) ?? UIViewController())
-        navigation.navigationBar.prefersLargeTitles = true
-        // A tab's title shares the row with its buttons (home/tabs/MobileHomeTabHeader.tsx): 22 pt bold, -0.4 pt
-        // tracking, never iOS's 34 pt large title.
-        navigation.navigationBar.largeTitleTextAttributes = HomeTab.titleAttributes
-        return ColumnsController(list: navigation)
-      }
-      tabsByID[homeTab] = tab
-      return tab
-    }
+    more.tabBarItem = UITabBarItem(
+      title: String(localized: "home.tabs.more", defaultValue: "More"), image: Lucide.ellipsis.image(size: 24, strokeWidth: 2),
+      selectedImage: nil)
     delegate = self
     applyOrder()
     for change in [HomeTab.hiddenChanged, HomeTab.orderChanged] {
@@ -126,7 +109,7 @@ final class HomeTabController: UITabBarController {
         MainActor.assumeIsolated { self?.applyOrder() }
       }
     }
-    tabBarMinimizeBehavior = .onScrollDown
+    if #available(iOS 26.0, *) { tabBarMinimizeBehavior = .onScrollDown }
     // The official bar marks the selected tab in the primary text colour, not the accent.
     tabBar.tintColor = Palette.textPrimary
   }
@@ -134,8 +117,8 @@ final class HomeTabController: UITabBarController {
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
   // Counted here, so the badge shows before the tab is first opened.
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let home = AgentHome.shared
     badges = [.agents: home.needingYou, .bots: home.botAsks, .activity: home.activityNeedingYou]
     showBadges()
@@ -144,18 +127,48 @@ final class HomeTabController: UITabBarController {
   private func showBadges() {
     func words(_ count: Int) -> String? { count > 0 ? (count > 99 ? "99+" : "\(count)") : nil }
     let bar = HomeTab.bar
-    for (tab, item) in tabsByID { item.badgeValue = words(badges[tab] ?? 0) }
-    more.badgeValue = words(badges.reduce(0) { $0 + (bar.contains($1.key) ? 0 : $1.value) })
+    for (tab, controller) in controllers { controller.tabBarItem.badgeValue = words(badges[tab] ?? 0) }
+    more.tabBarItem.badgeValue = words(badges.reduce(0) { $0 + (bar.contains($1.key) ? 0 : $1.value) })
+  }
+
+  private func controller(for tab: HomeTab) -> UIViewController {
+    if let existing = controllers[tab] { return existing }
+    let controller: UIViewController
+    if tab.opensPage {
+      controller = UIViewController()
+    } else {
+      let navigation = ListNavigationController(rootViewController: root(for: tab))
+      navigation.navigationBar.prefersLargeTitles = true
+      // A tab's title shares the row with its buttons (home/tabs/MobileHomeTabHeader.tsx): 22 pt bold, -0.4 pt
+      // tracking, never iOS's 34 pt large title.
+      navigation.navigationBar.largeTitleTextAttributes = HomeTab.titleAttributes
+      controller = ColumnsController(list: navigation)
+    }
+    controller.tabBarItem = UITabBarItem(title: tab.title, image: tab.icon.image(size: 24, strokeWidth: 2), selectedImage: nil)
+    controllers[tab] = controller
+    return controller
+  }
+
+  private func tab(for controller: UIViewController?) -> HomeTab? {
+    controllers.first { $0.value === controller }?.key
+  }
+
+  var selectedHomeTab: HomeTab { tab(for: selectedViewController) ?? .feed }
+
+  /// Only visible list tabs can be selected, including when restoring a saved tab.
+  @discardableResult
+  func selectTab(_ tab: HomeTab) -> ListNavigationController? {
+    guard let columns = controllers[tab] as? ColumnsController, viewControllers?.contains(columns) == true else { return nil }
+    selectedViewController = columns
+    return columns.list
   }
 
   /// Shows what the order and Settings leave in the bar; a tab on screen as it goes hands over to Feed first.
   private func applyOrder() {
     let bar = [HomeTab.feed] + HomeTab.bar
-    if let selected = selectedTab, let current = HomeTab(rawValue: selected.identifier), !bar.contains(current) {
-      selectedTab = tabsByID[.feed]
-    }
-    let shown = bar.compactMap { tabsByID[$0] } + [more]
-    if shown.map(\.identifier) != tabs.map(\.identifier) { setTabs(shown, animated: view.window != nil) }
+    if !bar.contains(selectedHomeTab) { selectTab(.feed) }
+    let shown = bar.map { controller(for: $0) } + [more]
+    if shown != viewControllers { setViewControllers(shown, animated: viewIfLoaded?.window != nil) }
     showBadges()
   }
 
@@ -176,22 +189,19 @@ final class HomeTabController: UITabBarController {
   /// on screen instead.
   func open(_ homeTab: HomeTab, hostId: PairedHost.ID? = nil) {
     if homeTab.opensPage { return openPage(homeTab) }
-    if homeTab != .feed, !HomeTab.bar.contains(homeTab) {
+    guard let navigation = selectTab(homeTab) else {
       let page = root(for: homeTab)
       if let hostId, let scoped = page as? HostScoped { scoped.show(hostId: hostId) }
       selectedList?.pushViewController(page, animated: true)
       return
     }
-    guard let tab = tabsByID[homeTab] else { return }
-    selectedTab = tab
-    let navigation = (tab.viewController as? ColumnsController)?.list
-    navigation?.popToRootViewController(animated: false)
-    (navigation?.viewControllers.first as? AgentsViewController)?.showSessions()
-    if let hostId, let root = navigation?.viewControllers.first as? HostScoped { root.show(hostId: hostId) }
+    navigation.popToRootViewController(animated: false)
+    (navigation.viewControllers.first as? AgentsViewController)?.showSessions()
+    if let hostId, let root = navigation.viewControllers.first as? HostScoped { root.show(hostId: hostId) }
   }
 
   /// The list stack of the tab on screen.
-  var selectedList: ListNavigationController? { (selectedTab?.viewController as? ColumnsController)?.list }
+  var selectedList: ListNavigationController? { (selectedViewController as? ColumnsController)?.list }
 
   private func root(for tab: HomeTab) -> UIViewController {
     switch tab {
@@ -208,13 +218,13 @@ final class HomeTabController: UITabBarController {
 
 extension HomeTabController: UITabBarControllerDelegate {
   // More, Tasks and Artifacts open something over the tab on screen, which stays selected.
-  func tabBarController(_ tabBarController: UITabBarController, shouldSelectTab tab: UITab) -> Bool {
-    if tab === more {
+  func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+    if viewController === more {
       Haptics.select()
       showMore()
       return false
     }
-    guard let destination = HomeTab(rawValue: tab.identifier), destination.opensPage else { return true }
+    guard let destination = tab(for: viewController), destination.opensPage else { return true }
     openPage(destination)
     return false
   }

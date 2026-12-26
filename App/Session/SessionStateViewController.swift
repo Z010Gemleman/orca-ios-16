@@ -21,7 +21,7 @@ final class SessionStateViewController: UIViewController {
   }
 
   var state: State {
-    didSet { if state != oldValue { setNeedsUpdateContentUnavailableConfiguration() } }
+    didSet { if state != oldValue { refreshEmpty() } }
   }
   /// The state's one button: reconnect, retry or a new tab. It names itself, for a sheet to point at.
   private let onAction: (UIView) -> Void
@@ -36,10 +36,12 @@ final class SessionStateViewController: UIViewController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
+    defer { refreshEmpty() }
     view.backgroundColor = Palette.bgBase
   }
 
-  override func updateContentUnavailableConfiguration(using _: UIContentUnavailableConfigurationState) {
+  private func refreshEmpty() {
+    guard isViewLoaded else { return }
     let retry = String(localized: "common.retry", defaultValue: "Retry")
     switch state {
     case .connecting(let host):
@@ -101,15 +103,15 @@ final class SessionStateViewController: UIViewController {
   }
 
   private func loading(_ text: String) {
-    var configuration = UIContentUnavailableConfiguration.loading()
+    var configuration = LegacyEmptyConfiguration.loading()
     configuration.text = text
     configuration.textProperties.font = .systemFont(ofSize: 15)
     configuration.textProperties.color = Palette.textMuted
-    contentUnavailableConfiguration = configuration
+    legacyEmptyConfiguration = configuration
   }
 
   private func say(_ icon: Lucide, _ title: String, _ message: String?, action: String?, second: (title: String, run: () -> Void)? = nil) {
-    var configuration = UIContentUnavailableConfiguration.empty()
+    var configuration = LegacyEmptyConfiguration.empty()
     configuration.image = icon.image(size: 34, strokeWidth: 1.6)
     configuration.imageProperties.tintColor = Palette.textMuted
     configuration.text = title
@@ -118,7 +120,7 @@ final class SessionStateViewController: UIViewController {
     configuration.secondaryText = message
     configuration.secondaryTextProperties.color = Palette.textSecondary
     if let action {
-      var button = UIButton.Configuration.prominentGlass()
+      var button = UIButton.Configuration.filled()
       button.title = action
       button.baseBackgroundColor = Palette.accentBlue
       configuration.button = button
@@ -133,6 +135,6 @@ final class SessionStateViewController: UIViewController {
       configuration.secondaryButton = button
       configuration.secondaryButtonProperties.primaryAction = UIAction { _ in second.run() }
     }
-    contentUnavailableConfiguration = configuration
+    legacyEmptyConfiguration = configuration
   }
 }

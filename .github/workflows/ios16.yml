@@ -24,7 +24,7 @@ jobs:
           xcodebuild -version
           which xcodegen || brew install xcodegen
           xcodegen generate
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             .build/DerivedData/SourcePackages
@@ -52,6 +52,14 @@ jobs:
           done
           zip -qry Orca-16.5-unsigned.ipa Payload
           shasum -a 256 Orca-16.5-unsigned.ipa
+      - uses: actions/cache/save@v4
+        if: always() && !cancelled()
+        with:
+          path: |
+            .build/DerivedData/SourcePackages
+            .build/DerivedData/Build
+            .build/DerivedData/ModuleCache.noindex
+          key: ios16-v1-${{ runner.arch }}-${{ hashFiles('project.yml','packages/OrcaCore/Package.swift') }}-${{ github.sha }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

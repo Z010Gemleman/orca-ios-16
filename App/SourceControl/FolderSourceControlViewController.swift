@@ -3,7 +3,7 @@ import UIKit
 
 /// Source Control of a folder workspace (source-control/folder/MobileFolderSourceControlPanel.tsx): the worktrees
 /// attached to it, each leading to its own, or a way to make the first.
-final class FolderSourceControlViewController: UITableViewController {
+final class FolderSourceControlViewController: TrackedTableController {
   private enum Read {
     case status(GitStatus)
     case failed
@@ -92,8 +92,8 @@ final class FolderSourceControlViewController: UITableViewController {
     eventsTask?.cancel()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     navigationItem.subtitle = folder?.displayName
     let connected = session.connectionState == .connected
     if connected, !wasConnected { reload() }
@@ -128,7 +128,7 @@ final class FolderSourceControlViewController: UITableViewController {
         read = status.readError == nil ? .status(status) : .failed
       } catch { read = .failed }
       self?.reads[worktree.id] = read
-      self?.setNeedsUpdateProperties()
+      self?.requestRender()
     }
   }
 
@@ -141,14 +141,14 @@ final class FolderSourceControlViewController: UITableViewController {
       loadingRepos = false
       reposFailed = found == nil
       if let found { repos = found }
-      setNeedsUpdateProperties()
+      requestRender()
     }
   }
 
   // MARK: States
 
   private func showState() {
-    var page: UIContentUnavailableConfiguration?
+    var page: LegacyEmptyConfiguration?
     let connected = session.connectionState == .connected
     if folder == nil {
       if !session.hasLiveWorktrees, connected || HomeListState.isReaching(session) {
@@ -169,7 +169,7 @@ final class FolderSourceControlViewController: UITableViewController {
       page?.buttonProperties.primaryAction = UIAction { [session] _ in session.nudge(retryRelay: true) }
     }
     page?.imageProperties.tintColor = Palette.textMuted
-    contentUnavailableConfiguration = page
+    legacyEmptyConfiguration = page
     let showsEmpty = page == nil && members.isEmpty
     guard showsEmpty != (tableView.tableHeaderView === emptyHeader) || showsEmpty else { return }
     guard showsEmpty else { return tableView.tableHeaderView = nil }
@@ -182,7 +182,7 @@ final class FolderSourceControlViewController: UITableViewController {
 
   // MARK: Table
 
-  private var offered: [Repo] { members.isEmpty && canCreate && contentUnavailableConfiguration == nil ? repos ?? [] : [] }
+  private var offered: [Repo] { members.isEmpty && canCreate && legacyEmptyConfiguration == nil ? repos ?? [] : [] }
 
   override func numberOfSections(in tableView: UITableView) -> Int { members.isEmpty && offered.isEmpty ? 0 : 1 }
 
@@ -199,7 +199,7 @@ final class FolderSourceControlViewController: UITableViewController {
     cell.accessoryView = nil
     cell.accessoryType = .none
     cell.accessibilityLabel = nil
-    var background = UIBackgroundConfiguration.listCell()
+    var background = UIBackgroundConfiguration.listGroupedCell()
     background.backgroundColor = Palette.bgPanel
     cell.backgroundConfiguration = background
     if members.isEmpty { fill(cell, with: offered[indexPath.row]) } else { fill(cell, with: members[indexPath.row]) }
@@ -278,7 +278,7 @@ final class FolderSourceControlViewController: UITableViewController {
     guard let folder else { return }
     Task {
       guard let outcome = await creator.create(in: repo.id, of: folder, on: session, skippingSetup: skippingSetup) else { return }
-      setNeedsUpdateProperties()
+      requestRender()
       switch outcome {
       case .created(let name, let warning):
         await session.refresh()

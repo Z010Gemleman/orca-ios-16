@@ -16,11 +16,12 @@ final class BrowserElsewhereViewController: UIViewController {
   func apply(_ page: BrowserTabState) {
     guard page != self.page else { return }
     self.page = page
-    setNeedsUpdateContentUnavailableConfiguration()
+    refreshEmpty()
   }
 
   override func viewDidLoad() {
     super.viewDidLoad()
+    defer { refreshEmpty() }
     view.backgroundColor = Palette.bgBase
   }
 
@@ -35,8 +36,9 @@ final class BrowserElsewhereViewController: UIViewController {
     }
   }
 
-  override func updateContentUnavailableConfiguration(using _: UIContentUnavailableConfigurationState) {
-    var configuration = UIContentUnavailableConfiguration.empty()
+  private func refreshEmpty() {
+    guard isViewLoaded else { return }
+    var configuration = LegacyEmptyConfiguration.empty()
     configuration.image = Lucide.laptop.image(size: 34, strokeWidth: 1.6)
     configuration.imageProperties.tintColor = Palette.textMuted
     configuration.text = heading
@@ -51,7 +53,7 @@ final class BrowserElsewhereViewController: UIViewController {
         Toast.shared.show(String(localized: "common.copied", defaultValue: "Copied"))
       }
       if BrowserURL.opensOnPhone(url), let address = URL(string: url) {
-        var open = UIButton.Configuration.prominentGlass()
+        var open = UIButton.Configuration.filled()
         open.baseBackgroundColor = Palette.accentBlue
         configuration.button = open
         configuration.buttonProperties.primaryAction = UIAction(
@@ -60,10 +62,10 @@ final class BrowserElsewhereViewController: UIViewController {
         configuration.secondaryButton = .plain()
         configuration.secondaryButtonProperties.primaryAction = copy
       } else {
-        configuration.button = .glass()
+        configuration.button = .tinted()
         configuration.buttonProperties.primaryAction = copy
       }
     }
-    contentUnavailableConfiguration = configuration
+    legacyEmptyConfiguration = configuration
   }
 }

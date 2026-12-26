@@ -25,7 +25,7 @@ final class BotGroupPromptStrip: UIView {
   }
 
   var onOpen: ((String) -> Void)?
-  private let button = UIButton(configuration: .glass())
+  private let button = UIButton(configuration: .tinted())
   private var shown: [Waiting] = []
 
   init() {

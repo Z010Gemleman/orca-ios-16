@@ -41,7 +41,7 @@ final class TerminalDirectionPad: UIView {
   init() {
     super.init(frame: CGRect(origin: .zero, size: Self.size))
     accessibilityLabel = String(localized: "session.terminalToolbar.directionPad", defaultValue: "D-pad")
-    surface.cornerConfiguration = .corners(radius: .fixed(Radius.floating))
+    surface.compatRadius(Radius.floating)
     addSubview(surface)
     surface.pin(to: self)
     buildHandle()

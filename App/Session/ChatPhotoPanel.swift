@@ -15,7 +15,7 @@ final class ChatPhotoPanel: UIViewController, PHPickerViewControllerDelegate {
 
   private var grid: PhotoGrid?
   private var picked: [PHPickerResult] = []
-  private let add = UIButton(configuration: .prominentGlass())
+  private let add = UIButton(configuration: .filled())
 
   static func configuration(preselected: [String] = []) -> PHPickerConfiguration {
     var configuration = PHPickerConfiguration(photoLibrary: .shared())
@@ -71,7 +71,7 @@ final class ChatPhotoPanel: UIViewController, PHPickerViewControllerDelegate {
   private func showControls() {
     let back = Self.glassButton(image: Lucide.chevronLeft.image(size: 20, strokeWidth: 2.2)) { [weak self] in self?.onClose?() }
     back.accessibilityLabel = String(localized: "common.back", defaultValue: "Back")
-    var all = UIButton.Configuration.glass()
+    var all = UIButton.Configuration.tinted()
     all.title = String(localized: "orcaios.photos.all", defaultValue: "All Photos")
     all.baseForegroundColor = Palette.textPrimary
     all.cornerStyle = .capsule
@@ -106,7 +106,7 @@ final class ChatPhotoPanel: UIViewController, PHPickerViewControllerDelegate {
   }
 
   private static func glassButton(image: UIImage?, action: @escaping () -> Void) -> UIButton {
-    var configuration = UIButton.Configuration.glass()
+    var configuration = UIButton.Configuration.tinted()
     configuration.image = image
     configuration.baseForegroundColor = Palette.textPrimary
     configuration.cornerStyle = .capsule

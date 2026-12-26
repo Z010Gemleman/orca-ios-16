@@ -183,7 +183,7 @@ final class BotTemplateDetailViewController: UITableViewController {
     comesWith = template.skills.map(Row.skill) + template.schedules.map(Row.schedule)
       + template.events.map(Row.event) + template.connectors.map(Row.connector)
 
-    var configuration = UIButton.Configuration.prominentGlass()
+    var configuration = UIButton.Configuration.filled()
     configuration.title = String(localized: "bots.templates.useTemplate", defaultValue: "Use template…")
     configuration.buttonSize = .large
     let use = UIButton(

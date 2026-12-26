@@ -899,7 +899,7 @@ extension ChatViewController {
 }
 
 /// A webhook's card between an answer's words. It draws itself again as its hook changes.
-private final class ChatWebhookBlock: UIView, AnswerBlock {
+private final class ChatWebhookBlock: TrackedView, AnswerBlock {
   private let card = ChatCardView(inset: false)
   private let look: () -> ChatCardLook
   private let resized: () -> Void
@@ -927,8 +927,8 @@ private final class ChatWebhookBlock: UIView, AnswerBlock {
     card.frame = bounds
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let now = look()
     guard now != shown else { return }
     let first = shown == nil

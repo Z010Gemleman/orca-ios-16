@@ -27,8 +27,8 @@ final class SettingsViewController: SettingsPageViewController {
     rebuild()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = AppUpdateChecker.shared.available
     rebuild()
   }

@@ -19,8 +19,8 @@ final class TerminalSettingsViewController: SettingsPageViewController {
   }
 
   // Follows the desktops' connections.
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = model.orderedHosts.map { model.session(for: $0.id)?.connectionState }
     rebuild()
     loadRestoreDelays()

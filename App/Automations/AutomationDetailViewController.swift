@@ -25,8 +25,8 @@ final class AutomationDetailViewController: AutomationPageController, DetailPage
     navigationItem.rightBarButtonItem = more
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     history.follow()
     // Deleted on the computer or by another phone.
     if model.loaded, model.row(id) == nil, !model.busy, navigationController?.topViewController === self, presentedViewController == nil {
@@ -143,7 +143,7 @@ final class AutomationDetailViewController: AutomationPageController, DetailPage
     let title = String(localized: "automations.mobile.runNow", defaultValue: "Run now")
     let run = UIBarButtonItem(
       title: title, image: nil, primaryAction: UIAction(title: title) { [weak self] _ in self?.runNow(automation) })
-    run.style = .prominent
+    run.style = .done
     run.isEnabled = !model.disabled && automation.orphanIssue == nil
     bar = [.flexibleSpace(), run, .flexibleSpace()]
   }

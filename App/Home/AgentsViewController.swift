@@ -3,7 +3,7 @@ import UIKit
 
 /// Sessions (home/tabs/MobileHomeAgentsTab.tsx): every desktop's agents, grouped and filtered as the user picks, each
 /// section cut to its first rows until asked for more; or, on its other segment, every desktop's workspaces.
-final class AgentsViewController: UIViewController, OpenRowList {
+final class AgentsViewController: TrackedController, OpenRowList {
   private enum Item: Hashable {
     /// An agent, under its coordinator when it is one of its workers.
     case agent(String)
@@ -65,11 +65,11 @@ final class AgentsViewController: UIViewController, OpenRowList {
     segments.selectedSegmentIndex = 0
     segments.addAction(UIAction { [weak self] _ in self?.showSegment() }, for: .valueChanged)
     navigationItem.titleView = segments
-    workspaces.onFiltersChange = { [weak self] in self?.setNeedsUpdateProperties() }
+    workspaces.onFiltersChange = { [weak self] in self?.requestRender() }
     search.searchResultsUpdater = self
     search.obscuresBackgroundDuringPresentation = false
     navigationItem.searchController = search
-    navigationItem.preferredSearchBarPlacement = .integratedButton
+    navigationItem.preferredSearchBarPlacement = .stacked
     newButton.accessibilityLabel = String(localized: "home.bottomBar.newWorkspace", defaultValue: "New workspace")
 
     collection.backgroundColor = Palette.bgBase
@@ -114,15 +114,15 @@ final class AgentsViewController: UIViewController, OpenRowList {
       workspaces.view.removeFromSuperview()
       workspaces.removeFromParent()
     }
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    setNeedsUpdateProperties()
+    requestRender()
     // Ages move, and a silent terminal's state goes stale, without anything arriving.
     clock = Task { [weak self] in
-      while (try? await Task.sleep(for: .seconds(60))) != nil { self?.setNeedsUpdateProperties() }
+      while (try? await Task.sleep(for: .seconds(60))) != nil { self?.requestRender() }
     }
   }
 
@@ -131,8 +131,8 @@ final class AgentsViewController: UIViewController, OpenRowList {
     clock?.cancel()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     if let hostFilter, model.session(for: hostFilter) == nil { self.hostFilter = nil }
     let hosts = home.hosts(only: hostFilter)
     let searching = !query.isEmpty
@@ -357,12 +357,12 @@ final class AgentsViewController: UIViewController, OpenRowList {
     disclosure[key] = !open
     // Which coordinators are unfolded is only for this visit.
     UserDefaults.standard.set(disclosure.filter { $0.key.hasPrefix("agents:section:") || $0.key.hasPrefix("agents:idle:") }, forKey: "orca.agents.disclosure")
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   private func restartPaging(keepsGroups: Bool) {
     paging.reset(keepsGroups: keepsGroups)
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   // MARK: Options
@@ -469,14 +469,14 @@ extension AgentsViewController: UICollectionViewDelegate, UISearchResultsUpdatin
     case .moreGroups: paging.showMoreGroups()
     }
     if case .agent = item { return }
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   /// A search has no "Show more": its next page comes as the last rows do.
   func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
     guard !query.isEmpty, let section = window.sections.first, section.remaining > 0, indexPath.item >= section.items.count - 5 else { return }
     paging.showMore(section)
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   func collectionView(

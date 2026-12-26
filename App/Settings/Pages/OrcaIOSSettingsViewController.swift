@@ -33,7 +33,7 @@ final class OrcaIOSSettingsViewController: SettingsPageViewController {
         footer: nil,
         rows: [
           .button(title: String(localized: "orcaios.settings.showTips", defaultValue: "Show tips again")) { [weak self] in
-            SendHoldTip.seen = false
+            SendTipPreference.seen = false
             self?.rebuild()
           }
         ]),

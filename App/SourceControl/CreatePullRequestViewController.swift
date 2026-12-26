@@ -57,7 +57,7 @@ final class CreatePullRequestViewController: UIViewController, UITextViewDelegat
     navigationItem.leftBarButtonItem = UIBarButtonItem(
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "orcaios.sourceControl.create", defaultValue: "Create"), style: .prominent, target: self,
+      title: String(localized: "orcaios.sourceControl.create", defaultValue: "Create"), style: .done, target: self,
       action: #selector(create))
 
     let scroll = UIScrollView()
@@ -470,14 +470,14 @@ final class ReviewBasePickerViewController: UITableViewController, UISearchResul
   private func updateRows() {
     tableView.reloadData()
     guard let branches else {
-      contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
+      legacyEmptyConfiguration = LegacyEmptyConfiguration.loading()
       return
     }
     guard branches.isEmpty else {
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = nil
       return
     }
-    var empty = UIContentUnavailableConfiguration.empty()
+    var empty = LegacyEmptyConfiguration.empty()
     empty.text =
       failed
       ? String(localized: "pullRequest.createSheet.branchSearchFailed", defaultValue: "Branch search failed.")
@@ -487,7 +487,7 @@ final class ReviewBasePickerViewController: UITableViewController, UISearchResul
       empty.button.title = String(localized: "common.retry", defaultValue: "Retry")
       empty.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.load(self?.searched ?? "") }
     }
-    contentUnavailableConfiguration = empty
+    legacyEmptyConfiguration = empty
   }
 
   override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { branches?.count ?? 0 }

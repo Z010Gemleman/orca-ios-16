@@ -127,14 +127,14 @@ final class FeedBotStripModel {
 
 /// Feed's top strip (home/bots/MobileHomeBotStrip.tsx): each bot's face with its state, its name under it, and its
 /// desktop's when two desktops have the same name.
-final class FeedBotStripCell: UICollectionViewCell, UICollectionViewDelegate {
+final class FeedBotStripCell: TrackedCell, UICollectionViewDelegate {
   private enum Item: Hashable {
     case row(String)
     case placeholder(Int)
   }
 
   static let tileWidth: CGFloat = 68
-  var model: FeedBotStripModel? { didSet { setNeedsUpdateProperties() } }
+  var model: FeedBotStripModel? { didSet { requestRender() } }
   var onOpen: ((FeedBotStripModel.Row) -> Void)?
   /// The read settled with no bots to show.
   var onEmpty: (() -> Void)?
@@ -178,8 +178,8 @@ final class FeedBotStripCell: UICollectionViewCell, UICollectionViewDelegate {
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     guard let model else { return }
     let list = model.rows()
     rows = Dictionary(list.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -189,7 +189,7 @@ final class FeedBotStripCell: UICollectionViewCell, UICollectionViewDelegate {
     if placeholders > 0, !waits {
       waits = true
       for delay in [FeedBotStripModel.revealDelay, FeedBotStripModel.longestWait] {
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay + 0.05) { [weak self] in self?.setNeedsUpdateProperties() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay + 0.05) { [weak self] in self?.requestRender() }
       }
     }
     if list.isEmpty, placeholders == 0 { onEmpty?() }

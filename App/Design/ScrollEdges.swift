@@ -26,7 +26,9 @@ extension UIScrollView {
   @objc fileprivate func orca_didMoveToWindow() {
     orca_didMoveToWindow()  // The original, after the exchange.
     guard window != nil else { return }
-    topEdgeEffect.style = .soft
-    bottomEdgeEffect.style = .soft
+    if #available(iOS 26, *) {
+      topEdgeEffect.style = .soft
+      bottomEdgeEffect.style = .soft
+    }
   }
 }

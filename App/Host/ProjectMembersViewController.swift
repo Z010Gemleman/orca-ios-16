@@ -37,7 +37,7 @@ final class ProjectMembersViewController: UITableViewController, UITextFieldDele
 
   private func load() {
     failed = false
-    contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
+    legacyEmptyConfiguration = LegacyEmptyConfiguration.loading()
     Task { [weak self, session, repo] in
       let members = try? await session.api.projectMembers(of: repo)
       guard let self else { return }
@@ -53,7 +53,7 @@ final class ProjectMembersViewController: UITableViewController, UITextFieldDele
   }
 
   private func show() {
-    var content: UIContentUnavailableConfiguration?
+    var content: LegacyEmptyConfiguration?
     if failed {
       content = .empty()
       content?.text = String(
@@ -65,7 +65,7 @@ final class ProjectMembersViewController: UITableViewController, UITextFieldDele
       content = .empty()
       content?.text = String(localized: "workspaceRepos.defaults", defaultValue: "Project defaults")
     }
-    contentUnavailableConfiguration = content
+    legacyEmptyConfiguration = content
     tableView.reloadData()
   }
 

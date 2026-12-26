@@ -6,7 +6,7 @@ import UIKit
 /// highlighted, images zoomable, PDFs, Office files and audio/video copied to the phone and shown by Quick Look.
 /// Whole text can be edited and saved while disk still holds what was read. Also a session's Markdown tab,
 /// which reads and saves the desktop editor's own text.
-final class FilePreviewViewController: UIViewController, QLPreviewControllerDataSource, UITextViewDelegate, CreaseReader, DetailPage {
+final class FilePreviewViewController: TrackedController, QLPreviewControllerDataSource, UITextViewDelegate, CreaseReader, DetailPage {
   enum Kind {
     case text, image, media
 
@@ -83,7 +83,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
 
   var shelf = CreaseShelf()
   /// Loading, offline or what went wrong, in the middle of what the page has of the screen.
-  private var notice: UIContentUnavailableConfiguration? {
+  private var notice: LegacyEmptyConfiguration? {
     didSet { placeNotice() }
   }
 
@@ -167,7 +167,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     itemsKey = []
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   override func viewWillDisappear(_ animated: Bool) {
@@ -176,8 +176,8 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
     setPopGesture(true)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let connected = session.connectionState == .connected
     if loaded == nil, mediaURL == nil, imageView == nil, !isUnavailable, !isLoading {
       if connected, loadError is ConnectionError { load() } else if !connected { showOffline() }
@@ -222,7 +222,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
         let item = UIBarButtonItem(image: command.icon.image(size: 20), primaryAction: UIAction { _ in command.run() })
         item.accessibilityLabel = command.label
         item.isEnabled = command.isEnabled
-        if command.isProminent { item.style = .prominent }
+        if command.isProminent { item.style = .done }
         return item
       }
     let dirty = edit?.isDirty == true
@@ -285,7 +285,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
     let shown = commands.filter { !$0.isProminent }
     floating.isHidden = shown.isEmpty
     for command in shown.reversed() {
-      let button = UIButton(configuration: .glass(), primaryAction: UIAction { _ in command.run() })
+      let button = UIButton(configuration: .tinted(), primaryAction: UIAction { _ in command.run() })
       button.configuration?.image = command.icon.image(size: 20)
       button.configuration?.cornerStyle = .capsule
       button.accessibilityLabel = command.label
@@ -380,7 +380,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
     mode = next
     showText()
     if next == .editing { editor?.becomeFirstResponder() }
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   func textViewDidChange(_ textView: UITextView) { edit?.draft = textView.text }
@@ -592,7 +592,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
       }
       guard !Task.isCancelled, let self else { return }
       isLoading = false
-      setNeedsUpdateProperties()
+      requestRender()
     }
   }
 
@@ -708,7 +708,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
   private func placeNotice() {
     var placed = notice
     if shelf.isUp, let band = view.crease { placed?.directionalLayoutMargins.bottom += view.bounds.height - band.minY }
-    contentUnavailableConfiguration = placed
+    legacyEmptyConfiguration = placed
   }
 
   override func viewWillLayoutSubviews() {
@@ -728,7 +728,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
 
   private func showLoading(_ text: String) {
     replaceContent(with: nil)
-    var config = UIContentUnavailableConfiguration.loading()
+    var config = LegacyEmptyConfiguration.loading()
     config.text = text
     notice = config
   }
@@ -748,7 +748,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
     }
     guard !text.isEmpty else {
       replaceContent(with: nil)
-      var config = UIContentUnavailableConfiguration.empty()
+      var config = LegacyEmptyConfiguration.empty()
       config.image = Lucide.fileText.image(size: 32)
       config.text = String(localized: "files.filePreviewBody.emptyFile", defaultValue: "Empty file")
       notice = config
@@ -871,7 +871,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
       textView?.layoutIfNeeded()
       textView?.scrollRangeToVisible(row)
     }
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   // MARK: Links and pictures in a document
@@ -973,11 +973,11 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
   private func showUnavailable(_ message: String) {
     isUnavailable = true
     replaceContent(with: nil)
-    var config = UIContentUnavailableConfiguration.empty()
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.file.image(size: 32)
     config.text = message
     if artifact == nil || copiesArtifact {
-      config.button = .glass()
+      config.button = .tinted()
       config.button.title = String(localized: "files.fileExplorerRowActions.share", defaultValue: "Share")
       config.button.image = Lucide.share.image(size: 16)
       config.button.imagePadding = Spacing.sm
@@ -1004,7 +1004,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
       return
     }
     replaceContent(with: nil)
-    var config = UIContentUnavailableConfiguration.empty()
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.file.image(size: 32)
     var reconnects = false
     if ["remote connection dropped", "provider unavailable", "disconnected", "reconnect the ssh target"]
@@ -1025,7 +1025,7 @@ final class FilePreviewViewController: UIViewController, QLPreviewControllerData
       config.text = String(localized: "files.filePreviewResponse.loadFailed", defaultValue: "Unable to load preview")
       config.secondaryText = FileExplorerViewController.reason(error)
     }
-    config.button = .glass()
+    config.button = .tinted()
     config.button.title =
       reconnects
       ? String(localized: "common.offline.reconnect", defaultValue: "Reconnect") : String(localized: "common.retry", defaultValue: "Retry")

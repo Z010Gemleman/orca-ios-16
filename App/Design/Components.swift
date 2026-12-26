@@ -17,10 +17,10 @@ final class TextLabel: UILabel {
     super.init(frame: frame)
     // Colours are resolved into the text, so a change of appearance redraws it. The app-switcher snapshot
     // flips the appearance and back while backgrounded; the legacy callback can miss the way back.
-    registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitActiveAppearance.self]) { (label: TextLabel, _) in
+    watchAppearance { (label: TextLabel, _) in
       label.restyle()
     }
-    registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (label: TextLabel, _) in
+    watchAppearance { (label: TextLabel, _) in
       if label.styledText != nil { label.applyAttributedText(label.styledText.map(label.scaled)) } else { label.restyle() }
     }
   }

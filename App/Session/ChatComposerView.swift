@@ -76,13 +76,13 @@ final class ChatComposerView: UIView, UITextViewDelegate, UIDropInteractionDeleg
   private static let hintWidth = ceil(
     (placeholderText as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 16)]).width)
   private var readOnlyPlaceholder: (title: String, color: UIColor)?
-  private let container = UIVisualEffectView(effect: UIGlassContainerEffect())
+  private let container = UIVisualEffectView(effect: nil)
   private let surface = UIVisualEffectView()
-  private let attach = UIButton(configuration: .glass())
+  private let attach = UIButton(configuration: .tinted())
   /// The +: what it opens grows out of it.
   var attachButton: UIView { attach }
-  private let mention = UIButton(configuration: .glass())
-  let modelChip = MenuHoldingButton(configuration: .glass())
+  private let mention = UIButton(configuration: .tinted())
+  let modelChip = MenuHoldingButton(configuration: .tinted())
   /// Where hints about sending point.
   var sendAnchor: UIView { sendButton }
   /// How full the context window is; the chat opens the breakdown from it.
@@ -137,13 +137,11 @@ final class ChatComposerView: UIView, UITextViewDelegate, UIDropInteractionDeleg
     self.groupPlaceholder = groupPlaceholder
     super.init(frame: .zero)
     translatesAutoresizingMaskIntoConstraints = false
-    (container.effect as? UIGlassContainerEffect)?.spacing = 8
     container.translatesAutoresizingMaskIntoConstraints = false
-    let glass = UIGlassEffect(style: .regular)
+    let glass = UIBlurEffect(style: .systemMaterial)
     // Not interactive: an interactive glass takes the text view's long press, and with it Paste.
-    glass.isInteractive = false
     surface.effect = glass
-    surface.cornerConfiguration = .uniformCorners(radius: .fixed(Radius.floating))
+    surface.compatRadius(Radius.floating)
     surface.translatesAutoresizingMaskIntoConstraints = false
     addSubview(container)
     container.contentView.addSubview(surface)
@@ -392,7 +390,7 @@ final class ChatComposerView: UIView, UITextViewDelegate, UIDropInteractionDeleg
   /// One line when nothing is being written; the card otherwise.
   /// At rest the + is a bare glyph inside the bar; while writing it sits on its own glass.
   private func styleAttach(collapsed: Bool) {
-    var configuration: UIButton.Configuration = collapsed ? .plain() : .glass()
+    var configuration: UIButton.Configuration = collapsed ? .plain() : .tinted()
     configuration.image = Lucide.plus.image(size: 20, strokeWidth: 2)
     configuration.baseForegroundColor = Palette.textPrimary
     configuration.cornerStyle = .capsule
@@ -567,7 +565,7 @@ final class ChatComposerView: UIView, UITextViewDelegate, UIDropInteractionDeleg
     // A small pull opens the card; coming back from the whole screen it is what the words need again.
     if full { isPulled = false }
     if full, !textView.isFirstResponder { textView.becomeFirstResponder() }
-    UIView.animate(springDuration: 0.42, bounce: 0) {
+    UIView.animateCompat(springDuration: 0.42, bounce: 0) {
       self.setFullScreen(full ? 1 : 0)
     } completion: { _ in
       if !full { self.refresh() }

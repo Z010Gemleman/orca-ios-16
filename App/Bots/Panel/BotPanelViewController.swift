@@ -3,7 +3,7 @@ import UIKit
 
 /// A bot's panel (bots/MobileBotPanel.tsx), pushed over its home: what it has taken on, its chats and its files,
 /// with its settings behind the gear.
-final class BotPanelViewController: UIViewController {
+final class BotPanelViewController: TrackedController {
   enum Tab: Int, CaseIterable { case items, chats, files }
 
   /// What the panel opens on, straight to that page.
@@ -68,14 +68,8 @@ final class BotPanelViewController: UIViewController {
     ])
     show(hasItems ? .items : .chats)
     // The page under it fades out below the control as it does below the bar.
-    let edge = UIScrollEdgeElementContainerInteraction()
-    edge.scrollView = (shown as? UITableViewController)?.tableView
-    edge.edge = .top
-    tabs.addInteraction(edge)
-    edgeInteraction = edge
   }
 
-  private var edgeInteraction: UIScrollEdgeElementContainerInteraction?
 
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
@@ -88,8 +82,8 @@ final class BotPanelViewController: UIViewController {
     if isMovingFromParent || navigationController == nil { route.stop() }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     guard let bot else {
       // Deleted here or on its desktop.
       if route.online, session.botsAvailability == .ready { leave() }
@@ -148,7 +142,6 @@ final class BotPanelViewController: UIViewController {
     page.didMove(toParent: self)
     if let table = (page as? UITableViewController)?.tableView {
       setContentScrollView(table)
-      edgeInteraction?.scrollView = table
     }
     navigationItem.searchController = page.navigationItem.searchController
     navigationItem.hidesSearchBarWhenScrolling = false

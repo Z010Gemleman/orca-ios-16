@@ -455,7 +455,7 @@ final class BotTextViewController: SettingsPageViewController, UITextViewDelegat
     ])
     sections = [Section(footer: note, rows: [.custom(cell)])]
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "bots.lookAround.save", defaultValue: "Save"), style: .prominent, target: self, action: #selector(save))
+      title: String(localized: "bots.lookAround.save", defaultValue: "Save"), style: .done, target: self, action: #selector(save))
     textViewDidChange(field)
   }
 
@@ -464,8 +464,8 @@ final class BotTextViewController: SettingsPageViewController, UITextViewDelegat
     field.becomeFirstResponder()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     update()
   }
 
@@ -550,8 +550,8 @@ final class BotIdentityViewController: SettingsPageViewController, UITextFieldDe
     rebuild()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = route.locked
     update()
   }

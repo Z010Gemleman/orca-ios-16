@@ -146,7 +146,7 @@ final class ChatVisualView: UIView, WKNavigationDelegate, WKURLSchemeHandler {
   init(loader: ChatVisualLoader) {
     self.loader = loader
     super.init(frame: .zero)
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ChatVisualView, _) in
+    watchAppearance { (view: ChatVisualView, _) in
       // Restyled in place: a page keeps what the reader did in it.
       let css = ChatVisualDocument.theme(view.traitCollection)
       let dark = view.traitCollection.userInterfaceStyle == .dark
@@ -278,7 +278,7 @@ final class MermaidView: UIView, WKNavigationDelegate {
     isAccessibilityElement = true
     accessibilityTraits = .image
     accessibilityLabel = String(localized: "components.mermaidDiagram.label", defaultValue: "Mermaid diagram")
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: MermaidView, _) in
+    watchAppearance { (view: MermaidView, _) in
       view.web?.evaluateJavaScript("document.getElementById('theme').textContent = '\(view.css)'")
     }
   }

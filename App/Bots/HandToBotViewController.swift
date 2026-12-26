@@ -3,7 +3,7 @@ import UIKit
 
 /// "Hand <workspace> to a bot" (workspace-hand-to-bot-sheet.tsx): which bot, and what it should do with the workspace.
 /// The workspace moves under the bot, its agents keep running and work for it, and the bot's chat opens.
-final class HandToBotViewController: UITableViewController {
+final class HandToBotViewController: TrackedTableController {
   private let session: HostSession
   private let opened: Worktree
   /// Opens the bot's chat about it.
@@ -74,8 +74,8 @@ final class HandToBotViewController: UITableViewController {
     }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = (session.bots, session.worktrees)
     tableView.reloadSections([0], with: .none)
     updateButton()
@@ -92,7 +92,7 @@ final class HandToBotViewController: UITableViewController {
       return
     }
     let button = UIBarButtonItem(
-      title: String(localized: "bots.handToBot.handOver", defaultValue: "Hand over"), style: .prominent, target: nil, action: nil)
+      title: String(localized: "bots.handToBot.handOver", defaultValue: "Hand over"), style: .done, target: nil, action: nil)
     button.primaryAction = UIAction(title: button.title ?? "") { [weak self] _ in self?.handOver() }
     button.isEnabled = picked != nil
     navigationItem.rightBarButtonItem = button

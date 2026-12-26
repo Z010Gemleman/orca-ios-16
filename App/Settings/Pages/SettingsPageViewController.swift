@@ -1,7 +1,7 @@
 import UIKit
 
 /// A settings page on a system grouped list: sections of rows a subclass rebuilds whenever its values change.
-class SettingsPageViewController: UITableViewController {
+class SettingsPageViewController: TrackedTableController {
   struct Section {
     var header: String?
     var footer: String?

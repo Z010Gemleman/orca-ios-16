@@ -3,7 +3,7 @@ import UIKit
 
 /// A workspace's session (session/MobileSessionRouteScreen.tsx): the system navigation bar with the branch
 /// as subtitle, the official tab strip, and the active tab's content (a chat for agent sessions).
-final class SessionViewController: UIViewController, DetailPage {
+final class SessionViewController: TrackedController, DetailPage {
   let session: HostSession
   let worktreeId: String
   let strip = SessionTabStrip()
@@ -11,7 +11,6 @@ final class SessionViewController: UIViewController, DetailPage {
   /// Over the picture in picture window's source, which lies at the very back and spans the screen: `content` stops
   /// at the column the system keeps at the side of a folded phone, and the source would show there.
   private let backdrop = UIView()
-  private let stripEdge = UIScrollEdgeElementContainerInteraction()
   private(set) var tabs = SessionTabs()
   /// The desktop's own list, before the tabs being closed here are left out of it.
   private var hostTabs = SessionTabs()
@@ -167,8 +166,6 @@ final class SessionViewController: UIViewController, DetailPage {
     strip.onNewTab = { [weak self] in self?.openNewTab() }
     strip.menu = { [weak self] tab, source in (self?.split.shows(tab) ?? self)?.menu(for: tab, at: source) }
     strip.canDrag = { [weak self] in self?.split.canOpen($0) ?? false }
-    stripEdge.edge = .top
-    if main == nil { strip.addInteraction(stripEdge) }
     content.translatesAutoresizingMaskIntoConstraints = false
     view.addSubview(content)
     view.addSubview(strip)
@@ -328,8 +325,8 @@ final class SessionViewController: UIViewController, DetailPage {
     for chat in chats.values { chat.model.setOnScreen(active && chat === current) }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     if let active = tabs.tabs.first(where: { $0.id == shownTabId }), active.terminalHandle != nil {
       show(active)
     }
@@ -632,7 +629,7 @@ final class SessionViewController: UIViewController, DetailPage {
   private func updateStrip() {
     if let main {
       main.updateStrip()
-      main.setNeedsUpdateProperties()
+      main.requestRender()
       return
     }
     readHasChecks()
@@ -713,7 +710,7 @@ final class SessionViewController: UIViewController, DetailPage {
   func frontChanged() {
     updateStrip()
     show(shownTab)
-    setNeedsUpdateProperties()
+    requestRender()
     pageShownChanged()
     view.setNeedsLayout()
   }
@@ -797,7 +794,7 @@ final class SessionViewController: UIViewController, DetailPage {
           guard let self, let worktree = self.session.worktree(id: self.worktreeId) else { return }
           // The header and tab follow the chat's own turn.
           self.updateStrip()
-          self.setNeedsUpdateProperties()
+          self.requestRender()
           AgentActivityCenter.shared.reportChat(
             hostId: self.session.host.id, hostName: self.session.name, worktree: worktree, agentType: agentType,
             working: working, detail: detail)
@@ -892,7 +889,7 @@ final class SessionViewController: UIViewController, DetailPage {
         chat.imageLoader = ChatImageLoader(api: session.api, worktreeId: worktreeId)
         chat.onOpenPath = { [weak self] in self?.openPath($0) }
         chat.links.openWeb = { [weak self] in self?.openLink($0, at: $1, $2) }
-        chat.onActivity = { [weak self] _, _ in self?.setNeedsUpdateProperties() }
+        chat.onActivity = { [weak self] _, _ in self?.requestRender() }
         next = chat
       } else {
         if let tab { terminals.show(tab, among: tabs.tabs) }
@@ -920,7 +917,7 @@ final class SessionViewController: UIViewController, DetailPage {
       next = SessionStateViewController(bodyState) { [weak self] _ in self?.bodyAction() }
     }
     if next === current {
-      setNeedsUpdateProperties()
+      requestRender()
       return
     }
     (current as? WorkspaceContent)?.close()
@@ -941,7 +938,6 @@ final class SessionViewController: UIViewController, DetailPage {
     pageBottom?.isActive = true
     // A chat starts below the strip and scrolls under it; the strip joins the bar's soft edge.
     next.additionalSafeAreaInsets.top = chat != nil && main == nil && !immersion.isOn ? SessionTabStrip.height : 0
-    stripEdge.scrollView = chat
     next.didMove(toParent: self)
     current = next
     if main != nil { page.view.setNeedsLayout() }
@@ -951,7 +947,7 @@ final class SessionViewController: UIViewController, DetailPage {
       pageAwaitingAddress = nil
       (next as? BrowserTabViewController)?.editAddress()
     }
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   /// The terminal with the keys, when the tab on screen is one.

@@ -3,7 +3,7 @@ import UIKit
 
 /// Reorder bots (bots/MobileBotsReorderSheet.tsx): a desktop's bots and rooms in the one order its sidebar keeps,
 /// dragged here while it sorts them Manual.
-final class BotsReorderViewController: UITableViewController {
+final class BotsReorderViewController: TrackedTableController {
   private let session: HostSession
   private var shown: [BotSidebarView.Entry] = []
   /// The order a drop made, shown until the desktop's own catches up.
@@ -35,8 +35,8 @@ final class BotsReorderViewController: UITableViewController {
     tableView.isEditing = true
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     // Leaving Manual on the desktop ends the drag, as it drags only then.
     if !Self.offered(by: session), presentedViewController == nil, viewIfLoaded?.window != nil { return dismiss(animated: true) }
     let live = liveEntries
@@ -135,6 +135,6 @@ final class BotsReorderViewController: UITableViewController {
       present(alert, animated: true)
     }
     await session.refresh()
-    setNeedsUpdateProperties()
+    requestRender()
   }
 }

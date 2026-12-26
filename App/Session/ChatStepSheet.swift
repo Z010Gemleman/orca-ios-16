@@ -309,7 +309,7 @@ final class ToolStepController: UIViewController {
       let open = UIBarButtonItem(
         title: String(localized: "chat.toolSheet.openFile", defaultValue: "Open file"),
         primaryAction: UIAction { [weak self] _ in self?.leave { $0.openFile?(file) } })
-      open.style = .prominent
+      open.style = .done
       items.append(open)
     }
     toolbarItems = items.flatMap { [UIBarButtonItem.flexibleSpace(), $0] } + (items.isEmpty ? [] : [.flexibleSpace()])
@@ -445,7 +445,7 @@ final class ChatDiffController: UITableViewController {
       let open = UIBarButtonItem(
         title: String(localized: "chat.toolSheet.openFile", defaultValue: "Open file"),
         primaryAction: UIAction { [weak self, path] _ in self?.dismiss(animated: true) { openFile(path) } })
-      open.style = .prominent
+      open.style = .done
       items += [open, .flexibleSpace()]
     }
     toolbarItems = items

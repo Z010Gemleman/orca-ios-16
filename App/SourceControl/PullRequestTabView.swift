@@ -57,7 +57,7 @@ struct PullRequestTabContent {
   }
 
   private func stateView(_ kind: StateKind) -> UIView {
-    var config: UIContentUnavailableConfiguration
+    var config: LegacyEmptyConfiguration
     switch kind {
     case .loading(let title):
       config = .loading()
@@ -84,7 +84,7 @@ struct PullRequestTabContent {
       let action = self.retry
       config.buttonProperties.primaryAction = UIAction { _ in action() }
     }
-    let view = UIContentUnavailableView(configuration: config)
+    let view = LegacyEmptyView(configuration: config)
     view.heightAnchor.constraint(equalToConstant: 320).isActive = true
     return view
   }

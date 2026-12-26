@@ -44,7 +44,7 @@ final class ChatModeBar: UIView {
         (Lucide.pencilRuler, String(localized: "components.native-chat.composer.planMode", defaultValue: "Plan"),
           String(localized: "components.native-chat.composer.exitPlanMode", defaultValue: "Exit plan mode"))
       }
-    var configuration = UIButton.Configuration.glass()
+    var configuration = UIButton.Configuration.tinted()
     configuration.cornerStyle = .capsule
     configuration.baseForegroundColor = Palette.textPrimary
     configuration.contentInsets = .init(top: 8, leading: 12, bottom: 8, trailing: 12)

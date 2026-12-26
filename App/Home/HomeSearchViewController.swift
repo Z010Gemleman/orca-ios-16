@@ -3,7 +3,7 @@ import UIKit
 
 /// Feed's search (home/search/MobileHomeFeedSearchResults.tsx): starts something new, or finds a bot, workspace or agent
 /// on any computer.
-final class HomeSearchViewController: UIViewController {
+final class HomeSearchViewController: TrackedController {
   private enum Section: Hashable { case start, bots, workspaces, agents }
   private enum Item: Hashable {
     case newWorkspace, newBot
@@ -39,7 +39,7 @@ final class HomeSearchViewController: UIViewController {
     pending = Task { [weak self] in
       if !text.isEmpty, (try? await Task.sleep(for: .milliseconds(120))) == nil { return }
       self?.query = text
-      self?.setNeedsUpdateProperties()
+      self?.requestRender()
     }
   }
 
@@ -54,8 +54,8 @@ final class HomeSearchViewController: UIViewController {
     configureDataSource()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
     let search = HomeSearch(query)
     if search.isEmpty {
@@ -129,7 +129,7 @@ final class HomeSearchViewController: UIViewController {
   private func configureDataSource() {
     let cell = UICollectionView.CellRegistration<UICollectionViewListCell, Item> { [weak self] cell, _, item in
       cell.contentConfiguration = self?.configuration(for: item)
-      var background = UIBackgroundConfiguration.listCell()
+      var background = UIBackgroundConfiguration.listGroupedCell()
       background.backgroundColor = Palette.bgPanel
       cell.backgroundConfiguration = background
     }

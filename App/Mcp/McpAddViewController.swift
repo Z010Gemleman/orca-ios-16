@@ -188,7 +188,7 @@ final class McpCustomServerViewController: McpPageController {
     super.viewDidLoad()
     title = String(localized: "mcpServers.customServer", defaultValue: "Custom server")
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "mcpServers.addButton", defaultValue: "Add"), style: .prominent, target: self, action: #selector(addServer))
+      title: String(localized: "mcpServers.addButton", defaultValue: "Add"), style: .done, target: self, action: #selector(addServer))
     field.onChange = { [weak self] in
       self?.error = nil
       self?.typedChanged()
@@ -484,7 +484,7 @@ final class McpSecretsViewController: McpHeadersViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "common.save", defaultValue: "Save"), style: .prominent, target: self, action: #selector(saveHeaders))
+      title: String(localized: "common.save", defaultValue: "Save"), style: .done, target: self, action: #selector(saveHeaders))
     show()
   }
 

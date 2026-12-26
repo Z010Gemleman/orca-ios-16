@@ -2,7 +2,7 @@ import OrcaCore
 import UIKit
 
 /// The files one desktop published (artifacts/MobileArtifacts.tsx).
-final class ArtifactsViewController: UIViewController {
+final class ArtifactsViewController: TrackedController {
   private enum Item: Hashable {
     case artifact(String)
     case more
@@ -79,8 +79,8 @@ final class ArtifactsViewController: UIViewController {
     clock?.cancel()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = session.connectionState
     show()
   }
@@ -244,7 +244,7 @@ final class ArtifactsViewController: UIViewController {
 
   private func configureDataSource() {
     func panel() -> UIBackgroundConfiguration {
-      var background = UIBackgroundConfiguration.listCell()
+      var background = UIBackgroundConfiguration.listGroupedCell()
       background.backgroundColor = Palette.bgPanel
       return background
     }

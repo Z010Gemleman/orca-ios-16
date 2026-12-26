@@ -19,8 +19,8 @@ final class ImageViewerController: UIViewController, UIPageViewControllerDataSou
   private let pages = UIPageViewController(
     transitionStyle: .scroll, navigationOrientation: .horizontal, options: [.interPageSpacing: 20])
   private let backdrop = UIView()
-  private let closeButton = UIButton(configuration: .glass())
-  private let actionsButton = UIButton(configuration: .glass())
+  private let closeButton = UIButton(configuration: .tinted())
+  private let actionsButton = UIButton(configuration: .tinted())
   private let counter = UILabel()
   private var chrome: [UIView] { [closeButton, actionsButton, counter] }
   private var chromeHidden = false

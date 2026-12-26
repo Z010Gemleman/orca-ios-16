@@ -84,7 +84,7 @@ final class NewBotViewController: SettingsPageViewController {
       primaryAction: UIAction(title: String(localized: "bots.new.create", defaultValue: "Create")) { [weak self] _ in
         self?.create()
       })
-    navigationItem.rightBarButtonItem?.style = .prominent
+    navigationItem.rightBarButtonItem?.style = .done
     if let mascotId { header.avatar.show(mascot: mascotId) }
     header.onShuffle = { [weak self] in self?.shuffle() }
     tableView.tableHeaderView = header
@@ -100,8 +100,8 @@ final class NewBotViewController: SettingsPageViewController {
   }
 
   /// Follows the chosen desktop coming and going while the form is up.
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = sessions.map { BotDirectory.refusal($0) }
     let reachable = BotDirectory.refusal(session) == nil
     if reachable, choices?.failed != false { read() }

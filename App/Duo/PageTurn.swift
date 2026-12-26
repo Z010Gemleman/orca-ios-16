@@ -20,7 +20,7 @@ enum PageTurn {
         page?.transform = CGAffineTransform(translationX: way.dx, y: way.dy)
       }
     }
-    UIView.animate(springDuration: 0.36, bounce: 0, options: [.allowUserInteraction]) { page?.transform = .identity }
+    UIView.animateCompat(springDuration: 0.36, bounce: 0, options: [.allowUserInteraction]) { page?.transform = .identity }
     UIView.animate(withDuration: 0.2, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
       old.alpha = 0
       if !still { old.transform = CGAffineTransform(translationX: -way.dx * 0.6, y: -way.dy * 0.6) }

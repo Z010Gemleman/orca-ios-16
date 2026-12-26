@@ -278,7 +278,7 @@ final class WorkspaceSourcePickerViewController: UIViewController {
   private func rebuildModeBar() {
     modeBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
     for option in availableModes {
-      var configuration: UIButton.Configuration = option == mode ? .prominentGlass() : .glass()
+      var configuration: UIButton.Configuration = option == mode ? .filled() : .tinted()
       configuration.title = option.title
       configuration.image = option.icon?.image(size: 14)
       configuration.imagePadding = 4

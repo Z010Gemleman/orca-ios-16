@@ -4,7 +4,7 @@ import UIKit
 
 /// One item's page (items/MobileBotItemPage.tsx): its title and words, Status, Snoozed and Chat, Done means, its
 /// links, and its Activity with a comment box below. The agent's question opens on a sheet of its own.
-final class BotItemViewController: UIViewController, DetailPage {
+final class BotItemViewController: TrackedController, DetailPage {
   var onOpenChat: ((String) -> Void)?
   /// The section it was opened from, in order; empty for a closed item not read yet.
   var walk: [String] = []
@@ -43,7 +43,7 @@ final class BotItemViewController: UIViewController, DetailPage {
   private let notice = TextLabel(size: 13, color: Palette.textSecondary, alignment: .center, lines: 0)
   private let strip = BotItemAskStrip()
   private let steps = BotItemStepRow()
-  private let toBottom = UIButton(configuration: .glass())
+  private let toBottom = UIButton(configuration: .tinted())
   private let dim = UIView()
 
   private var expanded: Set<String> = []
@@ -131,17 +131,16 @@ final class BotItemViewController: UIViewController, DetailPage {
       suggestions.panel.trailingAnchor.constraint(equalTo: input.trailingAnchor),
       suggestions.panel.bottomAnchor.constraint(equalTo: composer.topAnchor),
     ])
-    view.keyboardLayoutGuide.usesBottomSafeArea = true
     wireComposer()
     strip.onOpen = { [weak self] in self?.openAsk() }
     strip.onHide = { [weak self] in
       guard let self else { return }
       plainFor = replyTarget?.askId
-      setNeedsUpdateProperties()
+      requestRender()
     }
     steps.onStep = { [weak self] in self?.step($0) }
     restoreDraft()
-    registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: BotItemViewController, _) in
+    watchAppearance { (controller: BotItemViewController, _) in
       controller.render()
     }
   }
@@ -164,11 +163,11 @@ final class BotItemViewController: UIViewController, DetailPage {
     composer.onSend = { [weak self] text, attachments, _ in self?.send(text, attachments) }
     composer.onError = { [weak self] error in
       self?.attachmentError = error
-      self?.setNeedsUpdateProperties()
+      self?.requestRender()
     }
     composer.onAttachmentEdit = { [weak self] in
       self?.attachmentError = nil
-      self?.setNeedsUpdateProperties()
+      self?.requestRender()
     }
     composer.onPickPhotos = { [weak self] in
       var configuration = ChatPhotoPanel.configuration()
@@ -261,8 +260,8 @@ final class BotItemViewController: UIViewController, DetailPage {
 
   // MARK: Drawing
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = session.chatStatuses
     if images == nil, let home = bot?.homeWorktreeId { images = ChatImageLoader(api: session.api, worktreeId: home) }
     updateHeader()
@@ -351,7 +350,7 @@ final class BotItemViewController: UIViewController, DetailPage {
   private func render() {
     guard isViewLoaded, source != nil, measuredWidth > 0 else { return }
     guard let item else { return renderMissing() }
-    contentUnavailableConfiguration = nil
+    legacyEmptyConfiguration = nil
     let now = Date().timeIntervalSince1970 * 1000
     var snapshot = NSDiffableDataSourceSnapshot<Section, String>()
     var next: [String: Row] = [:]
@@ -426,12 +425,12 @@ final class BotItemViewController: UIViewController, DetailPage {
 
   private func renderMissing() {
     guard let missing = model.failure else {
-      var loading = UIContentUnavailableConfiguration.loading()
+      var loading = LegacyEmptyConfiguration.loading()
       loading.text = String(localized: "bots.items.loading", defaultValue: "Loading items…")
-      contentUnavailableConfiguration = loading
+      legacyEmptyConfiguration = loading
       return
     }
-    var empty = UIContentUnavailableConfiguration.empty()
+    var empty = LegacyEmptyConfiguration.empty()
     empty.text = String(localized: "bots.items.open.failed", defaultValue: "Couldn’t open this item.")
     empty.secondaryText =
       missing == .notFound
@@ -442,7 +441,7 @@ final class BotItemViewController: UIViewController, DetailPage {
     empty.button = .bordered()
     empty.button.title = String(localized: "bots.items.retry", defaultValue: "Retry")
     empty.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.model.read() }
-    contentUnavailableConfiguration = empty
+    legacyEmptyConfiguration = empty
   }
 
   private static func words(_ wait: BotItemCommentWait) -> String {
@@ -473,7 +472,7 @@ final class BotItemViewController: UIViewController, DetailPage {
     cell.accessibilityLabel = nil
     cell.accessibilityTraits = []
     cell.selectionStyle = .none
-    var background = UIBackgroundConfiguration.listCell()
+    var background = UIBackgroundConfiguration.listGroupedCell()
     background.backgroundColor = Palette.bgPanel
     let clear = UIBackgroundConfiguration.clear()
     switch row {
@@ -905,13 +904,13 @@ final class BotItemViewController: UIViewController, DetailPage {
       written = try BotGroupPost(text: text.trimmingCharacters(in: .whitespacesAndNewlines), attachments: attachments)
     } catch {
       attachmentError = ChatViewController.uploadWords(error)
-      return setNeedsUpdateProperties()
+      return requestRender()
     }
     guard written.text.utf16.count <= BotItemComment.textLimit else {
       let limit = BotItemComment.textLimit.formatted()
       attachmentError = String(
         localized: "bots.items.commentTextLimit", defaultValue: "A comment takes up to \(limit) characters. Shorten it and try again.")
-      return setNeedsUpdateProperties()
+      return requestRender()
     }
     var comment = BotItemComment(text: written.text)
     comment.images = written.imagePaths
@@ -988,7 +987,7 @@ final class BotItemViewController: UIViewController, DetailPage {
     let uid = walk[at + by]
     guard uid.isEmpty else { return show(uid) }
     stepping = true
-    setNeedsUpdateProperties()
+    requestRender()
     Task {
       if let closed = await readMoreClosed?() {
         walk = walk.filter { !$0.isEmpty } + closed.filter { !walk.contains($0) }
@@ -998,7 +997,7 @@ final class BotItemViewController: UIViewController, DetailPage {
           String(localized: "bots.items.readFailedClosedPage", defaultValue: "Couldn’t read more closed items."), kind: .error)
       }
       stepping = false
-      setNeedsUpdateProperties()
+      requestRender()
     }
   }
 
@@ -1022,7 +1021,7 @@ final class BotItemViewController: UIViewController, DetailPage {
     source.applySnapshotUsingReloadData(NSDiffableDataSourceSnapshot())
     restoreDraft()
     model.start(botId: bot?.id)
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   // MARK: Scrolling

@@ -67,13 +67,13 @@ final class ReviewFilesSheet: UITableViewController, UISearchResultsUpdating {
       grouped[folder, default: []].append(item)
     }
     folders = order.map { ($0, grouped[$0] ?? []) }
-    var empty: UIContentUnavailableConfiguration?
+    var empty: LegacyEmptyConfiguration?
     if folders.isEmpty {
       empty = .search()
       empty?.text = String(localized: "components.diffReviewFilesSheet.noMatches", defaultValue: "No files match")
       empty?.secondaryText = nil
     }
-    contentUnavailableConfiguration = empty
+    legacyEmptyConfiguration = empty
     tableView.reloadData()
   }
 

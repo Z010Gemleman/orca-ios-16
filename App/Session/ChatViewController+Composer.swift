@@ -262,7 +262,7 @@ extension ChatViewController {
     guard queue.rowCount > count, let entering = folded ? (count == 0 ? queue.pill : nil) : count == 0 ? queue : queue.lastRow else { return }
     entering.alpha = 0
     entering.transform = CGAffineTransform(translationX: 0, y: count == 0 ? 28 : 14)
-    UIView.animate(springDuration: 0.34, bounce: 0, options: .allowUserInteraction) {
+    UIView.animateCompat(springDuration: 0.34, bounce: 0, options: .allowUserInteraction) {
       entering.alpha = 1
       entering.transform = .identity
     }

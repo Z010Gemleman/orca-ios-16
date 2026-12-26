@@ -33,7 +33,7 @@ extension ChatViewController {
     composerParts.question = AnsweredQuestion(row: row, key: key)
     put(AnsweredQuestion.drafts[key] ?? .init())
     updateAnswering()
-    setNeedsUpdateProperties()
+    requestRender()
     traysChanged()
     composer.focus()
   }
@@ -48,7 +48,7 @@ extension ChatViewController {
     composerParts.stash = nil
     saveDraft()
     updateAnswering()
-    setNeedsUpdateProperties()
+    requestRender()
     traysChanged()
   }
 

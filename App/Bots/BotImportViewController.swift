@@ -206,7 +206,7 @@ final class BotImportViewController: UITableViewController {
 
   private lazy var createItem: UIBarButtonItem = {
     let create = UIBarButtonItem(
-      title: String(localized: "bots.new.create", defaultValue: "Create"), style: .prominent, target: nil, action: nil)
+      title: String(localized: "bots.new.create", defaultValue: "Create"), style: .done, target: nil, action: nil)
     create.primaryAction = UIAction(title: create.title ?? "") { [weak self] _ in self?.create() }
     return create
   }()

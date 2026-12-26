@@ -24,7 +24,7 @@ final class FirstRunChoicesViewController: UIViewController {
   private let steps: [Step]
   private let index: Int
   private let primary = UIButton(configuration: .orcaProminent())
-  private let secondary = UIButton(configuration: .glass())
+  private let secondary = UIButton(configuration: .tinted())
 
   init(steps: [Step], index: Int = 0) {
     self.steps = steps

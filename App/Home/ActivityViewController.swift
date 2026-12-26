@@ -2,7 +2,7 @@ import OrcaCore
 import UIKit
 
 /// Activity (home/tabs/MobileHomeActivityTab.tsx): what waits on the user and the turns that finished, on every desktop.
-final class ActivityViewController: UIViewController {
+final class ActivityViewController: TrackedController {
   private let model = AppModel.shared
   private let home = AgentHome.shared
   private lazy var collection = UICollectionView(frame: .zero, collectionViewLayout: layout())
@@ -56,9 +56,9 @@ final class ActivityViewController: UIViewController {
       UIAction { [weak self] _ in
         Haptics.select()
         self?.unreadOnly.toggle()
-        self?.setNeedsUpdateProperties()
+        self?.requestRender()
       }, for: .primaryActionTriggered)
-    var failed = UIButton.Configuration.glass()
+    var failed = UIButton.Configuration.tinted()
     failed.title = String(localized: "activity.empty.itemsFailed", defaultValue: "Couldn’t load some bot items")
     failed.subtitle = String(localized: "activity.empty.retry", defaultValue: "Retry")
     failed.buttonSize = .small
@@ -73,9 +73,9 @@ final class ActivityViewController: UIViewController {
     guard clock == nil else { return }
     order.startVisit()
     asks.start()
-    setNeedsUpdateProperties()
+    requestRender()
     clock = Task { [weak self] in
-      while (try? await Task.sleep(for: .seconds(60))) != nil { self?.setNeedsUpdateProperties() }
+      while (try? await Task.sleep(for: .seconds(60))) != nil { self?.requestRender() }
     }
   }
 
@@ -89,8 +89,8 @@ final class ActivityViewController: UIViewController {
     asks.stop()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     if let hostFilter, model.session(for: hostFilter) == nil { self.hostFilter = nil }
     let hosts = home.hosts(only: hostFilter)
     let sessions = BotDirectory.sessions(model).filter { session in
@@ -125,7 +125,7 @@ final class ActivityViewController: UIViewController {
   // MARK: Bars
 
   private func showToggle() {
-    var configuration = unreadOnly ? UIButton.Configuration.prominentGlass() : .glass()
+    var configuration = unreadOnly ? UIButton.Configuration.filled() : .tinted()
     configuration.title = String(localized: "activity.filter.unread", defaultValue: "Unread")
     if unreadOnly {
       configuration.baseBackgroundColor = Palette.accentBlue
@@ -155,7 +155,7 @@ final class ActivityViewController: UIViewController {
 
   private func show(only hostId: UUID?) {
     hostFilter = hostId
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   /// Both reach agents only: a bot's ask leaves when it is answered.
@@ -228,7 +228,7 @@ final class ActivityViewController: UIViewController {
     let cell = UICollectionView.CellRegistration<UICollectionViewListCell, String> { [weak self] cell, _, id in
       guard let self, let entry = self.byId[id] else { return }
       cell.contentConfiguration = self.configuration(for: entry)
-      var background = UIBackgroundConfiguration.listCell()
+      var background = UIBackgroundConfiguration.listGroupedCell()
       background.backgroundColor = Palette.bgBase
       cell.backgroundConfiguration = background
     }

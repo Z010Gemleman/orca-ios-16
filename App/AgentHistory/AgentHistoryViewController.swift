@@ -5,7 +5,7 @@ import UIKit
 /// desktop found on disk, scoped to this workspace, its project or everything, grouped by folder, with search,
 /// sort and an agent filter. A session opens its details: the recent messages, Resume and Hand off. Opened to
 /// hand off, a tap picks the session instead.
-final class AgentHistoryViewController: UITableViewController, UISearchResultsUpdating {
+final class AgentHistoryViewController: TrackedTableController, UISearchResultsUpdating {
   enum Mode { case browse, pickHandoff }
 
   let actions: AgentHistoryActions
@@ -165,8 +165,8 @@ final class AgentHistoryViewController: UITableViewController, UISearchResultsUp
     loadIfNeeded()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     navigationItem.subtitle = worktree?.displayName ?? session.name
     let names = AgentHistorySession.chatNames(in: session.worktrees)
     let paths = scopePaths
@@ -446,7 +446,7 @@ final class AgentHistoryViewController: UITableViewController, UISearchResultsUp
 
   private func showState() {
     refreshLine?.set(loading && listing != nil)
-    var config: UIContentUnavailableConfiguration?
+    var config: LegacyEmptyConfiguration?
     if unsupported {
       config = HostUpdateNotice.screen(
         session, feature: String(localized: "agentHistory.panel.needsNewerOrca", defaultValue: "Agent history needs a newer version."),
@@ -455,7 +455,7 @@ final class AgentHistoryViewController: UITableViewController, UISearchResultsUp
       config = .empty()
       config?.image = Lucide.wifiOff.image(size: 34, strokeWidth: 1.6)
       config?.text = String(localized: "agentHistory.useAgentHistoryState.waitingForHost", defaultValue: "Waiting for host…")
-      var reconnect = UIButton.Configuration.glass()
+      var reconnect = UIButton.Configuration.tinted()
       reconnect.title = String(localized: "common.offline.reconnect", defaultValue: "Reconnect")
       config?.button = reconnect
       config?.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.session.nudge(retryRelay: true) }
@@ -467,7 +467,7 @@ final class AgentHistoryViewController: UITableViewController, UISearchResultsUp
       config?.image = Lucide.circleAlert.image(size: 34, strokeWidth: 1.6)
       config?.text = String(localized: "agentHistory.useAgentHistoryState.loadFailed", defaultValue: "Unable to load agent sessions")
       config?.secondaryText = loadError
-      var retry = UIButton.Configuration.glass()
+      var retry = UIButton.Configuration.tinted()
       retry.title = String(localized: "common.retry", defaultValue: "Retry")
       config?.button = retry
       config?.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.load() }
@@ -481,7 +481,7 @@ final class AgentHistoryViewController: UITableViewController, UISearchResultsUp
         : scope != .all
           ? String(localized: "agentHistory.panel.emptyScope", defaultValue: "No past agent sessions in this scope.") : nil
       if agents != nil {
-        var all = UIButton.Configuration.glass()
+        var all = UIButton.Configuration.tinted()
         all.title = String(localized: "agentHistory.panel.showAllAgents", defaultValue: "Show all agents")
         config?.button = all
         config?.buttonProperties.primaryAction = UIAction { [weak self] _ in
@@ -492,7 +492,7 @@ final class AgentHistoryViewController: UITableViewController, UISearchResultsUp
       }
     }
     config?.imageProperties.tintColor = Palette.textMuted
-    contentUnavailableConfiguration = config
+    legacyEmptyConfiguration = config
   }
 
   private func rebuildMenu() {

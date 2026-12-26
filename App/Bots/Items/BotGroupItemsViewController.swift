@@ -125,7 +125,7 @@ final class BotGroupItemsModel {
 }
 
 /// A room's Items (bots/MobileBotGroupItems.tsx): its members' items in one list, each saying whose it is.
-final class BotGroupItemsViewController: UITableViewController {
+final class BotGroupItemsViewController: TrackedTableController {
   /// Shows the group's room with this thread, its first room for nil.
   var onOpenRoom: ((String?) -> Void)?
 
@@ -206,8 +206,8 @@ final class BotGroupItemsViewController: UITableViewController {
     BotNeedsYouAnswers.shared.flush()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     model.sync()
     rebuild()
   }
@@ -252,14 +252,14 @@ final class BotGroupItemsViewController: UITableViewController {
     }
     sections = next
     tableView.reloadData()
-    contentUnavailableConfiguration = next.isEmpty ? state() : nil
+    legacyEmptyConfiguration = next.isEmpty ? state() : nil
   }
 
-  private func state() -> UIContentUnavailableConfiguration {
-    var glass = UIButton.Configuration.glass()
+  private func state() -> LegacyEmptyConfiguration {
+    var glass = UIButton.Configuration.tinted()
     if !model.allRead {
       guard online else {
-        var config = UIContentUnavailableConfiguration.empty()
+        var config = LegacyEmptyConfiguration.empty()
         config.image = Lucide.wifiOff.image(size: 34, strokeWidth: 1.6)
         config.imageProperties.tintColor = Palette.textMuted
         config.text = String(
@@ -267,11 +267,11 @@ final class BotGroupItemsViewController: UITableViewController {
         return config
       }
       guard let error = model.error else {
-        var config = UIContentUnavailableConfiguration.loading()
+        var config = LegacyEmptyConfiguration.loading()
         config.text = String(localized: "bots.items.loading", defaultValue: "Loading items…")
         return config
       }
-      var config = UIContentUnavailableConfiguration.empty()
+      var config = LegacyEmptyConfiguration.empty()
       config.image = Lucide.circleAlert.image(size: 34, strokeWidth: 1.6)
       config.imageProperties.tintColor = Palette.textMuted
       config.text = String(localized: "bots.items.readFailedTitle", defaultValue: "Couldn’t load items")
@@ -281,7 +281,7 @@ final class BotGroupItemsViewController: UITableViewController {
       config.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.model.read() }
       return config
     }
-    var config = UIContentUnavailableConfiguration.empty()
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.inbox.image(size: 34, strokeWidth: 1.6)
     config.imageProperties.tintColor = Palette.textMuted
     if model.filters {

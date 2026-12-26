@@ -4,7 +4,7 @@ import UIKit
 /// A desktop's Accounts page (`/h/<id>/accounts`, accounts/MobileAccountsScreen.tsx): Claude's and Codex's
 /// accounts as picker groups, System default first, each with its usage windows and a check on the selected one;
 /// then every other agent's usage, and where to add accounts.
-final class HostAccountsViewController: UIViewController {
+final class HostAccountsViewController: TrackedController {
   private let session: HostSession
   private let scroll = UIScrollView()
   private let stack = UIStackView()
@@ -90,8 +90,8 @@ final class HostAccountsViewController: UIViewController {
 
   isolated deinit { updates?.cancel() }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     navigationItem.subtitle = session.name
     _ = session.status
     guard connected != wasConnected else {
@@ -804,7 +804,7 @@ private final class ResetCreditRow: UIView {
     ])
     main.axis = .vertical
     main.spacing = 2
-    var configuration = UIButton.Configuration.glass()
+    var configuration = UIButton.Configuration.tinted()
     configuration.title =
       resetting
       ? String(localized: "components.codexResetCreditAction.resetting", defaultValue: "Resetting…")

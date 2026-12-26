@@ -158,8 +158,8 @@ final class BotShareReviewViewController: SettingsActionPageController {
     navigationItem.backButtonDisplayMode = .minimal
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     guard let review = receive.review else { return }
     decor = [:]
     avatar.show(review)
@@ -236,8 +236,8 @@ final class BotShareReviewListViewController: SettingsActionPageController {
     )
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     decor = [:]
     var sections: [Section] = []
     switch list {
@@ -340,7 +340,7 @@ final class BotShareCreateViewController: SettingsActionPageController {
     let create = String(localized: "bots.new.create", defaultValue: "Create")
     navigationItem.rightBarButtonItem = UIBarButtonItem(
       title: create, image: nil, primaryAction: UIAction(title: create) { [weak self] _ in self?.create() })
-    navigationItem.rightBarButtonItem?.style = .prominent
+    navigationItem.rightBarButtonItem?.style = .done
     header.onShuffle = { [weak self] in
       guard let self, !creating else { return }
       let shown = receive.chosenMascot ?? receive.sharedMascot
@@ -359,8 +359,8 @@ final class BotShareCreateViewController: SettingsActionPageController {
 
   private var hasName: Bool { !receive.shownName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     refresh()
   }
 
@@ -480,8 +480,8 @@ final class BotOriginalViewController: BotSettingsPageController {
     title = String(localized: "bots.share.receive.sharedBot", defaultValue: "Shared bot")
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     if route.online, !wasOnline { load() }
     wasOnline = route.online
   }

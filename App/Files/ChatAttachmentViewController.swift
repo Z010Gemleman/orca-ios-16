@@ -40,9 +40,9 @@ final class ChatAttachmentViewController: UIViewController, QLPreviewControllerD
   }
 
   private func load() {
-    var waiting = UIContentUnavailableConfiguration.loading()
+    var waiting = LegacyEmptyConfiguration.loading()
     waiting.text = String(localized: "chat.attachmentPreview.loading", defaultValue: "Loading attachment…")
-    contentUnavailableConfiguration = waiting
+    legacyEmptyConfiguration = waiting
     loading?.cancel()
     loading = Task { [weak self, api, path] in
       do {
@@ -75,7 +75,7 @@ final class ChatAttachmentViewController: UIViewController, QLPreviewControllerD
     let file = folder.appendingPathComponent(name)
     try data.write(to: file)
     self.file = file
-    contentUnavailableConfiguration = nil
+    legacyEmptyConfiguration = nil
     navigationItem.subtitle = FileShare.byteText(data.count)
     let share = UIBarButtonItem(image: Lucide.share.image(size: 20), primaryAction: nil)
     share.accessibilityLabel = String(localized: "files.fileShare.share", defaultValue: "Share")
@@ -151,17 +151,17 @@ final class ChatAttachmentViewController: UIViewController, QLPreviewControllerD
   }
 
   private func say(_ message: String, retries: Bool = false) {
-    var configuration = UIContentUnavailableConfiguration.empty()
+    var configuration = LegacyEmptyConfiguration.empty()
     configuration.image = Lucide.file.image(size: 32)
     configuration.text = title
     configuration.secondaryText = message
     if retries {
-      var button = UIButton.Configuration.glass()
+      var button = UIButton.Configuration.tinted()
       button.title = String(localized: "common.retry", defaultValue: "Retry")
       configuration.button = button
       configuration.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.load() }
     }
-    contentUnavailableConfiguration = configuration
+    legacyEmptyConfiguration = configuration
   }
 
   func numberOfPreviewItems(in controller: QLPreviewController) -> Int { file == nil ? 0 : 1 }

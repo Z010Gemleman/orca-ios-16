@@ -5,7 +5,7 @@ import UIKit
 /// the pill that picks it.
 @MainActor
 final class HomeTabHost {
-  let button = UIButton(configuration: .glass())
+  let button = UIButton(configuration: .tinted())
   /// Called after another computer is picked.
   var onPick: (() -> Void)?
   private let model = AppModel.shared

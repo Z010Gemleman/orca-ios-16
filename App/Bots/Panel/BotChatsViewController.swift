@@ -3,7 +3,7 @@ import UIKit
 
 /// The panel's Chats tab (bots/MobileBotChatsTab.tsx): Home Chat, side chats, connector threads and automation
 /// runs, each with the workers it started. A tap opens the chat, or the worker's workspace.
-final class BotChatsViewController: UITableViewController, UISearchResultsUpdating {
+final class BotChatsViewController: TrackedTableController, UISearchResultsUpdating {
   private enum Search {
     case idle, reading
     case found(BotChatSearch)
@@ -78,8 +78,8 @@ final class BotChatsViewController: UITableViewController, UISearchResultsUpdati
     BotChatLineConfiguration.make(line, in: drawn, model: model)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     rebuild()
   }
 
@@ -109,15 +109,15 @@ final class BotChatsViewController: UITableViewController, UISearchResultsUpdati
   }
 
   private func showState() {
-    var config: UIContentUnavailableConfiguration?
+    var config: LegacyEmptyConfiguration?
     func empty(_ icon: Lucide, _ title: String?, _ body: String? = nil, button: String? = nil, action: (() -> Void)? = nil) {
-      var next = UIContentUnavailableConfiguration.empty()
+      var next = LegacyEmptyConfiguration.empty()
       next.image = icon.image(size: 34, strokeWidth: 1.6)
       next.imageProperties.tintColor = Palette.textMuted
       next.text = title
       next.secondaryText = body
       if let button, let action {
-        var glass = UIButton.Configuration.glass()
+        var glass = UIButton.Configuration.tinted()
         glass.title = button
         next.button = glass
         next.buttonProperties.primaryAction = UIAction { _ in action() }
@@ -155,7 +155,7 @@ final class BotChatsViewController: UITableViewController, UISearchResultsUpdati
         .messageSquare, String(localized: "bots.chats.none", defaultValue: "No chats yet"),
         String(localized: "bots.chats.noneBody", defaultValue: "Conversations with \(route.bot?.name ?? "") will appear here."))
     }
-    contentUnavailableConfiguration = config
+    legacyEmptyConfiguration = config
   }
 
   // MARK: Search, on the desktop

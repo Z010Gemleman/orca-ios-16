@@ -58,18 +58,18 @@ final class BranchPickerViewController: UITableViewController, UISearchResultsUp
     shown = query.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(query) }
     tableView.reloadData()
     if branches == nil, !failed {
-      contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
+      legacyEmptyConfiguration = LegacyEmptyConfiguration.loading()
     } else if shown.isEmpty {
-      var empty = UIContentUnavailableConfiguration.empty()
+      var empty = LegacyEmptyConfiguration.empty()
       empty.text = String(localized: "pullRequest.createSheet.noBranches", defaultValue: "No matching branches")
       if failed {
         empty.button = .gray()
         empty.button.title = String(localized: "common.retry", defaultValue: "Retry")
         empty.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.load() }
       }
-      contentUnavailableConfiguration = empty
+      legacyEmptyConfiguration = empty
     } else {
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = nil
     }
   }
 

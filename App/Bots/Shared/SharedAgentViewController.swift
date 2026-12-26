@@ -3,7 +3,7 @@ import UIKit
 
 /// A teammate's agent (bots/shared-agents/MobileSharedAgentPage.tsx): New chat, then your own chats with it. Opens
 /// while its owner's computer is away too, saying so.
-final class SharedAgentViewController: UITableViewController, DetailPage {
+final class SharedAgentViewController: TrackedTableController, DetailPage {
   var shareId: String { row.id }
   private enum Section { case start, chats }
 
@@ -46,8 +46,8 @@ final class SharedAgentViewController: UITableViewController, DetailPage {
 
   private var canOpen: Bool { row.isLive && !starting }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     if let current = AppModel.shared.sharedAgents.row(shareId: row.id, on: row.pairedHostId) {
       row = current
       gone = false
@@ -64,7 +64,7 @@ final class SharedAgentViewController: UITableViewController, DetailPage {
     // What its workers do happens in the owner's workspaces.
     lines = gone ? [] : drawn.lines.filter { if case .worker = $0 { false } else { true } }
     tableView.reloadData()
-    contentUnavailableConfiguration = gone
+    legacyEmptyConfiguration = gone
       ? SharedAgentText.removed(row) { [weak self] in self?.navigationController?.popToRootViewController(animated: true) } : nil
   }
 
@@ -159,11 +159,11 @@ final class SharedAgentViewController: UITableViewController, DetailPage {
     guard canOpen else { return }
     Haptics.select()
     starting = true
-    setNeedsUpdateProperties()
+    requestRender()
     Task {
       defer {
         starting = false
-        setNeedsUpdateProperties()
+        requestRender()
       }
       do {
         open(try await start(), title: title)

@@ -63,14 +63,14 @@ final class ChatQuoteBlock: UIView {
 final class ChatQuoteBar: UIView {
   var onDismiss: (() -> Void)?
   private(set) var quoted: String?
-  private let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+  private let glass = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
   private let heading = TextLabel(size: 12, color: Palette.accentBlue)
   private let block = ChatQuoteBlock()
 
   init() {
     super.init(frame: .zero)
     translatesAutoresizingMaskIntoConstraints = false
-    glass.cornerConfiguration = .uniformCorners(radius: 18)
+    glass.compatRadius(18)
     glass.translatesAutoresizingMaskIntoConstraints = false
     heading.text = String(localized: "orcaios.chat.quoting", defaultValue: "Quoting")
     let close = UIButton(

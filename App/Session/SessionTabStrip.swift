@@ -25,10 +25,8 @@ final class SessionTabStrip: UIView {
   /// Glass with a light dark tint: the chat scrolling under the strip reads muted rather than as words
   /// behind the tabs, while the glass still shows. A device renders the tint much stronger than the
   /// simulator; past a quarter it turns solid black.
-  private static func tabGlass(tint: UIColor? = UIColor.black.withAlphaComponent(0.22)) -> UIGlassEffect {
-    let glass = UIGlassEffect(style: .regular)
-    glass.tintColor = tint
-    glass.isInteractive = true
+  private static func tabGlass(tint: UIColor? = UIColor.black.withAlphaComponent(0.22)) -> UIBlurEffect {
+    let glass = UIBlurEffect(style: .systemMaterial)
     return glass
   }
 
@@ -59,7 +57,7 @@ final class SessionTabStrip: UIView {
     translatesAutoresizingMaskIntoConstraints = false
 
     capsule.isHidden = true
-    capsule.cornerConfiguration = .capsule()
+    capsule.compatRadius(20)
     capsule.translatesAutoresizingMaskIntoConstraints = false
     scroll.showsHorizontalScrollIndicator = false
     scroll.alwaysBounceHorizontal = false
@@ -79,7 +77,7 @@ final class SessionTabStrip: UIView {
     addButton.accessibilityLabel = String(localized: "session.sheets.newTab", defaultValue: "New tab")
     addButton.translatesAutoresizingMaskIntoConstraints = false
 
-    addGlass.cornerConfiguration = .capsule()
+    addGlass.compatRadius(20)
     addGlass.translatesAutoresizingMaskIntoConstraints = false
     addSubview(capsule)
     addSubview(addGlass)

@@ -255,7 +255,7 @@ struct BotItemLinkRows {
 }
 
 /// Every link of an item, with a search and one kind at a time (items/MobileBotItemLinksPage.tsx).
-final class BotItemLinksViewController: UITableViewController, UISearchResultsUpdating {
+final class BotItemLinksViewController: TrackedTableController, UISearchResultsUpdating {
   private enum Kind: CaseIterable {
     case all, workers, pullRequests, files
 
@@ -312,8 +312,8 @@ final class BotItemLinksViewController: UITableViewController, UISearchResultsUp
       }, for: .valueChanged)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     reload()
   }
 
@@ -335,9 +335,9 @@ final class BotItemLinksViewController: UITableViewController, UISearchResultsUp
       kind.has(row) && (words.isEmpty || BotItemLinkRows.searchWords(row).localizedCaseInsensitiveContains(words))
     }
     tableView.reloadData()
-    var empty = UIContentUnavailableConfiguration.empty()
+    var empty = LegacyEmptyConfiguration.empty()
     empty.text = String(localized: "common.noMatch.title", defaultValue: "No matches")
-    contentUnavailableConfiguration = rows.isEmpty ? empty : nil
+    legacyEmptyConfiguration = rows.isEmpty ? empty : nil
   }
 
   override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {

@@ -356,7 +356,7 @@ final class ChatPromptCard: ChatTrayCard {
     case .paired(let allow, let session, let deny, let stop):
       let no = option(deny, style: .glass)
       let yes = option(allow, style: .prominent)
-      let more = UIButton(configuration: .glass())
+      let more = UIButton(configuration: .tinted())
       more.configuration?.image = Lucide.ellipsis.image(size: 18, strokeWidth: 2)
       more.configuration?.baseForegroundColor = Palette.textPrimary
       more.accessibilityLabel = String(localized: "chat.message.moreActions", defaultValue: "More actions")
@@ -631,8 +631,8 @@ final class ChatPromptCard: ChatTrayCard {
   static func button(_ title: String, style: ButtonStyle, subtitle: String? = nil, action: @escaping () -> Void) -> UIButton {
     var configuration: UIButton.Configuration =
       switch style {
-      case .prominent: .prominentGlass()
-      case .glass: .glass()
+      case .prominent: .filled()
+      case .glass: .tinted()
       case .plain: .plain()
       }
     configuration.attributedTitle = AttributedString(

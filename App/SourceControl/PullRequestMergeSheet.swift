@@ -44,7 +44,7 @@ final class PullRequestMergeSheet: UITableViewController {
       navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
     } else {
       navigationItem.rightBarButtonItem = UIBarButtonItem(
-        title: String(localized: "pullRequest.prActionsSection.mergeButton", defaultValue: "Merge"), style: .prominent, target: self,
+        title: String(localized: "pullRequest.prActionsSection.mergeButton", defaultValue: "Merge"), style: .done, target: self,
         action: #selector(merge))
     }
   }

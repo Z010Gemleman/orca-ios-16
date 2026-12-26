@@ -74,8 +74,8 @@ struct ChatEmptyState: Equatable {
     Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true ? "，" : " "
   }
 
-  var configuration: UIContentUnavailableConfiguration {
-    var configuration = isLoading ? UIContentUnavailableConfiguration.loading() : .empty()
+  var configuration: LegacyEmptyConfiguration {
+    var configuration = isLoading ? LegacyEmptyConfiguration.loading() : .empty()
     configuration.text = title
     configuration.textProperties.font = .systemFont(ofSize: isLoading ? 15 : 17, weight: isLoading ? .regular : .semibold)
     configuration.textProperties.color = isLoading ? Palette.textMuted : Palette.textPrimary
@@ -94,7 +94,7 @@ struct ChatEmptyState: Equatable {
 
 /// Sits over an empty transcript and lets touches through.
 final class ChatEmptyStateView: UIView {
-  private let content = UIContentUnavailableView(configuration: .empty())
+  private let content = LegacyEmptyView(configuration: .empty())
   private(set) var state: ChatEmptyState?
 
   init() {

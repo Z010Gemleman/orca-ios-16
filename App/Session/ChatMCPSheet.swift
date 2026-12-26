@@ -3,7 +3,7 @@ import SafariServices
 import UIKit
 
 /// `/mcp`: the servers the chat's agent connects, grouped by where they come from, each with what can be done to it.
-final class ChatMCPSheet: UITableViewController {
+final class ChatMCPSheet: TrackedTableController {
   private let panel: ChatMCPPanel
   private let agent: String
   private let host: String
@@ -71,12 +71,12 @@ final class ChatMCPSheet: UITableViewController {
     }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     groups = panel.groups
     _ = (panel.pending?.server, panel.signIn, panel.failure)
     navigationItem.subtitle = summary
-    contentUnavailableConfiguration = empty()
+    legacyEmptyConfiguration = empty()
     // A field being typed in must outlive a poll.
     if !(view.firstField?.isFirstResponder ?? false) || panel.signIn == nil { tableView.reloadData() }
   }
@@ -111,9 +111,9 @@ final class ChatMCPSheet: UITableViewController {
 
   private func empty() -> UIContentConfiguration? {
     guard panel.servers.isEmpty else { return nil }
-    var words = UIContentUnavailableConfiguration.empty()
+    var words = LegacyEmptyConfiguration.empty()
     switch panel.phase {
-    case .loading: return UIContentUnavailableConfiguration.loading()
+    case .loading: return LegacyEmptyConfiguration.loading()
     case .ready: words.text = String(localized: "chat.mcp.empty", defaultValue: "No MCP servers are set up for this chat.")
     case .notRunning:
       words.text = String(localized: "chat.mcp.notRunning", defaultValue: "MCP servers connect when you send your next message.")

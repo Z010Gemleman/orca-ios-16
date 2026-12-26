@@ -66,7 +66,7 @@ enum GitDiffItem: Hashable {
 /// The files of one section, one diff at a time (source-control/review): lines with additions and removals
 /// coloured, three lines of context around each change and the rest folded until tapped. Tapping lines selects them
 /// for a note; the toolbar steps through the files, staging or marking them viewed on the way.
-final class GitDiffViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, CreaseReader, DetailPage {
+final class GitDiffViewController: TrackedController, UITableViewDataSource, UITableViewDelegate, CreaseReader, DetailPage {
   /// How a file that isn't a working-tree change is read.
   enum Comparison {
     case workingTree
@@ -222,8 +222,8 @@ final class GitDiffViewController: UIViewController, UITableViewDataSource, UITa
     showToolbar(animated: animated)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = (review.notes, review.progress)
     let connected = session.connectionState == .connected
     if connected, !wasConnected {
@@ -540,10 +540,10 @@ final class GitDiffViewController: UIViewController, UITableViewDataSource, UITa
     }
     rows += notes.filter { $0.line == nil }.map(Row.note)
     var empty = false
-    contentUnavailableConfiguration = nil
+    legacyEmptyConfiguration = nil
     switch content {
     case .loading:
-      if rows.isEmpty { contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading() }
+      if rows.isEmpty { legacyEmptyConfiguration = LegacyEmptyConfiguration.loading() }
     case .image(let image):
       rows.append(.image(image))
     case .notice(let title, let message, let retry):
@@ -665,7 +665,7 @@ final class GitDiffViewController: UIViewController, UITableViewDataSource, UITa
   }
 
   private static func primary(_ title: String, _ action: @escaping () -> Void) -> UIBarButtonItem {
-    let item = UIBarButtonItem(title: title, style: .prominent, target: nil, action: nil)
+    let item = UIBarButtonItem(title: title, style: .done, target: nil, action: nil)
     item.primaryAction = UIAction(title: title) { _ in action() }
     return item
   }
@@ -999,7 +999,7 @@ final class GitDiffViewController: UIViewController, UITableViewDataSource, UITa
       let cell = tableView.dequeueReusableCell(withIdentifier: "notice", for: indexPath)
       cell.backgroundColor = Palette.editorSurface
       cell.selectionStyle = .none
-      var config = UIContentUnavailableConfiguration.empty()
+      var config = LegacyEmptyConfiguration.empty()
       config.image = Lucide.fileText.image(size: 32)
       config.text = title
       config.secondaryText = message

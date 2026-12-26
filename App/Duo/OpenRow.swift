@@ -35,7 +35,7 @@ extension UIViewController {
 
   /// A row's background: `color`, raised while its page is open next to the list.
   func rowBackground(_ color: UIColor = Palette.bgBase, isOpen: Bool = false) -> UIBackgroundConfiguration {
-    var background = UIBackgroundConfiguration.listCell()
+    var background = UIBackgroundConfiguration.listGroupedCell()
     background.backgroundColor = isOpen ? Palette.bgRaised : color
     return background
   }

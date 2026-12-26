@@ -102,13 +102,13 @@ class BotHomeFilePageController: BotSettingsPageController {
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-  override func updateProperties() {
+  override func renderProperties() {
     // The route's reads read the file again.
     if readAt != route.reads {
       readAt = route.reads
       file.read()
     }
-    super.updateProperties()
+    super.renderProperties()
   }
 
   override func build(_ bot: Bot) -> [Section] {

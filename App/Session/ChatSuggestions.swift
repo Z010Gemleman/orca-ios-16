@@ -96,7 +96,7 @@ final class ChatSuggestionPanel: UIView, UITableViewDataSource, UITableViewDeleg
   var onButton: ((Row) -> Void)?
   /// The computer the bots' own pictures are read from.
   weak var host: HostSession?
-  private let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+  private let glass = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
   private let table = UITableView(frame: .zero, style: .plain)
   private var groups: [Group] = []
   private var height: NSLayoutConstraint!
@@ -106,7 +106,7 @@ final class ChatSuggestionPanel: UIView, UITableViewDataSource, UITableViewDeleg
   init() {
     super.init(frame: .zero)
     translatesAutoresizingMaskIntoConstraints = false
-    glass.cornerConfiguration = .uniformCorners(radius: .fixed(Radius.surface))
+    glass.compatRadius(Radius.surface)
     glass.clipsToBounds = true
     glass.translatesAutoresizingMaskIntoConstraints = false
     addSubview(glass)

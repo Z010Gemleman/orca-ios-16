@@ -5,7 +5,7 @@ import UIKit
 /// runs on, connecting an SSH one first), what it starts from (a name, or an issue, pull or merge request, Linear or
 /// Jira issue, or branch), the agent that starts in it, and folded options with the setup script. The button at the
 /// bottom makes it on this desktop, asking first before running a setup script it hasn't trusted, and opens it.
-final class NewWorkspaceViewController: UITableViewController {
+final class NewWorkspaceViewController: TrackedTableController {
   /// An agent choice; a nil id is a blank terminal.
   struct Agent: Equatable {
     let id: String?
@@ -118,7 +118,7 @@ final class NewWorkspaceViewController: UITableViewController {
   /// Once a page has been opened from here, the project is the user's choice.
   private var touched = false
 
-  private let createButton = UIButton(configuration: .prominentGlass())
+  private let createButton = UIButton(configuration: .filled())
   private let errorLabel = UILabel()
   private lazy var creationFooter = makeFooter()
 
@@ -205,10 +205,6 @@ final class NewWorkspaceViewController: UITableViewController {
     if let host = navigationController?.view {
       footer.translatesAutoresizingMaskIntoConstraints = false
       host.addSubview(footer)
-      let edge = UIScrollEdgeElementContainerInteraction()
-      edge.scrollView = tableView
-      edge.edge = .bottom
-      footer.addInteraction(edge)
       NSLayoutConstraint.activate([
         footer.leadingAnchor.constraint(equalTo: host.leadingAnchor),
         footer.trailingAnchor.constraint(equalTo: host.trailingAnchor),
@@ -353,14 +349,14 @@ final class NewWorkspaceViewController: UITableViewController {
     createButton.isEnabled = repo != nil && !creating && !sshGated && (group != nil || agentCheck != .pending)
     navigationItem.leftBarButtonItem?.isEnabled = !creating
     if repo != nil || !sections.isEmpty {
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = nil
     } else {
-      var content = session.hasLiveWorktrees ? UIContentUnavailableConfiguration.empty() : .loading()
+      var content = session.hasLiveWorktrees ? LegacyEmptyConfiguration.empty() : .loading()
       content.text =
         session.hasLiveWorktrees
         ? String(localized: "components.newWorktreeFormSheet.noProjectsFound", defaultValue: "No projects found")
         : String(localized: "components.newWorktreeFormSheet.loadingProjects", defaultValue: "Loading projects…")
-      contentUnavailableConfiguration = content
+      legacyEmptyConfiguration = content
     }
     errorLabel.text = errorText
     errorLabel.isHidden = errorText == nil
@@ -535,7 +531,7 @@ final class NewWorkspaceViewController: UITableViewController {
   // MARK: Footer
 
   private func makeFooter() -> UIView {
-    var configuration = UIButton.Configuration.prominentGlass()
+    var configuration = UIButton.Configuration.filled()
     configuration.baseBackgroundColor = Palette.textPrimary
     configuration.baseForegroundColor = Palette.bgBase
     configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
@@ -996,8 +992,8 @@ final class NewWorkspaceViewController: UITableViewController {
       choice?.page(session: session, onAdded: added) ?? AddProjectViewController(session: session, onAdded: added), large: true)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     // Projects the host lists after the form opened.
     let first = session.repos.first { !$0.isHidden }
     let state = (session.hasLiveWorktrees, session.status?.capabilities.count)
@@ -1402,7 +1398,7 @@ final class NewWorkspaceViewController: UITableViewController {
       cell.accessoryType = .none
       if ssh?.isConnected != true {
         let busy = connecting || ssh?.inProgress == true
-        var configuration = UIButton.Configuration.glass()
+        var configuration = UIButton.Configuration.tinted()
         configuration.title =
           busy
           ? String(localized: "components.newWorkspaceSshConnectionField.connecting", defaultValue: "Connecting...")
@@ -1500,7 +1496,7 @@ final class NewWorkspaceViewController: UITableViewController {
         content.secondaryText = String(
           localized: "components.newWorktreeModal.agentDetectionFailed", defaultValue: "Couldn’t check installed agents")
         content.secondaryTextProperties.color = Palette.textSecondary
-        var configuration = UIButton.Configuration.glass()
+        var configuration = UIButton.Configuration.tinted()
         configuration.title = String(localized: "common.retry", defaultValue: "Retry")
         configuration.buttonSize = .small
         let retry = UIButton(
@@ -1666,7 +1662,7 @@ private final class BorderedBox: UIView {
     layer.cornerRadius = Radius.control
     layer.cornerCurve = .continuous
     layer.borderWidth = 1
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (box: BorderedBox, _) in box.updateBorder() }
+    watchAppearance { (box: BorderedBox, _) in box.updateBorder() }
     updateBorder()
   }
 

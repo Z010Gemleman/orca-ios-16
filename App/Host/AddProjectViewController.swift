@@ -129,7 +129,7 @@ class HostFolderViewController: UITableViewController {
       guard let self, let directory = self.directory else { return }
       self.picked(directory)
     }
-    pick.style = .prominent
+    pick.style = .done
     toolbarItems = [.flexibleSpace(), pick, .flexibleSpace()]
     render()
     load()
@@ -200,22 +200,22 @@ class HostFolderViewController: UITableViewController {
     pick.isEnabled = directory != nil && !isDriveList && failure == nil && opening == nil && !isPicking
     pick.isHidden = directory == nil
     if let failure {
-      var content = UIContentUnavailableConfiguration.empty()
+      var content = LegacyEmptyConfiguration.empty()
       content.secondaryText = failure.message
-      content.button = .glass()
+      content.button = .tinted()
       content.button.title = String(localized: "common.retry", defaultValue: "Retry")
       content.buttonProperties.primaryAction = UIAction { [weak self] _ in
         self?.failure = nil
         if let path = failure.path { self?.open(path) } else { self?.load() }
         self?.render()
       }
-      contentUnavailableConfiguration = content
+      legacyEmptyConfiguration = content
     } else if directory == nil {
-      var content = UIContentUnavailableConfiguration.loading()
+      var content = LegacyEmptyConfiguration.loading()
       content.text = String(localized: "hostFolders.loadingFolders", defaultValue: "Loading folders…")
-      contentUnavailableConfiguration = content
+      legacyEmptyConfiguration = content
     } else {
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = nil
     }
     tableView.reloadData()
   }
@@ -316,7 +316,7 @@ private final class ParentFolderViewController: HostFolderViewController {
 }
 
 /// A short form: text fields, then a row with the parent folder, and one line under them.
-private class ProjectFormViewController: UITableViewController {
+private class ProjectFormViewController: TrackedTableController {
   struct Field {
     var placeholder: String
     var text = ""
@@ -559,7 +559,7 @@ private final class CreateProjectViewController: ProjectFormViewController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    create.style = .prominent
+    create.style = .done
     navigationItem.rightBarButtonItem = create
     updateRest()
   }
@@ -649,7 +649,7 @@ private final class CloneProjectViewController: ProjectFormViewController {
     super.viewDidLoad()
     // A failure seen before isn't this opening's; one still running is.
     if !clone.isRunning { clone.dismiss() }
-    start.style = .prominent
+    start.style = .done
     clone.onLanded = { [weak self, session] repo in
       session.adopt(repo)
       guard let self, self.viewIfLoaded?.window != nil else { return }
@@ -658,8 +658,8 @@ private final class CloneProjectViewController: ProjectFormViewController {
     renderClone()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = (clone.state, clone.isCancelling, clone.cancelUnconfirmed)
     renderClone()
   }
@@ -779,7 +779,7 @@ private final class CloneProjectViewController: ProjectFormViewController {
     navigationItem.rightBarButtonItem = showsForm ? start : nil
     switch clone.state {
     case .idle, .failed:
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = nil
     case .cloning(let name, let since):
       title = String(format: String(localized: "projectAdmission.cloningName", defaultValue: "Cloning %1$@"), name)
       showRunning(since: since)
@@ -787,20 +787,20 @@ private final class CloneProjectViewController: ProjectFormViewController {
         while (try? await Task.sleep(for: .seconds(1))) != nil { self?.showRunning(since: since) }
       }
     case .lost(let name):
-      var content = UIContentUnavailableConfiguration.empty()
+      var content = LegacyEmptyConfiguration.empty()
       content.text = String(format: String(localized: "projectAdmission.cloneLost", defaultValue: "Lost touch with %1$@"), session.name)
       content.secondaryText = String(
         format: String(
           localized: "projectAdmission.cloneLostMessage",
           defaultValue: "It may still be cloning %1$@ there. It shows in your projects when it’s done."), name)
-      content.button = .glass()
+      content.button = .tinted()
       content.button.title = String(localized: "common.close", defaultValue: "Close")
       content.buttonProperties.primaryAction = UIAction { [weak self] _ in
         self?.clone.dismiss()
         self?.navigationController?.popViewController(animated: true)
       }
       if clone.canCancel { addCancel(&content) }
-      contentUnavailableConfiguration = content
+      legacyEmptyConfiguration = content
     }
     if changed { tableView.reloadData() }
     updateRest()
@@ -809,7 +809,7 @@ private final class CloneProjectViewController: ProjectFormViewController {
   private func showRunning(since: Date) {
     let seconds = max(0, Int(Date().timeIntervalSince(since)))
     let elapsed = "\(seconds / 60):" + String(format: "%02d", seconds % 60)
-    var content = UIContentUnavailableConfiguration.loading()
+    var content = LegacyEmptyConfiguration.loading()
     content.text = String(format: String(localized: "projectAdmission.cloningElapsed", defaultValue: "Cloning… %1$@"), elapsed)
     content.textProperties.numberOfLines = 0
     if clone.cancelUnconfirmed {
@@ -818,10 +818,10 @@ private final class CloneProjectViewController: ProjectFormViewController {
         defaultValue: "Could not confirm cancellation. The clone may still be running.")
     }
     if clone.canCancel { addCancel(&content) }
-    contentUnavailableConfiguration = content
+    legacyEmptyConfiguration = content
   }
 
-  private func addCancel(_ content: inout UIContentUnavailableConfiguration) {
+  private func addCancel(_ content: inout LegacyEmptyConfiguration) {
     var button = UIButton.Configuration.plain()
     button.title = String(localized: "projectAdmission.cancelClone", defaultValue: "Cancel clone")
     button.showsActivityIndicator = clone.isCancelling

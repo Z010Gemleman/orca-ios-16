@@ -10,7 +10,7 @@ final class BotPictureHeader: UIView {
     addSubview(avatar)
     avatar.isUserInteractionEnabled = true
     avatar.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(shuffle)))
-    var configuration = UIButton.Configuration.glass()
+    var configuration = UIButton.Configuration.tinted()
     configuration.cornerStyle = .capsule
     configuration.image = Lucide.shuffle.image(size: 14, strokeWidth: 2)
     configuration.baseForegroundColor = Palette.textPrimary

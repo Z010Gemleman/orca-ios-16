@@ -25,11 +25,11 @@ final class TerminalOverlay: UIView {
   private let card = GlassSurface()
   private let title = TextLabel(size: 17, weight: .semibold, alignment: .center, lines: 0)
   private let reason = TextLabel(size: 15, color: Palette.textSecondary, alignment: .center, lines: 0)
-  private let latest = UIButton(configuration: .glass())
+  private let latest = UIButton(configuration: .tinted())
 
   init() {
     super.init(frame: .zero)
-    pill.cornerConfiguration = .capsule()
+    pill.compatRadius(20)
     spinner.hidesWhenStopped = false
     spinner.keepWidth()
     let row = UIStackView(arrangedSubviews: [spinner, loading])
@@ -38,7 +38,7 @@ final class TerminalOverlay: UIView {
     pill.contentView.addSubview(row)
     row.pin(to: pill.contentView, insets: UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16))
 
-    card.cornerConfiguration = .corners(radius: .fixed(Radius.floating))
+    card.compatRadius(Radius.floating)
     card.isHidden = true
     let retry = UIButton(
       configuration: .orcaProminent(),

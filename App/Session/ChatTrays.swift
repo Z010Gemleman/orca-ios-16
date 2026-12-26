@@ -69,10 +69,9 @@ final class ChatPill: UIView {
 
   init(opens: Bool = false) {
     super.init(frame: .zero)
-    let effect = UIGlassEffect(style: .regular)
-    effect.isInteractive = opens
+    let effect = UIBlurEffect(style: .systemMaterial)
     let glass = UIVisualEffectView(effect: effect)
-    glass.cornerConfiguration = .capsule()
+    glass.compatRadius(20)
     addSubview(glass)
     glass.pin(to: self)
     label.lineBreakMode = .byTruncatingTail
@@ -120,8 +119,8 @@ class ChatTrayCard: UIView {
 
   init(insets: UIEdgeInsets = .init(top: Spacing.md, left: Spacing.lg, bottom: Spacing.md, right: Spacing.lg)) {
     super.init(frame: .zero)
-    let glass = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
-    glass.cornerConfiguration = .uniformCorners(radius: .fixed(Radius.floating))
+    let glass = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
+    glass.compatRadius(Radius.floating)
     addSubview(glass)
     glass.pin(to: self, insets: UIEdgeInsets(top: 0, left: Spacing.md, bottom: Spacing.sm, right: Spacing.md))
     content.axis = .vertical

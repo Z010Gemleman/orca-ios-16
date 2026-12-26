@@ -64,7 +64,7 @@ final class PullRequestTextSheet: UIViewController, UITextViewDelegate {
       navigationItem.leftBarButtonItems?.append(delete)
     }
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: submitTitle, style: .prominent, target: self, action: #selector(submit))
+      title: submitTitle, style: .done, target: self, action: #selector(submit))
     textView.text = draft ?? initial
     textView.font = Typography.font(16)
     textView.textColor = Palette.textPrimary

@@ -174,7 +174,7 @@ class BotConnectorSetupController: BotConnectorPageController {
   override func viewDidLoad() {
     super.viewDidLoad()
     navigationItem.leftBarButtonItem = closeItem
-    primaryItem.style = .prominent
+    primaryItem.style = .done
     if let name = route.bot?.name {
       navigationItem.subtitle = String(localized: "bots.setup.for", defaultValue: "for \(name)")
     }

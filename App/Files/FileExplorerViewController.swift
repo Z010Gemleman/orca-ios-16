@@ -113,7 +113,7 @@ enum WorkspaceUploads {
 /// page at a time with Show more for the rest. Folders drill in, files open their preview; a long press renames,
 /// copies, shares or deletes. The search field looks through the whole workspace, by name and inside files.
 /// Hosts older than `files.readDir` list the whole tree once with `files.list`.
-final class FileExplorerViewController: UITableViewController, UISearchResultsUpdating, UIDocumentPickerDelegate, CreaseLister {
+final class FileExplorerViewController: TrackedTableController, UISearchResultsUpdating, UIDocumentPickerDelegate, CreaseLister {
   private enum Row {
     case upload(FileUploads.Row)
     case entry(FileDirEntry)
@@ -223,8 +223,8 @@ final class FileExplorerViewController: UITableViewController, UISearchResultsUp
     askAboutClash()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let connected = session.connectionState == .connected
     if connected, !isLoading, loadError != nil { reload() }
     navigationItem.rightBarButtonItem = state.canEdit ? addItem : nil
@@ -340,7 +340,7 @@ final class FileExplorerViewController: UITableViewController, UISearchResultsUp
     isLoading = false
     isLoaded = true
     loadError = nil
-    setNeedsUpdateProperties()
+    requestRender()
     rebuild()
     readMarks()
   }
@@ -479,10 +479,10 @@ final class FileExplorerViewController: UITableViewController, UISearchResultsUp
   private func updateEmptyState() {
     refreshLine.set(isLoading && isLoaded && refreshControl?.isRefreshing != true)
     guard sections.isEmpty else {
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = nil
       return
     }
-    var config = UIContentUnavailableConfiguration.empty()
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.folder.image(size: 32)
     let connected = session.connectionState == .connected
     if !query.isEmpty {
@@ -492,7 +492,7 @@ final class FileExplorerViewController: UITableViewController, UISearchResultsUp
       } else {
         config.image = Lucide.search.image(size: 32)
         config.text = String(localized: "files.fileExplorerPanel.emptyState", defaultValue: "No files found")
-        config.button = .glass()
+        config.button = .tinted()
         config.button.title = String(localized: "common.noMatch.clearSearch", defaultValue: "Clear search")
         config.buttonProperties.primaryAction = UIAction { [weak self] _ in
           self?.navigationItem.searchController?.searchBar.text = ""
@@ -506,7 +506,7 @@ final class FileExplorerViewController: UITableViewController, UISearchResultsUp
         ? String(localized: "files.fileExplorerPanel.loadFailed", defaultValue: "Unable to load files")
         : String(localized: "files.fileExplorerRow.loadFolderFailed", defaultValue: "Unable to load folder")
       config.secondaryText = Self.reason(loadError)
-      config.button = .glass()
+      config.button = .tinted()
       config.button.title = String(localized: "common.retry", defaultValue: "Retry")
       config.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.reload() }
     } else if !isLoaded {
@@ -515,12 +515,12 @@ final class FileExplorerViewController: UITableViewController, UISearchResultsUp
     } else {
       config.text = String(localized: "files.fileExplorerPanel.emptyState", defaultValue: "No files found")
       if state.canEdit {
-        config.button = .glass()
+        config.button = .tinted()
         config.button.title = String(localized: "files.fileExplorerPanel.newEntry", defaultValue: "New")
         config.buttonProperties.menu = addMenu(folder: path)
       }
     }
-    contentUnavailableConfiguration = config
+    legacyEmptyConfiguration = config
   }
 
   override func numberOfSections(in tableView: UITableView) -> Int { sections.count }
@@ -1121,13 +1121,13 @@ private final class FileRowCell: UITableViewCell {
 @MainActor
 enum FileState {
   /// Waiting for the computer, with a way to try now.
-  static func offline(_ session: HostSession) -> UIContentUnavailableConfiguration {
-    var config = UIContentUnavailableConfiguration.empty()
+  static func offline(_ session: HostSession) -> LegacyEmptyConfiguration {
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.wifiOff.image(size: 32)
     config.text = String(format: String(localized: "common.offline.waitingFor", defaultValue: "Waiting for %@"), session.name)
     config.secondaryText = String(
       localized: "common.offline.message", defaultValue: "Check that the host is awake and Orca is running.")
-    config.button = .glass()
+    config.button = .tinted()
     config.button.title = String(localized: "common.offline.reconnect", defaultValue: "Reconnect")
     config.buttonProperties.primaryAction = UIAction { [weak session] _ in session?.nudge(retryRelay: true) }
     return config

@@ -3,7 +3,7 @@ import UIKit
 
 /// One of your chats with a teammate's agent (bots/shared-agents/MobileSharedAgentChat.tsx): the regular chat on the
 /// agent's own host, with no workspace, terminal or tabs around it.
-final class SharedAgentChatViewController: UIViewController {
+final class SharedAgentChatViewController: TrackedController {
   private var row: SharedAgents.Row
   private let sessionId: String
   private let chatTitle: String?
@@ -57,8 +57,8 @@ final class SharedAgentChatViewController: UIViewController {
     if isMovingFromParent { chat?.model.stop() }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let current = AppModel.shared.sharedAgents.row(shareId: row.id, on: row.pairedHostId)
     if let current { row = current }
     let owner = row.listing.ownerName
@@ -68,12 +68,12 @@ final class SharedAgentChatViewController: UIViewController {
     guard current != nil else {
       close()
       away.isHidden = true
-      contentUnavailableConfiguration = SharedAgentText.removed(row) { [weak self] in
+      legacyEmptyConfiguration = SharedAgentText.removed(row) { [weak self] in
         self?.navigationController?.popToRootViewController(animated: true)
       }
       return
     }
-    contentUnavailableConfiguration = nil
+    legacyEmptyConfiguration = nil
     if let session = row.session, opened?.session !== session || (opened?.knewHost == false && knowsHost) {
       open(on: session)
     }

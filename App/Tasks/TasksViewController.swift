@@ -4,7 +4,7 @@ import UIKit
 /// Tasks (tasks/MobileTasksScreen.tsx) for one desktop: For you, Issues and Pull requests, each mixing every source
 /// newest first. The bottom bar has Filter (sources, state, scope, sort, boards), search and New issue. A GitHub
 /// Project or Linear's board opens from Filter in place of the tabs' list.
-final class TasksViewController: UIViewController {
+final class TasksViewController: TrackedController {
   /// Called after "Create Workspace" made one, with its host and id, so the caller can open it.
   var onOpenWorkspace: ((HostSession, String) -> Void)?
 
@@ -195,13 +195,13 @@ final class TasksViewController: UIViewController {
     search.searchBar.autocorrectionType = .no
     search.searchBar.delegate = self
     navigationItem.searchController = search
-    navigationItem.preferredSearchBarPlacement = .integrated
+    navigationItem.preferredSearchBarPlacement = .stacked
     navigationItem.searchBarPlacementAllowsToolbarIntegration = true
     navigationItem.hidesSearchBarWhenScrolling = false
     filterItem = UIBarButtonItem(
       image: Lucide.slidersHorizontal.image(size: 20), primaryAction: UIAction { [weak self] _ in self?.showFilterSheet() })
     filterItem.accessibilityLabel = String(localized: "tasks.searchControl.filter", defaultValue: "Filter")
-    createItem = UIBarButtonItem(image: Lucide.plus.image(size: 20, strokeWidth: 2.2), style: .prominent, target: nil, action: nil)
+    createItem = UIBarButtonItem(image: Lucide.plus.image(size: 20, strokeWidth: 2.2), style: .done, target: nil, action: nil)
     createItem.primaryAction = UIAction(image: Lucide.plus.image(size: 20, strokeWidth: 2.2)) { [weak self] _ in
       self?.newIssue()
     }
@@ -281,8 +281,8 @@ final class TasksViewController: UIViewController {
     navigationController?.setToolbarHidden(true, animated: animated)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let status = HostConnectionPresentation(session)
     let subtitle = NSMutableAttributedString(
       string: "● ", attributes: [.foregroundColor: status.dot, .font: UIFont.systemFont(ofSize: 11)])
@@ -2236,28 +2236,28 @@ final class TasksViewController: UIViewController {
     refreshLine.set(!empty && isConnected && (loading || (openBoard == nil && feed.isReading)))
     let config = empty ? stateConfiguration() : nil
     // Behind the list, so the tabs above it stay live.
-    table.backgroundView = config.map { UIContentUnavailableView(configuration: $0) }
+    table.backgroundView = config.map { LegacyEmptyView(configuration: $0) }
   }
 
   private func showState() { showState(empty: rows.isEmpty && board.isHidden) }
 
-  private func stateConfiguration() -> UIContentUnavailableConfiguration? {
+  private func stateConfiguration() -> LegacyEmptyConfiguration? {
     func state(_ icon: Lucide, _ text: String, _ detail: String? = nil, button: String? = nil, action: (() -> Void)? = nil)
-      -> UIContentUnavailableConfiguration
+      -> LegacyEmptyConfiguration
     {
-      var config = UIContentUnavailableConfiguration.empty()
+      var config = LegacyEmptyConfiguration.empty()
       config.image = icon.image(size: 24, strokeWidth: 1.75)
       config.text = text
       config.secondaryText = detail
       if let button, let action {
-        var configuration = UIButton.Configuration.glass()
+        var configuration = UIButton.Configuration.tinted()
         configuration.title = button
         config.button = configuration
         config.buttonProperties.primaryAction = UIAction { _ in action() }
       }
       return config
     }
-    var config: UIContentUnavailableConfiguration
+    var config: LegacyEmptyConfiguration
     let busy = loading || hydrating || (openBoard == nil && feed.isReading)
     if !isSupported {
       config = state(.listTodo, String(localized: "tasks.listSurface.needsNewerOrca", defaultValue: "Tasks needs a newer version."))

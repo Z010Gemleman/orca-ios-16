@@ -211,7 +211,7 @@ final class TerminalTabController: UIViewController, WorkspaceContent, TerminalS
   override func viewDidLoad() {
     super.viewDidLoad()
     updateBackground()
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
+    watchAppearance { (self: Self, _) in
       self.updateBackground()
     }
 

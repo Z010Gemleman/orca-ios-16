@@ -27,7 +27,7 @@ final class BotShareLinkViewController: UIViewController {
     title = String(localized: "bots.share.receive.fromLink", defaultValue: "From a link")
     navigationItem.largeTitleDisplayMode = .never
     let next = UIBarButtonItem(
-      title: String(localized: "bots.share.receive.continue", defaultValue: "Continue"), style: .prominent,
+      title: String(localized: "bots.share.receive.continue", defaultValue: "Continue"), style: .done,
       target: nil, action: nil)
     next.primaryAction = UIAction(title: next.title ?? "") { [weak self] _ in self?.review() }
     navigationItem.rightBarButtonItem = next

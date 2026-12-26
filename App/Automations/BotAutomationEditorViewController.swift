@@ -53,8 +53,8 @@ final class BotAutomationEditorViewController: SettingsPageViewController {
     load()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = session.connectionState
     if online, saved == nil, error == nil { load() }
     draw()
@@ -133,7 +133,7 @@ final class BotAutomationEditorViewController: SettingsPageViewController {
     }
     let save = UIBarButtonItem(
       title: String(localized: "common.save", defaultValue: "Save"), primaryAction: UIAction { [weak self] _ in self?.save() })
-    save.style = .prominent
+    save.style = .done
     save.isEnabled = enabled && changed && draft?.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
     navigationItem.rightBarButtonItem = save
   }

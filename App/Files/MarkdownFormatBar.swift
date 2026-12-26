@@ -17,7 +17,7 @@ final class MarkdownFormatBar: UIInputView, UIInputViewAudioFeedback {
     allowsSelfSizing = true
     backgroundColor = .clear
     let pill = GlassSurface(interactive: true)
-    pill.cornerConfiguration = .capsule()
+    pill.compatRadius(20)
     let scroll = UIScrollView()
     scroll.showsHorizontalScrollIndicator = false
     let row = UIStackView()

@@ -4,7 +4,7 @@ import UIKit
 /// Connection log (app/connection-log.tsx, diagnostics/connection-diagnostics-view.tsx): the connection's state, what
 /// the recorded events suggest, and every step of dialing a desktop, copyable as a report. With more than one desktop
 /// paired, the title switches between them. With none, the app's own log can still be copied.
-final class NetworkDiagnosticsViewController: UIViewController {
+final class NetworkDiagnosticsViewController: TrackedController {
   private var session: HostSession?
   private let scroll = UIScrollView()
   private let stack = UIStackView()
@@ -76,8 +76,8 @@ final class NetworkDiagnosticsViewController: UIViewController {
     scrollToEnd(animated: false)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let sessions = Self.sessions
     navigationItem.titleMenuProvider = sessions.count < 2 ? nil : { [weak self] _ in self?.hostMenu() }
     navigationItem.subtitle = sessions.count < 2 ? nil : session?.name
@@ -167,7 +167,7 @@ final class NetworkDiagnosticsViewController: UIViewController {
     session = next
     shownEntries = []
     scrolledToEnd = false
-    setNeedsUpdateProperties()
+    requestRender()
     scroll.setContentOffset(CGPoint(x: 0, y: -scroll.adjustedContentInset.top), animated: false)
   }
 
@@ -208,7 +208,7 @@ final class NetworkDiagnosticsViewController: UIViewController {
     card.layer.cornerCurve = .continuous
     card.layer.borderWidth = 1 / max(1, view.traitCollection.displayScale)
     card.layer.borderColor = Palette.borderSubtle.cgColor
-    card.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (card: UIView, _: UITraitCollection) in
+    card.watchAppearance { (card: UIView, _: UITraitCollection) in
       card.layer.borderColor = Palette.borderSubtle.resolvedColor(with: card.traitCollection).cgColor
     }
     content.translatesAutoresizingMaskIntoConstraints = false

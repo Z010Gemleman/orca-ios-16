@@ -125,14 +125,14 @@ enum SharedAgentText {
   static func activityAt(_ bot: Bot) -> Double? { bot.raw["updatedAt"]?.doubleValue }
 
   /// Its owner stopped sharing it, or this account left.
-  static func removed(_ row: SharedAgents.Row, back: @escaping () -> Void) -> UIContentUnavailableConfiguration {
-    var config = UIContentUnavailableConfiguration.empty()
+  static func removed(_ row: SharedAgents.Row, back: @escaping () -> Void) -> LegacyEmptyConfiguration {
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.lock.image(size: 34, strokeWidth: 1.6)
     config.imageProperties.tintColor = Palette.textMuted
     config.text = String(localized: "bots.shared.removedTitle", defaultValue: "You no longer have access to \(row.name)")
     config.secondaryText = String(
       localized: "bots.shared.removedBody", defaultValue: "\(row.listing.ownerName) stopped sharing it with you.")
-    var button = UIButton.Configuration.glass()
+    var button = UIButton.Configuration.tinted()
     button.title = String(localized: "bots.shared.backToBots", defaultValue: "Back to bots")
     config.button = button
     config.buttonProperties.primaryAction = UIAction { _ in back() }

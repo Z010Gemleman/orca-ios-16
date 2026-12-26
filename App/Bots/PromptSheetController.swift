@@ -67,7 +67,7 @@ final class PromptSheetController: UIViewController, UITextViewDelegate {
       self?.dismiss(animated: true)
     })
     let submit = UIBarButtonItem(
-      title: String(localized: "orcaios.chat.submit", defaultValue: "Submit"), style: .prominent, target: nil, action: nil)
+      title: String(localized: "orcaios.chat.submit", defaultValue: "Submit"), style: .done, target: nil, action: nil)
     submit.primaryAction = UIAction(title: submit.title ?? "") { [weak self] _ in self?.submit() }
     navigationItem.rightBarButtonItem = submit
     previousButton = UIBarButtonItem(
@@ -228,7 +228,7 @@ final class PromptSheetController: UIViewController, UITextViewDelegate {
 
   /// An answer as a glass button; the picked one is the tinted, prominent glass.
   private static func optionLook(_ option: TranscriptItem.PromptOption, selected: Bool, multi: Bool) -> UIButton.Configuration {
-    var look = selected ? UIButton.Configuration.prominentGlass() : UIButton.Configuration.glass()
+    var look = selected ? UIButton.Configuration.filled() : UIButton.Configuration.tinted()
     look.title = option.label
     look.subtitle = option.description
     look.titleAlignment = .leading

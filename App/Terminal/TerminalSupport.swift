@@ -25,9 +25,8 @@ final class GlassSurface: UIVisualEffectView {
     }
   }
 
-  private static func glass(interactive: Bool) -> UIGlassEffect {
-    let effect = UIGlassEffect(style: .regular)
-    effect.isInteractive = interactive
+  private static func glass(interactive: Bool) -> UIBlurEffect {
+    let effect = UIBlurEffect(style: .systemMaterial)
     return effect
   }
 }
@@ -107,7 +106,7 @@ extension UIFont {
 extension UIButton.Configuration {
   /// The app's primary button: prominent glass on the accent.
   static func orcaProminent() -> UIButton.Configuration {
-    var configuration = UIButton.Configuration.prominentGlass()
+    var configuration = UIButton.Configuration.filled()
     configuration.baseBackgroundColor = Palette.accentBlue
     configuration.baseForegroundColor = Palette.onAccent
     return configuration

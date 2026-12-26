@@ -175,7 +175,7 @@ final class PullRequestReviewersViewController: UITableViewController, UISearchR
         content.secondaryText = peopleError
         content.secondaryTextProperties.color = Palette.textSecondary
         content.prefersSideBySideTextAndSecondaryText = false
-        var configuration = UIButton.Configuration.glass()
+        var configuration = UIButton.Configuration.tinted()
         configuration.title = String(localized: "common.retry", defaultValue: "Retry")
         configuration.buttonSize = .small
         let retry = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in

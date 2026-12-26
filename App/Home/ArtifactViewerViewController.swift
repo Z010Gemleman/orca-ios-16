@@ -82,13 +82,13 @@ final class ArtifactViewerViewController: UIViewController, WKNavigationDelegate
     layoutButton.isEnabled = state == .ready
     web.isHidden = state != .ready
     switch state {
-    case .ready: contentUnavailableConfiguration = nil
+    case .ready: legacyEmptyConfiguration = nil
     case .loading:
-      var loading = UIContentUnavailableConfiguration.loading()
+      var loading = LegacyEmptyConfiguration.loading()
       loading.text = String(localized: "artifacts.previewLoading", defaultValue: "Opening artifact…")
-      contentUnavailableConfiguration = loading
+      legacyEmptyConfiguration = loading
     case .failed:
-      var failed = UIContentUnavailableConfiguration.empty()
+      var failed = LegacyEmptyConfiguration.empty()
       failed.text = String(localized: "artifacts.previewError", defaultValue: "Preview unavailable")
       failed.secondaryText = String(
         localized: "artifacts.previewHint", defaultValue: "Check your connection or open the link in your browser.")
@@ -98,7 +98,7 @@ final class ArtifactViewerViewController: UIViewController, WKNavigationDelegate
       failed.secondaryButton = .plain()
       failed.secondaryButton.title = Self.browserTitle
       failed.secondaryButtonProperties.primaryAction = UIAction { [weak self] _ in self?.openInBrowser() }
-      contentUnavailableConfiguration = failed
+      legacyEmptyConfiguration = failed
     }
   }
 

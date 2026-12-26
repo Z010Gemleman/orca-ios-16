@@ -190,7 +190,7 @@ final class ContextUsageViewController: UIViewController {
     }
 
     if let onCompact {
-      var configuration = UIButton.Configuration.glass()
+      var configuration = UIButton.Configuration.tinted()
       configuration.title = String(localized: "chat.contextUsage.compact", defaultValue: "Compact")
       let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
         self?.dismiss(animated: true)

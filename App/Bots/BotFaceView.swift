@@ -54,7 +54,7 @@ final class BotFaceView: UIView {
     glyph.contentMode = .center
     for view in [glyph, question] as [UIView] { badge.addSubview(view) }
     addSubview(badge)
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: BotFaceView, _) in view.apply() }
+    watchAppearance { (view: BotFaceView, _) in view.apply() }
     apply()
   }
 

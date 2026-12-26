@@ -440,7 +440,7 @@ final class BotChatLineView: RowContentView, UIContentView {
       fold.centerXAnchor.constraint(equalTo: trailingAnchor, constant: -Spacing.lg - 7),
       fold.centerYAnchor.constraint(equalTo: centerYAnchor),
     ])
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: BotChatLineView, _) in view.tint() }
+    watchAppearance { (view: BotChatLineView, _) in view.tint() }
     apply()
   }
 

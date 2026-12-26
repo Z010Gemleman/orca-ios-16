@@ -3,7 +3,7 @@ import UIKit
 
 /// Workspace options (workspace-options/workspace-options-sheet.tsx): grouping, order and filters, saved to the
 /// desktop so every client shows the same list. A system sheet with a grouped list; pages push inside it.
-final class WorkspaceOptionsViewController: UITableViewController {
+final class WorkspaceOptionsViewController: TrackedTableController {
   struct Project {
     let id: String
     let name: String
@@ -96,7 +96,7 @@ final class WorkspaceOptionsViewController: UITableViewController {
         self.update(self.workspaceView.cleared)
       })
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "hostScreen.workspaceOptionsSheet.done", defaultValue: "Done"), style: .prominent,
+      title: String(localized: "hostScreen.workspaceOptionsSheet.done", defaultValue: "Done"), style: .done,
       target: nil, action: nil)
     navigationItem.rightBarButtonItem?.primaryAction = UIAction(
       title: String(localized: "hostScreen.workspaceOptionsSheet.done", defaultValue: "Done")
@@ -107,8 +107,8 @@ final class WorkspaceOptionsViewController: UITableViewController {
     rebuild()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     guard isSaving?() == true else {
       savingSince = nil
       navigationItem.subtitle = nil
@@ -119,7 +119,7 @@ final class WorkspaceOptionsViewController: UITableViewController {
       savingSince = since
       Task { [weak self] in
         try? await Task.sleep(for: .seconds(5))
-        self?.setNeedsUpdateProperties()
+        self?.requestRender()
       }
     }
     navigationItem.subtitle =
@@ -474,7 +474,7 @@ final class OptionChoiceViewController: UITableViewController, UISearchResultsUp
   override func viewDidLoad() {
     super.viewDidLoad()
     navigationItem.rightBarButtonItem = UIBarButtonItem(
-      title: String(localized: "hostScreen.workspaceOptionsSheet.done", defaultValue: "Done"), style: .prominent,
+      title: String(localized: "hostScreen.workspaceOptionsSheet.done", defaultValue: "Done"), style: .done,
       target: nil, action: nil)
     navigationItem.rightBarButtonItem?.primaryAction = UIAction(
       title: String(localized: "hostScreen.workspaceOptionsSheet.done", defaultValue: "Done")

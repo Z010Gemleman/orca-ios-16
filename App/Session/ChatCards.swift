@@ -485,7 +485,7 @@ final class ChatCardButtons: UIView {
 // MARK: Sheets
 
 /// What a row or card opens to: facts, quotes, findings and links, kept current while it is open.
-final class ChatCardSheet: UITableViewController {
+final class ChatCardSheet: TrackedTableController {
   enum Row {
     case text(String, UIColor = Palette.textPrimary)
     /// Folded to a few lines until opened.
@@ -533,7 +533,7 @@ final class ChatCardSheet: UITableViewController {
       UIAction { [weak self] action in
         guard let control = action.sender as? UISegmentedControl else { return }
         onChoose?(control.selectedSegmentIndex)
-        self?.setNeedsUpdateProperties()
+        self?.requestRender()
       }, for: .valueChanged)
   }
 
@@ -565,8 +565,8 @@ final class ChatCardSheet: UITableViewController {
     tableView.tableHeaderView = header
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     groups = read().filter { !$0.rows.isEmpty }
     navigationItem.subtitle = subtitle()
     tableView.reloadData()
@@ -743,7 +743,7 @@ final class ChatCardFieldSheet: UITableViewController, UITextFieldDelegate, UITe
     super.init(style: .insetGrouped)
     title = ask.title
     navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
-    submit.style = .prominent
+    submit.style = .done
     submit.isEnabled = false
     navigationItem.rightBarButtonItem = submit
   }

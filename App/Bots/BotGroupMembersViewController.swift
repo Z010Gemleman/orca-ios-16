@@ -48,7 +48,7 @@ final class BotGroupMembersViewController: SettingsPageViewController, UITextFie
       systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
     let action = group == nil
       ? String(localized: "bots.groups.create", defaultValue: "Create") : String(localized: "bots.groups.save", defaultValue: "Save")
-    navigationItem.rightBarButtonItem = UIBarButtonItem(title: action, style: .prominent, target: self, action: #selector(save))
+    navigationItem.rightBarButtonItem = UIBarButtonItem(title: action, style: .done, target: self, action: #selector(save))
     let header = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 124))
     for view in [stack, empty] as [UIView] {
       view.translatesAutoresizingMaskIntoConstraints = false
@@ -66,8 +66,8 @@ final class BotGroupMembersViewController: SettingsPageViewController, UITextFie
     }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     _ = session.bots.bots
     _ = session.connectionState
     rebuild()

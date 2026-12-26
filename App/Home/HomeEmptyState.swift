@@ -22,7 +22,7 @@ final class HomeEmptyStateView: UIScrollView {
       .orcaProminent(), icon: .qrCode, String(localized: "app.pairScan.scanCode", defaultValue: "Scan code"))
     scan.addAction(UIAction { [weak self] _ in self?.onScan?() }, for: .primaryActionTriggered)
     let paste = Self.button(
-      .glass(), icon: .clipboard, String(localized: "app.pairScan.pasteCode", defaultValue: "Paste code"))
+      .tinted(), icon: .clipboard, String(localized: "app.pairScan.pasteCode", defaultValue: "Paste code"))
     paste.configuration?.baseForegroundColor = Palette.textPrimary
     paste.addAction(UIAction { [weak self] _ in self?.onPaste?() }, for: .primaryActionTriggered)
     let buttons = UIStackView(arrangedSubviews: [scan, paste])

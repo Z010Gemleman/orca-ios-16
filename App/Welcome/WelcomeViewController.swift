@@ -45,7 +45,7 @@ final class WelcomeViewController: UIViewController {
     column.translatesAutoresizingMaskIntoConstraints = false
     scroll.addSubview(column)
 
-    var start = UIButton.Configuration.prominentGlass()
+    var start = UIButton.Configuration.filled()
     start.title = String(localized: "orcaios.welcome.continue", defaultValue: "Continue")
     start.baseBackgroundColor = Palette.textPrimary
     start.baseForegroundColor = Palette.bgBase
@@ -117,7 +117,7 @@ final class WelcomeViewController: UIViewController {
     // Notifications.
     let copy = UIButton(
       configuration: {
-        var configuration = UIButton.Configuration.glass()
+        var configuration = UIButton.Configuration.tinted()
         configuration.title = String(localized: "orcaios.welcome.copyPrompt", defaultValue: "Copy prompt")
         configuration.image = UIImage(systemName: "doc.on.doc")
         configuration.imagePadding = 6

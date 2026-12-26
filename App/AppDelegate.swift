@@ -13,7 +13,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     _ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     ScrollEdges.install()
-    try? Tips.configure()
+    if #available(iOS 17, *) { try? Tips.configure() }
     // Before launch finishes: a tap that launched the app is delivered to whoever is the delegate by then.
     UNUserNotificationCenter.current().delegate = PushCenter.shared
     NightUpdates.shared.register()
@@ -211,8 +211,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // The first-launch welcome page closes first.
     if let welcome = tabs.presentedViewController as? WelcomeViewController { WelcomeViewController.seen = true; welcome.dismiss(animated: false) }
     tabs.presentedViewController?.dismiss(animated: false)
-    tabs.selectedTab = tabs.tabs.first
-    guard let navigation = tabs.selectedList else { return }
+    guard let navigation = tabs.selectTab(.feed) else { return }
     navigation.popToRootViewController(animated: false)
     let destination: UIViewController? =
       if let group {

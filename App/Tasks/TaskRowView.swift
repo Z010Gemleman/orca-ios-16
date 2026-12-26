@@ -177,7 +177,7 @@ final class TaskPriorityView: UIView {
     super.init(frame: .zero)
     isOpaque = false
     backgroundColor = .clear
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: TaskPriorityView, _: UITraitCollection) in
+    watchAppearance { (view: TaskPriorityView, _: UITraitCollection) in
       view.setNeedsDisplay()
     }
   }

@@ -3,7 +3,7 @@ import UIKit
 
 /// The Sessions tab's Workspaces (home/workspaces/MobileHomeWorkspaces.tsx): every connected computer's workspaces, in
 /// the sections and rows of one computer's own list, with options that stay on this phone.
-final class HomeWorkspacesViewController: UIViewController, OpenRowList {
+final class HomeWorkspacesViewController: TrackedController, OpenRowList {
   private enum Item: Hashable {
     case workspace(String)
     /// The quiet workspaces a section folds away.
@@ -38,7 +38,7 @@ final class HomeWorkspacesViewController: UIViewController, OpenRowList {
   func search(_ text: String) {
     guard text != query else { return }
     query = text
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   override func viewDidLoad() {
@@ -62,10 +62,10 @@ final class HomeWorkspacesViewController: UIViewController, OpenRowList {
 
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    setNeedsUpdateProperties()
+    requestRender()
     // Times move on, and a workspace folds away once it has been quiet for two days.
     clock = Task { [weak self] in
-      while (try? await Task.sleep(for: .seconds(60))) != nil { self?.setNeedsUpdateProperties() }
+      while (try? await Task.sleep(for: .seconds(60))) != nil { self?.requestRender() }
     }
   }
 
@@ -82,8 +82,8 @@ final class HomeWorkspacesViewController: UIViewController, OpenRowList {
 
   var activeFilterCount: Int { options.activeFilterCount(of: computers) }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let reached = HostServers.reached()
     sources = options.shown(of: computers).flatMap { id -> [WorkspacePlan.Source] in
       guard let session = session(id), session.connectionState == .connected, session.hasLiveWorktrees else { return [] }
@@ -130,7 +130,7 @@ final class HomeWorkspacesViewController: UIViewController, OpenRowList {
   private func change(_ edit: (inout HomeWorkspaceView) -> Void) {
     edit(&options)
     UserDefaults.standard.set(options.stored, forKey: "orca.home.workspaces")
-    setNeedsUpdateProperties()
+    requestRender()
     onFiltersChange?()
   }
 
@@ -321,7 +321,7 @@ extension HomeWorkspacesViewController: UICollectionViewDelegate {
         SessionViewController(session: session, worktreeId: row.worktree.id), animated: true)
     case .more(let section):
       if unfoldedSections.remove(section) == nil { unfoldedSections.insert(section) }
-      setNeedsUpdateProperties()
+      requestRender()
     }
   }
 

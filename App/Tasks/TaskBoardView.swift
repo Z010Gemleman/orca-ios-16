@@ -123,7 +123,7 @@ extension TaskBoardView: UITableViewDataSource, UITableViewDelegate {
     content.secondaryTextProperties.numberOfLines = 2
     content.textToSecondaryTextVerticalPadding = Spacing.xs
     cell.contentConfiguration = content
-    var background = UIBackgroundConfiguration.listCell()
+    var background = UIBackgroundConfiguration.listGroupedCell()
     background.backgroundColor = Palette.bgRaised
     background.cornerRadius = 12
     background.backgroundInsets = .init(top: Spacing.xs, leading: 0, bottom: Spacing.xs, trailing: 0)

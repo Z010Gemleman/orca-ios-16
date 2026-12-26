@@ -46,8 +46,8 @@ class BotSettingsPageController: SettingsActionPageController {
     navigationItem.backButtonDisplayMode = .minimal
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     refresh()
   }
 

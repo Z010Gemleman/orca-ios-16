@@ -266,7 +266,7 @@ final class TerminalToolbar: UIView, UIInputViewAudioFeedback {
 
   init() {
     super.init(frame: .zero)
-    pill.cornerConfiguration = .capsule()
+    pill.compatRadius(20)
     pill.translatesAutoresizingMaskIntoConstraints = false
     addSubview(pill)
     scroll.showsHorizontalScrollIndicator = false

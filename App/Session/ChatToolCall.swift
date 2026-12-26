@@ -3,7 +3,7 @@ import UIKit
 
 /// A call's whole output on its own page: read again from the host when the transcript only carried its
 /// head (agentSession.item), monospaced and selectable.
-final class ToolOutputViewController: UIViewController {
+final class ToolOutputViewController: TrackedController {
   private let call: TranscriptItem.ToolCall
   private let load: (() async -> TranscriptItem.ToolCall?)?
   /// Load even when the call isn't cut short: the call shown is a stand-in until the real one is found.
@@ -74,8 +74,8 @@ final class ToolOutputViewController: UIViewController {
     refresh(call)
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     if let live { refresh(live()) }
   }
 

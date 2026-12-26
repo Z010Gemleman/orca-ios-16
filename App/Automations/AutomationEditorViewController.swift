@@ -82,8 +82,8 @@ final class AutomationEditorViewController: SettingsActionPageController {
     answer = nil
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     form.load()
     if form.targets != nil, !filled {
       filled = true
@@ -139,7 +139,7 @@ final class AutomationEditorViewController: SettingsActionPageController {
       title: form.automation == nil
         ? String(localized: "automations.mobile.add", defaultValue: "Add") : String(localized: "common.save", defaultValue: "Save"),
       primaryAction: UIAction { [weak self] _ in self?.save() })
-    save.style = .prominent
+    save.style = .done
     save.isEnabled = form.ready
     navigationItem.rightBarButtonItem = save
   }
@@ -358,8 +358,8 @@ final class AutomationAdvancedViewController: SettingsActionPageController {
     title = String(localized: "automations.mobile.advanced", defaultValue: "Advanced")
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     draw()
   }
 
@@ -561,6 +561,6 @@ final class AutomationPickerViewController: SettingsPageViewController, UISearch
           }
         })
     }
-    contentUnavailableConfiguration = sections.isEmpty ? UIContentUnavailableConfiguration.search() : nil
+    legacyEmptyConfiguration = sections.isEmpty ? LegacyEmptyConfiguration.search() : nil
   }
 }

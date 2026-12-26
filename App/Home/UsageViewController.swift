@@ -3,7 +3,7 @@ import UIKit
 
 /// The Usage tab (home/tabs/MobileHomeUsageTab.tsx): the stats of every computer added up, then each agent login
 /// on one computer with its limits.
-final class UsageViewController: UIViewController {
+final class UsageViewController: TrackedController {
   private let model = AppModel.shared
   private let host = HomeTabHost(tab: .usage, menuTitle: String(localized: "home.usage.showUsageFor", defaultValue: "Show usage for"))
   private let scroll = UIScrollView()
@@ -47,7 +47,7 @@ final class UsageViewController: UIViewController {
       stack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Spacing.lg),
       stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -Spacing.xl),
     ])
-    host.onPick = { [weak self] in self?.setNeedsUpdateProperties() }
+    host.onPick = { [weak self] in self?.requestRender() }
   }
 
   override func viewWillAppear(_ animated: Bool) {
@@ -66,8 +66,8 @@ final class UsageViewController: UIViewController {
 
   isolated deinit { updates?.cancel() }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let next = host.session()
     if next !== session {
       updates?.cancel()

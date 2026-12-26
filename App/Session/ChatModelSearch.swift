@@ -60,14 +60,14 @@ final class ChatModelSearchController: UITableViewController, UISearchResultsUpd
       return words.allSatisfy { text.contains($0) }
     }
     if shown.isEmpty {
-      var empty = UIContentUnavailableConfiguration.search()
+      var empty = LegacyEmptyConfiguration.search()
       empty.text = String(
         format: String(localized: "chat.sessionOptionPickers.noModelsMatch", defaultValue: "No models match “%1$@”"),
         searchController.searchBar.text ?? "")
       empty.secondaryText = nil
-      contentUnavailableConfiguration = empty
+      legacyEmptyConfiguration = empty
     } else {
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = nil
     }
     tableView.reloadData()
   }

@@ -18,7 +18,7 @@ final class PairConfirmViewController: UIViewController {
   private let messageLabel = TextLabel(size: 16, color: Palette.textSecondary, lineHeight: 22, alignment: .center, lines: 0)
   private let facts = UIStackView()
   private let primary = UIButton(configuration: .orcaProminent())
-  private let secondary = UIButton(configuration: .glass())
+  private let secondary = UIButton(configuration: .tinted())
   private var logButton: UIBarButtonItem?
   private var phase: Phase { didSet { render() } }
 

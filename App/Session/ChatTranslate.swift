@@ -31,6 +31,21 @@ enum ChatTranslate {
     var top = owner
     while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
     Haptics.select()
+    guard #available(iOS 18, *) else {
+      let textView = UITextView()
+      textView.text = text
+      textView.isEditable = false
+      textView.font = .preferredFont(forTextStyle: .body)
+      textView.adjustsFontForContentSizeCategory = true
+      textView.textContainerInset = UIEdgeInsets(top: 28, left: 16, bottom: 28, right: 16)
+      let preview = UIViewController()
+      preview.view = textView
+      top.present(preview, animated: true) {
+        textView.becomeFirstResponder()
+        textView.selectAll(nil)
+      }
+      return
+    }
     weak var shown: UIViewController?
     let page = UIHostingController(rootView: TranslatePage(text: text) { shown?.dismiss(animated: true) })
     shown = page
@@ -39,6 +54,7 @@ enum ChatTranslate {
   }
 }
 
+@available(iOS 18, *)
 private struct TranslatePage: View {
   let paragraphs: [String]
   let onClose: () -> Void
@@ -107,7 +123,7 @@ private struct TranslatePage: View {
       .navigationTitle(ChatTranslate.title)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
-        ToolbarItem(placement: .topBarLeading) { Button(role: .close, action: onClose) }
+        ToolbarItem(placement: .topBarLeading) { Button(action: onClose) { Image(systemName: "xmark") } }
         ToolbarItemGroup(placement: .topBarTrailing) {
           if !isDone, failure == nil { ProgressView() }
           Toggle(isOn: $showsOriginal) {

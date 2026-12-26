@@ -4,7 +4,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// A room is tied to the paired host that listed it, including when another host has the same group ID.
-final class BotGroupViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, DetailPage {
+final class BotGroupViewController: TrackedController, UITableViewDataSource, UITableViewDelegate, DetailPage {
   let session: HostSession
   var groupId: String { group.id }
   private let room: BotGroupRoom
@@ -74,7 +74,7 @@ final class BotGroupViewController: UIViewController, UITableViewDataSource, UIT
     groupPlaceholder: String(localized: "bots.groups.composerPlaceholder", defaultValue: "Message the group, @ to mention a bot"))
   private let input = UIStackView()
   private let suggestions = ChatSuggestionPanel()
-  private let toBottom = UIButton(configuration: .glass())
+  private let toBottom = UIButton(configuration: .tinted())
   private let dim = UIView()
   /// Half open like a laptop: the room above the crease, what is typed or answered below it, then other sessions.
   private let creaseLayout = CreaseLayout()
@@ -163,7 +163,6 @@ final class BotGroupViewController: UIViewController, UITableViewDataSource, UIT
       suggestions.bottomAnchor.constraint(equalTo: composer.topAnchor),
     ]
     NSLayoutConstraint.activate(creaseLayout.rest)
-    view.keyboardLayoutGuide.usesBottomSafeArea = true
     composer.onSend = { [weak self] text, attachments, _ in self?.send(text, attachments: attachments) }
     composer.dictationPlace = { [weak self] in (self?.session, nil) }
     composer.dictationHome = { [weak self] in
@@ -212,7 +211,7 @@ final class BotGroupViewController: UIViewController, UITableViewDataSource, UIT
       composer.complete(mentionToken, with: row.insert)
     }
     NotificationCenter.default.addObserver(self, selector: #selector(chatTextChanged), name: ChatTextSettings.changed, object: nil)
-    registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: BotGroupViewController, _) in
+    watchAppearance { (controller: BotGroupViewController, _) in
       controller.chatTextChanged()
     }
     let draft = ChatDraftStore.load(draftKey)
@@ -335,8 +334,8 @@ final class BotGroupViewController: UIViewController, UITableViewDataSource, UIT
     table.refreshControl?.endRefreshing()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     updateControls()
   }
 

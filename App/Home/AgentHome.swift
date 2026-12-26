@@ -263,7 +263,7 @@ enum HomeListState {
   static func view(
     _ title: String, _ message: String? = nil, loading: Bool = false, action: (title: String, run: () -> Void)? = nil
   ) -> UIView {
-    var configuration = loading ? UIContentUnavailableConfiguration.loading() : .empty()
+    var configuration = loading ? LegacyEmptyConfiguration.loading() : .empty()
     configuration.text = title
     configuration.secondaryText = message
     if let action {
@@ -271,7 +271,7 @@ enum HomeListState {
       configuration.button.title = action.title
       configuration.buttonProperties.primaryAction = UIAction { _ in action.run() }
     }
-    return UIContentUnavailableView(configuration: configuration)
+    return LegacyEmptyView(configuration: configuration)
   }
 
   /// Still on its way to a desktop, so its rows may yet come.

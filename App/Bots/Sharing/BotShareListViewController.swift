@@ -34,8 +34,8 @@ final class BotShareListViewController: SettingsActionPageController {
       }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     // A rebuild in flight keeps the rows it started from.
     guard let candidate = builder.candidate else { return }
     decor = [:]

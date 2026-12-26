@@ -19,8 +19,8 @@ class McpPageController: SettingsActionPageController {
     navigationItem.backButtonDisplayMode = .minimal
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     refresh()
   }
 
@@ -91,7 +91,7 @@ final class McpServersViewController: McpPageController {
       showState()
       return []
     }
-    contentUnavailableConfiguration = nil
+    legacyEmptyConfiguration = nil
     var sections: [Section] = []
     func add(_ header: String, _ servers: [McpServer], adds: Bool) {
       var rows = servers.enumerated().map { index, server in
@@ -119,7 +119,7 @@ final class McpServersViewController: McpPageController {
   }
 
   private func showState() {
-    var state: UIContentUnavailableConfiguration
+    var state: LegacyEmptyConfiguration
     if model.online, session.status != nil, !model.capable {
       state = .empty()
       state.image = Lucide.server.image(size: 28)
@@ -147,7 +147,7 @@ final class McpServersViewController: McpPageController {
       state = .loading()
       state.text = String(localized: "mcpServers.reading", defaultValue: "Reading MCP servers…")
     }
-    contentUnavailableConfiguration = state
+    legacyEmptyConfiguration = state
   }
 
   private func row(_ server: McpServer, at path: IndexPath) -> Row {

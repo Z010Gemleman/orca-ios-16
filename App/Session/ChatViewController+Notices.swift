@@ -368,7 +368,7 @@ extension ChatViewController {
     case .signInAccount(let agent):
       onSignInAccount?(agent) { [weak self] in
         self?.signedInNotice = item.id
-        self?.setNeedsUpdateProperties()
+        self?.requestRender()
       }
     case .run(let command): onRunInTerminal?(command)
     case .updateCLI(let agent):

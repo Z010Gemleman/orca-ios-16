@@ -3,7 +3,7 @@ import UIKit
 
 /// What one line of the transcript stands for, to read and to copy: an answered prompt, a subagent's answer,
 /// a message between agents (MobileNativeChatEventSheet.tsx). What is still changing is read again as it does.
-final class ChatDetailSheet: UIViewController {
+final class ChatDetailSheet: TrackedController {
   enum Part: Equatable {
     case heading(String)
     case prose(String)
@@ -80,8 +80,8 @@ final class ChatDetailSheet: UIViewController {
     ])
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let next = page()
     guard next != shown else { return }
     draw(next, changed: shown)
@@ -107,7 +107,7 @@ final class ChatDetailSheet: UIViewController {
     }
     if let title = page.action {
       let button = UIBarButtonItem(title: title, primaryAction: UIAction { [weak self] _ in self?.leave { $0.follow?(nil) } })
-      button.style = .prominent
+      button.style = .done
       items.append(button)
     }
     toolbarItems = items.flatMap { [UIBarButtonItem.flexibleSpace(), $0] } + (items.isEmpty ? [] : [.flexibleSpace()])

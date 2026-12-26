@@ -168,7 +168,7 @@ private final class ChatTextPreviewView: UIView {
     ])
     question.text = String(localized: "settings.nativeChatText.previewQuestion", defaultValue: "Why is the resume test flaky?")
     tools.text = String(localized: "settings.nativeChatText.previewTools", defaultValue: "Read 3 files · Ran pnpm test")
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in self.setNeedsLayout() }
+    watchAppearance { (self: Self, _) in self.setNeedsLayout() }
   }
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

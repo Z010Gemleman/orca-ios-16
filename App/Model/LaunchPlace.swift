@@ -18,7 +18,7 @@ enum LaunchPlace {
   static func save(_ tabs: HomeTabController) {
     let top = tabs.selectedList?.viewControllers.last { $0 is LaunchPlaceProviding } as? LaunchPlaceProviding
     let saved = Saved(
-      link: top?.launchPlace, tab: tabs.selectedTab?.identifier ?? HomeTab.feed.rawValue, leftAt: Date(), attempts: 0)
+      link: top?.launchPlace, tab: tabs.selectedHomeTab.rawValue, leftAt: Date(), attempts: 0)
     UserDefaults.standard.set(try? JSONEncoder().encode(saved), forKey: key)
   }
 
@@ -32,7 +32,7 @@ enum LaunchPlace {
     }
     saved.attempts += 1
     UserDefaults.standard.set(try? JSONEncoder().encode(saved), forKey: key)
-    if let tab = tabs.tabs.first(where: { $0.identifier == saved.tab }) { tabs.selectedTab = tab }
+    if let tab = HomeTab(rawValue: saved.tab) { tabs.selectTab(tab) }
     return saved.link
   }
 }

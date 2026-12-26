@@ -15,8 +15,7 @@ final class WorkerAutoCloseStrip: UIVisualEffectView {
 
   init(api: HostAPI) {
     self.api = api
-    let glass = UIGlassEffect(style: .regular)
-    glass.isInteractive = true
+    let glass = UIBlurEffect(style: .systemMaterial)
     super.init(effect: glass)
     cornerConfiguration = .capsule()
     translatesAutoresizingMaskIntoConstraints = false

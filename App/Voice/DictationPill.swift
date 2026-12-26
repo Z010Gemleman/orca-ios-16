@@ -25,10 +25,9 @@ final class DictationPill: UIView {
     cancel = ChatTrayCard.iconButton(.x, label: "", color: Palette.textPrimary) { dictation.cancel() }
     super.init(frame: .zero)
     translatesAutoresizingMaskIntoConstraints = false
-    let effect = UIGlassEffect()
-    effect.isInteractive = true
+    let effect = UIBlurEffect(style: .systemMaterial)
     glass.effect = effect
-    glass.cornerConfiguration = .capsule()
+    glass.compatRadius(20)
     glass.translatesAutoresizingMaskIntoConstraints = false
     addSubview(glass)
     glass.pin(to: self)

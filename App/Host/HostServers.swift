@@ -154,7 +154,7 @@ enum HostServers {
   }
 
   /// Why a server lists no workspaces now; nil when it can, or for a paired desktop.
-  static func notice(_ session: HostSession) -> UIContentUnavailableConfiguration? {
+  static func notice(_ session: HostSession) -> LegacyEmptyConfiguration? {
     guard let server = session.server, let computer = session.computer, session.worktrees.isEmpty,
       computer.connectionState == .connected
     else { return nil }
@@ -168,7 +168,7 @@ enum HostServers {
     } else {
       return nil
     }
-    var config = UIContentUnavailableConfiguration.empty()
+    var config = LegacyEmptyConfiguration.empty()
     config.image = Lucide.server.image(size: 34, strokeWidth: 1.6)
     config.imageProperties.tintColor = Palette.textMuted
     config.text = server.label

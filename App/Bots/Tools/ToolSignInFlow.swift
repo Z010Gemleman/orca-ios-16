@@ -236,7 +236,7 @@ final class ToolSignInViewController: SettingsPageViewController {
     placeholder: String(localized: "bots.tools.signIn.pastePlaceholder", defaultValue: "Paste the address"),
     label: String(localized: "bots.tools.address", defaultValue: "Address"), code: true)
   private lazy var finishItem = UIBarButtonItem(
-    title: String(localized: "bots.tools.signIn.finish", defaultValue: "Finish"), style: .prominent, target: self,
+    title: String(localized: "bots.tools.signIn.finish", defaultValue: "Finish"), style: .done, target: self,
     action: #selector(finish))
 
   /// `onSignedIn` runs once this page has gone.
@@ -271,7 +271,7 @@ final class ToolSignInViewController: SettingsPageViewController {
     navigationItem.rightBarButtonItem = finishItem
     tableView.keyboardDismissMode = .onDrag
     field.field.keyboardType = .URL
-    field.onChange = { [weak self] _ in self?.setNeedsUpdateProperties() }
+    field.onChange = { [weak self] _ in self?.requestRender() }
     field.onReturn = { [weak self] in self?.finish() }
     flow.onSignedIn = { [weak self] in
       guard let self else { return }
@@ -284,8 +284,8 @@ final class ToolSignInViewController: SettingsPageViewController {
   private var online: Bool { session.connectionState == .connected }
   private var shown: [AnyHashable] = []
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let attempt = flow.attempt
     let pasted = !field.trimmed.isEmpty
     finishItem.isEnabled = online && pasted && attempt.map { !$0.finishing } == true

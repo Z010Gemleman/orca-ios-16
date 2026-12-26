@@ -3,7 +3,7 @@ import UIKit
 
 /// "Running now": what failed, the plan, what runs in the background and the chat's workers, each with its time.
 /// Background work stops here; a worker opens.
-final class ChatRunningSheet: UITableViewController {
+final class ChatRunningSheet: TrackedTableController {
   private enum Section: Equatable { case failed([DockWorker]), plan(ChatTasks), tasks([BackgroundTask]), workers([DockWorker]), stopAll }
 
   private let model: ChatSessionModel
@@ -53,8 +53,8 @@ final class ChatRunningSheet: UITableViewController {
     clock = nil
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let workers = model.dockWorkers
     let tasks = model.transcript.backgroundTasks
     let asks = Dictionary(

@@ -74,11 +74,11 @@ final class HostAutomationsViewController: AutomationPageController, UISearchRes
       })
     search.searchResultsUpdater = self
     search.obscuresBackgroundDuringPresentation = false
-    navigationItem.preferredSearchBarPlacement = .integrated
+    navigationItem.preferredSearchBarPlacement = .stacked
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     navigationItem.subtitle = model.session.name
     drawHosts()
     navigationItem.rightBarButtonItem?.isEnabled = !model.disabled && model.loaded
@@ -148,7 +148,7 @@ final class HostAutomationsViewController: AutomationPageController, UISearchRes
     segments.selectedSegmentIndex = next.rawValue
     search.isActive = false
     search.searchBar.text = queries[next]
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   private func open(_ id: String, animated: Bool = true) {
@@ -220,7 +220,7 @@ final class HostAutomationsViewController: AutomationPageController, UISearchRes
     if history.automationId != filter.automationId {
       history = AutomationRunHistory(model: model, automationId: filter.automationId)
     }
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   // MARK: Rows
@@ -244,7 +244,7 @@ final class HostAutomationsViewController: AutomationPageController, UISearchRes
         .calendarClock, String(localized: "automations.mobile.noAutomations", defaultValue: "No automations yet"),
         String(localized: "automations.mobile.noAutomationsHint", defaultValue: "Schedule an agent to work on this computer."))
       if !model.disabled {
-        empty.button = .prominentGlass()
+        empty.button = .filled()
         empty.button.title = String(localized: "automations.mobile.newAutomation", defaultValue: "New automation")
         empty.button.baseBackgroundColor = Palette.createActionFill
         empty.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.create() }
@@ -287,7 +287,7 @@ final class HostAutomationsViewController: AutomationPageController, UISearchRes
     let history = history
     let more = String(localized: "automations.mobile.loadMoreRuns", defaultValue: "Load more runs")
     guard !visible.isEmpty else {
-      var state: UIContentUnavailableConfiguration
+      var state: LegacyEmptyConfiguration
       if let error = history.error {
         state = Self.empty(.circleAlert, error)
         if model.connected, !history.loading {

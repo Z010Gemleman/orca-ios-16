@@ -35,13 +35,13 @@ final class OrcaUpdateViewController: SettingsPageViewController {
     if navigationController?.isBeingDismissed == true { update.settle() }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let installed = update.snapshot?.appVersion ?? session.status?.appVersion ?? ""
     let target = update.targetVersion ?? update.snapshot?.offeredVersion
     let busy = update.isBusy
     let online = online
-    var config: UIContentUnavailableConfiguration?
+    var config: LegacyEmptyConfiguration?
     var rows: [Section] = []
     if let target { readNotes(from: installed, to: target) }
     var versions: [Section] =
@@ -132,7 +132,7 @@ final class OrcaUpdateViewController: SettingsPageViewController {
           ) : nil)
     }
     showLeading()
-    contentUnavailableConfiguration = config
+    legacyEmptyConfiguration = config
     sections = config == nil ? rows : []
     show(choices)
   }
@@ -144,7 +144,7 @@ final class OrcaUpdateViewController: SettingsPageViewController {
   /// The bar's two buttons. A server is only updated while someone watches.
   private func choices(_ target: String?, _ title: String, enabled: Bool, action: @escaping () -> Void) -> [UIBarButtonItem] {
     let now = UIBarButtonItem(title: title, primaryAction: UIAction(title: title) { _ in action() })
-    now.style = .prominent
+    now.style = .done
     now.isEnabled = enabled
     guard session.server == nil, let target else { return [.flexibleSpace(), now] }
     let id = session.host.id
@@ -206,7 +206,7 @@ final class OrcaUpdateViewController: SettingsPageViewController {
       let data = try? await URLSession.shared.data(for: request).0
       guard let self, notesFor == target else { return }
       notes = data.map { OrcaReleaseNote.between(installed, and: target, in: $0) } ?? []
-      setNeedsUpdateProperties()
+      requestRender()
     }
   }
 
@@ -243,13 +243,13 @@ final class OrcaUpdateViewController: SettingsPageViewController {
 
   private func state(
     _ icon: Lucide, _ text: String, detail: String? = nil, button: (title: String, run: () -> Void)? = nil
-  ) -> UIContentUnavailableConfiguration {
-    var config = UIContentUnavailableConfiguration.empty()
+  ) -> LegacyEmptyConfiguration {
+    var config = LegacyEmptyConfiguration.empty()
     config.image = icon.image(size: 34, strokeWidth: 1.6)
     config.text = text
     config.secondaryText = detail
     if let button {
-      var style = UIButton.Configuration.glass()
+      var style = UIButton.Configuration.tinted()
       style.title = button.title
       config.button = style
       config.buttonProperties.primaryAction = UIAction { _ in button.run() }

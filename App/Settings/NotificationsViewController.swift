@@ -133,8 +133,8 @@ final class NotificationsViewController: SettingsPageViewController {
     }
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     rebuild()
   }
 

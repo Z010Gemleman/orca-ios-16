@@ -10,8 +10,8 @@ final class HostsSettingsViewController: SettingsPageViewController {
     title = String(localized: "diagnostics.useTroubleshootDiagnostics.hosts", defaultValue: "Hosts")
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let hosts = model.hosts.sorted { Self.lastConnected($0) > Self.lastConnected($1) }
     var list = Section(rows: [])
     if hosts.isEmpty {
@@ -79,8 +79,8 @@ final class HostDetailsViewController: SettingsPageViewController {
 
   required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     title = session.name
     guard AppModel.shared.hosts.contains(where: { $0.id == session.host.id }) else {
       sections = [Section(footer: String(localized: "host.edit.computerRemoved", defaultValue: "This computer was removed."), rows: [])]

@@ -380,7 +380,7 @@ final class ChangedFilesView: UIView {
       stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: Spacing.md),
       stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -Spacing.md),
     ])
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ChangedFilesView, _) in
+    watchAppearance { (view: ChangedFilesView, _) in
       view.card.layer.borderColor = Palette.borderSubtle.cgColor
     }
   }

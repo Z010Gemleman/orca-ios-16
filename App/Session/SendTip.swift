@@ -3,6 +3,7 @@ import UIKit
 
 /// Shown once, pointing at send the first time a chat opens: holding send queues a message for after the
 /// running turn, and Settings › Chat UI changes what a tap does.
+@available(iOS 17, *)
 struct SendHoldTip: Tip {
   var title: Text { Text(String(localized: "orcaios.tip.sendTitle", defaultValue: "Hold to queue")) }
 
@@ -22,6 +23,9 @@ struct SendHoldTip: Tip {
   /// A fresh id each time Settings brings the tip back, so TipKit doesn't still count it as closed.
   var id: String { "sendHold.\(UserDefaults.standard.integer(forKey: "orca.tip.sendHold.round"))" }
 
+}
+
+enum SendTipPreference {
   /// Shown already; cleared from Settings › Orca iOS to show it again.
   static var seen: Bool {
     get { UserDefaults.standard.bool(forKey: "orca.tip.sendHold") }

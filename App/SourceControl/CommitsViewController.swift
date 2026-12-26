@@ -166,7 +166,7 @@ final class CommitsViewController: UITableViewController {
 
   private func backgroundState() -> UIView? {
     guard rows.isEmpty else { return nil }
-    var config: UIContentUnavailableConfiguration
+    var config: LegacyEmptyConfiguration
     if let loadError {
       config = .empty()
       config.text = loadError
@@ -182,7 +182,7 @@ final class CommitsViewController: UITableViewController {
       config.image = Lucide.gitCommitHorizontal.image(size: 32)
       config.text = String(localized: "sourceControl.gitHistoryList.noCommits", defaultValue: "No commits.")
     }
-    return UIContentUnavailableView(configuration: config)
+    return LegacyEmptyView(configuration: config)
   }
 
   // MARK: Table

@@ -5,7 +5,7 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// One agent chat: the transcript over the glass composer.
-final class ChatViewController: UIViewController {
+final class ChatViewController: TrackedController {
   let model: ChatSessionModel
   private let transcriptGround: UIColor
   /// An older page was asked for and its rows are not in yet.
@@ -41,7 +41,7 @@ final class ChatViewController: UIViewController {
   private var lastCapabilities: Set<String>?
   /// Workspace files matching a query, for @ mentions.
   var searchFiles: ((String) async -> [String])?
-  private let toBottom = UIButton(configuration: .glass())
+  private let toBottom = UIButton(configuration: .tinted())
   /// The composer is on its way over the bars, 1 once it has the whole screen; the page that has them fades them.
   var onWriting: ((CGFloat) -> Void)?
   /// Half open like a laptop: the conversation above the crease, everything typed or answered below it.
@@ -240,7 +240,6 @@ final class ChatViewController: UIViewController {
     dockAboveQuote?.isActive = true
     dockStacked = [dock.leadingAnchor.constraint(equalTo: view.leadingAnchor), dock.bottomAnchor.constraint(equalTo: trays.topAnchor)]
     NSLayoutConstraint.activate(dockStacked)
-    view.keyboardLayoutGuide.usesBottomSafeArea = true
     creaseLayout.rest = [
       collection.bottomAnchor.constraint(equalTo: view.bottomAnchor),
       // Rides the keyboard; at rest it sits on the home indicator's safe area.
@@ -484,7 +483,7 @@ final class ChatViewController: UIViewController {
     fitPinRoom()
     let target = bottomOffset
     guard abs(target - collection.contentOffset.y) < collection.bounds.height else { return settleAtBottom() }
-    UIView.animate(springDuration: 0.34, bounce: 0, options: .allowUserInteraction) { self.collection.contentOffset.y = target }
+    UIView.animateCompat(springDuration: 0.34, bounce: 0, options: .allowUserInteraction) { self.collection.contentOffset.y = target }
   }
 
   private var wasConnected = true
@@ -501,14 +500,14 @@ final class ChatViewController: UIViewController {
       Task { [weak self] in
         try? await Task.sleep(for: left)
         self?.updateWaits = false
-        self?.setNeedsUpdateProperties()
+        self?.requestRender()
       }
     }
     return true
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     guard !waitsForScroll() else { return }
     defer { updatedAt = .now }
     let connected = model.host.map { $0.connectionState == .connected } ?? true
@@ -1218,7 +1217,7 @@ final class ChatViewController: UIViewController {
   private func unfold() {
     followsBottom = false
     animatesNextChange = true
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   private func relayout() {
@@ -1592,7 +1591,7 @@ final class ChatViewController: UIViewController {
       if model.wholeState(id) != nil { return loadWhole(id) }
     }
     animatesNextChange = true
-    setNeedsUpdateProperties()
+    requestRender()
   }
 
   private func loadWhole(_ id: String) {
@@ -1663,7 +1662,7 @@ final class ChatViewController: UIViewController {
   private func presentPhotoPicker(preselected: [String] = []) {
     let picker = PHPickerViewController(configuration: ChatPhotoPanel.configuration(preselected: preselected))
     picker.delegate = self
-    picker.preferredTransition = .zoom { [weak self] _ in self?.composer.attachButton }
+    if #available(iOS 18, *) { picker.preferredTransition = .zoom { [weak self] _ in self?.composer.attachButton } }
     present(picker, animated: true)
   }
 
@@ -1723,7 +1722,7 @@ final class ChatViewController: UIViewController {
     panel.view.alpha = 0
     view.layoutIfNeeded()
     UIView.animate(withDuration: 0.16) { panel.view.alpha = 1 }
-    UIView.animate(springDuration: 0.42, bounce: 0.12) {
+    UIView.animateCompat(springDuration: 0.42, bounce: 0.12) {
       NSLayoutConstraint.deactivate(closed)
       NSLayoutConstraint.activate(open)
       card.layer.cornerRadius = 34
@@ -1754,7 +1753,7 @@ final class ChatViewController: UIViewController {
     card.isUserInteractionEnabled = false
     view.layoutIfNeeded()
     let closed = onAttach(card)
-    UIView.animate(springDuration: 0.38, bounce: 0) {
+    UIView.animateCompat(springDuration: 0.38, bounce: 0) {
       NSLayoutConstraint.deactivate(open)
       NSLayoutConstraint.activate(closed)
       card.layer.cornerRadius = 22
@@ -2205,12 +2204,12 @@ final class ChatViewController: UIViewController {
       while ContinuousClock.now - start < .seconds(15), !Task.isCancelled {
         guard let self else { return }
         if self.isViewLoaded, self.view.window != nil, self.model.phase == .ready, !self.model.isLoadingOlder {
-          self.updatePropertiesIfNeeded()
+          self.renderNow()
           if self.model.waitingPrompts.contains(where: { $0.id == itemId }) { return self.showPrompt(itemId) }
           if let line = self.projection.line(of: itemId) {
             if case .work(let key) = line, !self.expanded.contains(key) {
               self.expanded.insert(key)
-              self.setNeedsUpdateProperties()
+              self.requestRender()
               continue
             }
             return self.show(line)
@@ -2218,7 +2217,7 @@ final class ChatViewController: UIViewController {
           guard self.model.transcript.hasOlder, self.model.olderFailure == nil, pages < 8 else { break }
           pages += 1
           await self.model.loadOlder()
-          self.setNeedsUpdateProperties()
+          self.requestRender()
           continue
         }
         try? await Task.sleep(for: .milliseconds(100))
@@ -2314,7 +2313,7 @@ final class ChatViewController: UIViewController {
     updateLiveClock()
     model.watchWorkers()
     if followsBottom { scrollToBottom(animated: false) }
-    if !model.isTerminalChat { watchSendTip() }
+    if #available(iOS 18, *), !model.isTerminalChat { watchSendTip() }
     PhotoGrid.warmUp()
     // Turning or folding the phone moves the page to another column, and it appears again.
     guard !hasSettled else { return }
@@ -2330,13 +2329,14 @@ final class ChatViewController: UIViewController {
   /// The send hint, once: shortly after the first chat settles on screen, unless something else is up.
   /// Tracked here rather than by TipKit's own rules, which could spend the one showing on a chat that
   /// never made it on screen. Settings › Orca iOS can bring it back.
+  @available(iOS 18, *)
   private func watchSendTip() {
-    guard !SendHoldTip.seen else { return }
+    guard !SendTipPreference.seen else { return }
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
-      guard let self, !SendHoldTip.seen, self.view.window != nil, self.presentedViewController == nil,
+      guard let self, !SendTipPreference.seen, self.view.window != nil, self.presentedViewController == nil,
         self.parent?.presentedViewController == nil
       else { return }
-      SendHoldTip.seen = true
+      SendTipPreference.seen = true
       let popover = TipUIPopoverViewController(SendHoldTip(), sourceItem: self.composer.sendAnchor) { [weak self] action in
         self?.dismiss(animated: true)
         if action.id == "settings" {
@@ -2577,7 +2577,7 @@ extension ChatViewController: UICollectionViewDelegateFlowLayout {
       guard let self else { return }
       springBack = nil
       guard !collection.isTracking, isPastEnd else { return }
-      UIView.animate(springDuration: 0.3, bounce: 0, options: .allowUserInteraction) { self.collection.contentOffset.y = self.lastOffset }
+      UIView.animateCompat(springDuration: 0.3, bounce: 0, options: .allowUserInteraction) { self.collection.contentOffset.y = self.lastOffset }
     }
     springBack = check
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.08, execute: check)
@@ -2617,20 +2617,20 @@ extension ChatViewController: UICollectionViewDelegateFlowLayout {
       UISelectionFeedbackGenerator().selectionChanged()
       if expanded.contains(key) { expanded.remove(key) } else { expanded.insert(key) }
       animatesNextChange = true
-      setNeedsUpdateProperties()
+      requestRender()
     case .thoughts(let key):
       followsBottom = false
       UISelectionFeedbackGenerator().selectionChanged()
       if openThoughts.contains(key) { openThoughts.remove(key) } else { openThoughts.insert(key) }
       animatesNextChange = true
-      setNeedsUpdateProperties()
+      requestRender()
     case .run(let key):
       // Opens in place to its calls, as the official tool lines do.
       followsBottom = false
       UISelectionFeedbackGenerator().selectionChanged()
       openRuns[key] = !projection.opened.contains(key)
       animatesNextChange = true
-      setNeedsUpdateProperties()
+      requestRender()
     case .call(let id):
       openStep(id)
     case .edit(let id, let index):
@@ -2653,7 +2653,7 @@ extension ChatViewController: UICollectionViewDelegateFlowLayout {
       UISelectionFeedbackGenerator().selectionChanged()
       openRuns[key] = !projection.opened.contains(key)
       animatesNextChange = true
-      setNeedsUpdateProperties()
+      requestRender()
     case .subagent(let itemId, let agentId), .subagentOf(let itemId, let agentId):
       if let agent = subagent(itemId: itemId, agentId: agentId) { openSubagent(agent) }
     case .agentStarted(let id), .agentMail(let id):

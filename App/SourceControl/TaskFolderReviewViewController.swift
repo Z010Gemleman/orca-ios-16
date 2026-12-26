@@ -3,7 +3,7 @@ import UIKit
 
 /// Repos: every checkout of a multi-repo workspace with its changes, each opening its patch in place
 /// (source-control/MobileTaskFolderReview.tsx). The workspace's own checkout leads to its full Source Control.
-final class TaskFolderReviewViewController: UITableViewController {
+final class TaskFolderReviewViewController: TrackedTableController {
   private struct Opened: Equatable {
     var checkout: String
     var path: String
@@ -81,8 +81,8 @@ final class TaskFolderReviewViewController: UITableViewController {
     eventsTask?.cancel()
   }
 
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     navigationItem.subtitle = session.worktree(id: worktreeId)?.displayName
     let connected = session.connectionState == .connected
     if connected, !wasConnected { reload() }
@@ -122,13 +122,13 @@ final class TaskFolderReviewViewController: UITableViewController {
         }
       case .failure(let error): failure = PullRequestController.message(error)
       }
-      var empty: UIContentUnavailableConfiguration?
+      var empty: LegacyEmptyConfiguration?
       if review?.checkouts.isEmpty != false {
         empty = .empty()
         empty?.text = String(localized: "taskReview.unavailable", defaultValue: "No checkouts available")
         empty?.secondaryText = failure
       }
-      contentUnavailableConfiguration = empty
+      legacyEmptyConfiguration = empty
       tableView.reloadData()
     }
   }

@@ -102,7 +102,7 @@ final class ChatAccountUsageSheet: UIViewController {
   }
 
   private func retry() -> UIView {
-    var configuration = UIButton.Configuration.glass()
+    var configuration = UIButton.Configuration.tinted()
     configuration.title = String(localized: "components.native-chat.usage.retry", defaultValue: "Try again")
     let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.load() })
     button.heightAnchor.constraint(equalToConstant: 44).isActive = true

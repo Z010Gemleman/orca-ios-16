@@ -4,7 +4,7 @@ import UIKit
 
 /// Feed (home/tabs/MobileHomeFeedTab.tsx): what waits on the user and what is working, under the bots; then desktops.
 /// The pairing guide replaces the list until a desktop is paired.
-final class FeedViewController: UIViewController {
+final class FeedViewController: TrackedController {
   private struct HostUpdate {
     var id: PairedHost.ID
     var version: String
@@ -72,7 +72,7 @@ final class FeedViewController: UIViewController {
     search.searchResultsUpdater = self
     search.delegate = self
     search.obscuresBackgroundDuringPresentation = false
-    navigationItem.preferredSearchBarPlacement = .integratedButton
+    navigationItem.preferredSearchBarPlacement = .stacked
 
     collection.backgroundColor = Palette.bgBase
     collection.delegate = self
@@ -100,9 +100,9 @@ final class FeedViewController: UIViewController {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     reader.start()
-    setNeedsUpdateProperties()
+    requestRender()
     clock = Task { [weak self] in
-      while (try? await Task.sleep(for: .seconds(60))) != nil { self?.setNeedsUpdateProperties() }
+      while (try? await Task.sleep(for: .seconds(60))) != nil { self?.requestRender() }
     }
   }
 
@@ -115,8 +115,8 @@ final class FeedViewController: UIViewController {
   }
 
   // UIKit tracks the @Perceptible reads made here and calls it again when they change.
-  override func updateProperties() {
-    super.updateProperties()
+  override func renderProperties() {
+    super.renderProperties()
     let hosts = model.orderedHosts
     let readFailed = model.credentialsUnavailable && hosts.isEmpty
     empty.isHidden = !model.loaded || readFailed || !hosts.isEmpty
@@ -126,7 +126,7 @@ final class FeedViewController: UIViewController {
     navigationItem.rightBarButtonItems = HomeStart.connected.isEmpty ? [settingsButton] : [settingsButton, startButton]
     // Do not offer to pair again when the saved list is merely unavailable.
     if readFailed {
-      var configuration = UIContentUnavailableConfiguration.empty()
+      var configuration = LegacyEmptyConfiguration.empty()
       configuration.text = String(
         localized: "settings.notificationDisplayTest.loadFailed", defaultValue: "Could not load paired desktops.")
       var retry = UIButton.Configuration.gray()
@@ -135,9 +135,9 @@ final class FeedViewController: UIViewController {
       configuration.buttonProperties.primaryAction = UIAction { [weak self] _ in
         Task { await self?.model.load() }
       }
-      contentUnavailableConfiguration = configuration
-    } else if contentUnavailableConfiguration != nil {
-      contentUnavailableConfiguration = nil
+      legacyEmptyConfiguration = configuration
+    } else if legacyEmptyConfiguration != nil {
+      legacyEmptyConfiguration = nil
     }
     var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
     var updates: [Item] = AppUpdateChecker.shared.undismissed.map { [.appUpdate(version: $0.version)] } ?? []
@@ -218,7 +218,7 @@ final class FeedViewController: UIViewController {
       items += rows
     }
     let shown = min(feed.lines.count, Self.shown) + min(busy.count, Self.shown)
-    let waiting = agentWait.placeholders(shown: shown) { [weak self] in self?.setNeedsUpdateProperties() }
+    let waiting = agentWait.placeholders(shown: shown) { [weak self] in self?.requestRender() }
     if waiting > 0 {
       snapshot.appendSections([.waiting])
       snapshot.appendItems((0..<waiting).map { .waitingAgent($0) }, toSection: .waiting)
@@ -376,7 +376,7 @@ final class FeedViewController: UIViewController {
       let dismiss = UIButton(
         primaryAction: UIAction(image: Lucide.x.image(size: 16, strokeWidth: 2)) { [weak self] _ in
           HostUpdateNotice.dismiss(update.version, for: update.id)
-          self?.setNeedsUpdateProperties()
+          self?.requestRender()
         })
       dismiss.tintColor = Palette.textMuted
       dismiss.frame = CGRect(x: 0, y: 0, width: 44, height: 44)
@@ -413,7 +413,7 @@ final class FeedViewController: UIViewController {
     let stripCell = UICollectionView.CellRegistration<FeedBotStripCell, Item> { [weak self] cell, _, _ in
       cell.model = self?.botStrip
       cell.onOpen = { [weak self] row in row.open(from: self?.navigationController) }
-      cell.onEmpty = { [weak self] in DispatchQueue.main.async { self?.setNeedsUpdateProperties() } }
+      cell.onEmpty = { [weak self] in DispatchQueue.main.async { self?.requestRender() } }
     }
     let agentCell = UICollectionView.CellRegistration<UICollectionViewListCell, Item> { [weak self] cell, _, item in
       guard let self else { return }
@@ -468,7 +468,7 @@ final class FeedViewController: UIViewController {
   }
 
   private static func rowBackground() -> UIBackgroundConfiguration {
-    var background = UIBackgroundConfiguration.listCell()
+    var background = UIBackgroundConfiguration.listGroupedCell()
     background.backgroundColor = Palette.bgPanel
     background.backgroundColorTransformer = UIConfigurationColorTransformer { _ in Palette.bgPanel }
     return background
@@ -506,7 +506,7 @@ extension FeedViewController: UICollectionViewDelegate {
     case .host(let id): openHost(id)
     case .notConnected:
       awayOpen.toggle()
-      setNeedsUpdateProperties()
+      requestRender()
     case .pair: pairDesktop()
     case .none: break
     }

@@ -173,7 +173,7 @@ final class CreaseImmersion {
   private var keepsBars = false
   private weak var page: UIViewController?
   private lazy var restore: UIButton = {
-    var configuration = UIButton.Configuration.glass()
+    var configuration = UIButton.Configuration.tinted()
     configuration.image = UIImage(systemName: "arrow.down.right.and.arrow.up.left")
     configuration.preferredSymbolConfigurationForImage = .init(pointSize: 13, weight: .semibold)
     configuration.baseForegroundColor = Palette.textPrimary
