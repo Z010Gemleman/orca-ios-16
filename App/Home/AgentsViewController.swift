@@ -61,7 +61,7 @@ final class AgentsViewController: TrackedController, OpenRowList {
     super.viewDidLoad()
     title = HomeTab.agents.title
     view.backgroundColor = Palette.bgBase
-    navigationItem.largeTitleDisplayMode = .inline
+    navigationItem.largeTitleDisplayMode = .never
     segments.selectedSegmentIndex = 0
     segments.addAction(UIAction { [weak self] _ in self?.showSegment() }, for: .valueChanged)
     navigationItem.titleView = segments

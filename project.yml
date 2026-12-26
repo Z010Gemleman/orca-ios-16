@@ -51,6 +51,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.thm.orcaios
         PRODUCT_NAME: Orca
+        OTHER_SWIFT_FLAGS: "$(inherited) -driver-batch-count 1"
         CODE_SIGN_ENTITLEMENTS: App/Orca.entitlements
         TARGETED_DEVICE_FAMILY: '1,2'
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

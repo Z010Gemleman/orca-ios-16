@@ -17,7 +17,7 @@ final class WorkerAutoCloseStrip: UIVisualEffectView {
     self.api = api
     let glass = UIBlurEffect(style: .systemMaterial)
     super.init(effect: glass)
-    cornerConfiguration = .capsule()
+    compatRadius(20)
     translatesAutoresizingMaskIntoConstraints = false
     isHidden = true
     badge.text = String(localized: "session.workerAutoClose.badge", defaultValue: "Worker")

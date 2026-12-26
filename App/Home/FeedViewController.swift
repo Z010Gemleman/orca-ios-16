@@ -65,7 +65,7 @@ final class FeedViewController: TrackedController {
     super.viewDidLoad()
     title = HomeTab.feed.title
     view.backgroundColor = Palette.bgBase
-    navigationItem.largeTitleDisplayMode = .inline
+    navigationItem.largeTitleDisplayMode = .never
     settingsButton.accessibilityLabel = String(localized: "common.settings", defaultValue: "Settings")
     startButton.accessibilityLabel = String(localized: "home.start.title", defaultValue: "Start")
     search.searchBar.placeholder = String(localized: "home.search.placeholder", defaultValue: "Search or start new")

@@ -26,7 +26,7 @@ final class UsageViewController: TrackedController {
     }
     title = HomeTab.usage.title
     view.backgroundColor = Palette.bgBase
-    navigationItem.largeTitleDisplayMode = .inline
+    navigationItem.largeTitleDisplayMode = .never
     refreshItem = UIBarButtonItem(
       image: Lucide.refreshCw.image(size: 20, strokeWidth: 2), primaryAction: UIAction { [weak self] _ in self?.refresh() })
     refreshItem.accessibilityLabel = String(localized: "home.usage.refresh", defaultValue: "Refresh usage")

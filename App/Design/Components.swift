@@ -18,9 +18,6 @@ final class TextLabel: UILabel {
     // Colours are resolved into the text, so a change of appearance redraws it. The app-switcher snapshot
     // flips the appearance and back while backgrounded; the legacy callback can miss the way back.
     watchAppearance { (label: TextLabel, _) in
-      label.restyle()
-    }
-    watchAppearance { (label: TextLabel, _) in
       if label.styledText != nil { label.applyAttributedText(label.styledText.map(label.scaled)) } else { label.restyle() }
     }
   }
@@ -28,7 +25,8 @@ final class TextLabel: UILabel {
   /// How much bigger the phone's text size draws text, up to the largest size outside Accessibility: past it, rows laid out
   /// for one line of text no longer hold it.
   private var textScale: CGFloat {
-    let category = min(traitCollection.preferredContentSizeCategory, .extraExtraExtraLarge)
+    let preferred = traitCollection.preferredContentSizeCategory
+    let category = preferred.isAccessibilityCategory ? .extraExtraExtraLarge : preferred
     guard category != .unspecified, category != .large else { return 1 }
     return UIFontMetrics(forTextStyle: .body).scaledValue(for: 100, compatibleWith: UITraitCollection(preferredContentSizeCategory: category)) / 100
   }

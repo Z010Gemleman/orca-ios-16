@@ -26,7 +26,7 @@ final class ActivityViewController: TrackedController {
     super.viewDidLoad()
     title = String(localized: "home.tabs.activity", defaultValue: "Activity")
     view.backgroundColor = Palette.bgBase
-    navigationItem.largeTitleDisplayMode = .inline
+    navigationItem.largeTitleDisplayMode = .never
     moreButton.accessibilityLabel = String(localized: "agents.options.more", defaultValue: "More")
     navigationItem.rightBarButtonItem = moreButton
 

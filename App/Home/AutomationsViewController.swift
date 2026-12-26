@@ -15,7 +15,7 @@ final class AutomationsViewController: SettingsActionPageController {
   override func viewDidLoad() {
     super.viewDidLoad()
     title = HomeTab.automations.title
-    navigationItem.largeTitleDisplayMode = .inline
+    navigationItem.largeTitleDisplayMode = .never
     let add = UIBarButtonItem(image: Lucide.plus.image(size: 20, strokeWidth: 2.2), style: .done, target: nil, action: nil)
     add.primaryAction = UIAction(image: Lucide.plus.image(size: 20, strokeWidth: 2.2)) { [weak self] _ in self?.open(startsInEditor: true) }
     add.tintColor = Palette.createActionFill

@@ -189,7 +189,7 @@ final class BotsViewController: TrackedController, UICollectionViewDelegate, UIS
     super.viewDidLoad()
     title = HomeTab.bots.title
     view.backgroundColor = Palette.bgBase
-    navigationItem.largeTitleDisplayMode = .inline
+    navigationItem.largeTitleDisplayMode = .never
     add = UIBarButtonItem(image: Lucide.plus.image(size: 20, strokeWidth: 2))
     search.searchResultsUpdater = self
     search.obscuresBackgroundDuringPresentation = false

@@ -23,7 +23,7 @@ final class DocumentBar: UIVisualEffectView {
 
   init() {
     super.init(effect: UIBlurEffect(style: .systemMaterial))
-    cornerConfiguration = .corners(radius: 26)
+    compatRadius(26)
     quiet.configuration?.baseForegroundColor = Palette.textPrimary
     primary.configuration?.baseBackgroundColor = Palette.textPrimary
     primary.configuration?.baseForegroundColor = Palette.bgBase
